@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>SRS — モジュール1 認証＆ユーザー</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  font-size: 14px; line-height: 1.7; color: #1a1a1a;
+  margin: 0; padding: 32px 24px; background: #f7f7f7;
+}
+.doc {
+  max-width: 1100px; margin: 0 auto; background: #fff;
+  padding: 48px 56px; box-shadow: 0 2px 8px rgba(0,0,0,.06); border-radius: 4px;
+}
+h1 { font-size: 28px; border-bottom: 3px solid #305496; padding-bottom: 12px; margin-top: 0; }
+h2 { font-size: 22px; background: #305496; color: #fff; padding: 10px 14px; border-radius: 3px; margin-top: 40px; }
+h3 { font-size: 18px; color: #305496; margin-top: 32px; border-left: 4px solid #305496; padding-left: 10px; }
+h4 { font-size: 15px; color: #305496; margin-top: 20px; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 13px; }
+th, td { border: 1px solid #B0B0B0; padding: 8px 10px; text-align: left; vertical-align: top; }
+th { background: #305496; color: #fff; font-weight: 700; text-align: center; }
+tbody tr:nth-child(even) { background: #fafafa; }
+code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-family: Consolas, "SF Mono", Menlo, monospace; font-size: 12.5px; color: #c7254e; }
+pre { background: #f5f5f5; padding: 14px 18px; border-radius: 4px; overflow-x: auto; border-left: 3px solid #305496; }
+pre code { background: transparent; padding: 0; color: #1a1a1a; font-size: 12.5px; line-height: 1.55; }
+blockquote { border-left: 4px solid #1EC0C6; background: #f0fbfb; margin: 12px 0; padding: 10px 18px; color: #1a4a4a; border-radius: 0 3px 3px 0; }
+ul, ol { padding-left: 24px; }
+li { margin: 4px 0; }
+a { color: #305496; text-decoration: none; }
+a:hover { text-decoration: underline; }
+hr { border: none; border-top: 1px solid #e0e0e0; margin: 32px 0; }
+img { max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<div class="doc">
+<h1 id="srs-module-auth-users">SRS — Module Auth &amp; Users</h1>
+<blockquote>
+<p><strong>Software Requirements Specification</strong>（IEEE 830-1998 の構成をプロダクション向けに簡素化したもの）
+<strong>Module:</strong> Auth &amp; Users (Authentication, Authorization, User &amp; Profile Management)
+<strong>Version:</strong> 1.0.0
+<strong>ステータス:</strong> Baseline — 現行実装から抽出
+<strong>更新日:</strong> 2026-04-14
+<strong>関連リポジトリ:</strong> <code>italent-be</code> (NestJS/Prisma/MongoDB), <code>italent-dev</code> (React Native Expo)</p>
+</blockquote>
+<hr />
+<h2 id="_1">目次</h2>
+<ol>
+<li><a href="#1-はじめに">はじめに</a></li>
+<li><a href="#2-全体概要">全体概要</a></li>
+<li><a href="#3-機能要件">機能要件 (Functional Requirements)</a></li>
+<li><a href="#4-非機能要件">非機能要件 (Non-Functional Requirements)</a></li>
+<li><a href="#5-ユースケース">ユースケース</a></li>
+<li><a href="#6-設計上の制約と前提">設計上の制約と前提</a></li>
+<li><a href="#7-受け入れ基準">受け入れ基準 (Acceptance Criteria)</a></li>
+<li><a href="#8-付録--用語集">付録 — 用語集</a></li>
+<li><a href="#9-screen-mockups--画面フロー">Screen Mockups — 画面フロー</a></li>
+</ol>
+<hr />
+<h2 id="1">1. はじめに</h2>
+<h3 id="11">1.1. 目的</h3>
+<p>本ドキュメントは、iTalent プラットフォームにおける認証（authentication）、認可（authorization）、ユーザーアカウント管理（user lifecycle）、プロフィール（profile）を担う基盤コンポーネントである <strong>Auth &amp; Users モジュール</strong> に対するソフトウェア要求仕様を規定する。本モジュールは、他のあらゆる業務モジュール（Casting、Community、Commerce 等）の前提（prerequisite）となる。</p>
+<h3 id="12">1.2. スコープ</h3>
+<p>本モジュールが提供する機能は以下の通り。
+- メール + OTP 認証によるアカウント登録
+- メール／ユーザー名 + パスワードによるログイン
+- ソーシャルログイン（Google OAuth2 with PKCE、Facebook Access Token）
+- パスワード忘れ／パスワードリセット
+- JWT アクセス／リフレッシュトークンの発行とローテーション
+- マルチデバイスのログインセッション管理（multi-session）
+- 6 つのロール（<code>TALENT</code>、<code>RECRUITER</code>、<code>PRODUCER</code>、<code>ADMIN</code>、<code>SUPER_ADMIN</code>、<code>USER</code>）に基づくロールベースアクセス制御（RBAC）
+- ロール別プロフィール管理（Talent Bio / Recruiter Bio / Producer Bio）
+- アバター、カバー、デモリール、ポートフォリオプロジェクト、経歴のアップロード
+- アカウントの論理削除（soft delete）
+- ADMIN/SUPER_ADMIN 向けのユーザー管理 API</p>
+<h3 id="13">1.3. 想定読者</h3>
+<table>
+<thead>
+<tr>
+<th>対象</th>
+<th>利用目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backend Engineer</td>
+<td>エンドポイント、サービス、ガードの実装・保守</td>
+</tr>
+<tr>
+<td>Mobile Engineer</td>
+<td>React Native アプリからの API 統合</td>
+</tr>
+<tr>
+<td>QA / Test Engineer</td>
+<td>テストケース、E2E シナリオの設計</td>
+</tr>
+<tr>
+<td>Product Manager</td>
+<td>スコープ・要件変更の追跡</td>
+</tr>
+<tr>
+<td>Security Reviewer</td>
+<td>脅威モデル、コンプライアンスのレビュー</td>
+</tr>
+<tr>
+<td>DevOps / SRE</td>
+<td>環境変数、監視、インシデント対応の構成</td>
+</tr>
+</tbody>
+</table>
+<h3 id="14">1.4. 定義、略語</h3>
+<p><a href="#8-付録--用語集">付録 — 用語集</a> を参照。</p>
+<h3 id="15">1.5. 参考資料</h3>
+<ul>
+<li><code>database-design.md</code> — 本モジュールの DB スキーマ詳細</li>
+<li><code>api-reference.md</code> — 各エンドポイントの request/response 詳細</li>
+<li><code>prisma/schema.prisma</code> — データモデルの source of truth</li>
+<li>構成: <code>italent-be/src/config/</code>（auth secrets、expires）</li>
+</ul>
+<hr />
+<h2 id="2">2. 全体概要</h2>
+<h3 id="21">2.1. システムコンテキスト</h3>
+<p>iTalent は、<strong>Talent</strong>（俳優、モデル、KOL）、<strong>Recruiter</strong>（キャスティング採用担当）、<strong>Producer</strong>（プロデューサー／監督）をつなぐプラットフォームである。Auth &amp; Users モジュールは、エコシステム全体のアイデンティティ基盤を提供する。</p>
+<pre><code>┌────────────────┐         ┌────────────────────────┐         ┌──────────────┐
+│ Mobile (RN)    │  HTTPS  │  italent-be (NestJS)   │ Prisma  │  MongoDB     │
+│ italent-dev    ├────────▶│  Auth &amp; Users Module   ├────────▶│  Replica Set │
+└────────────────┘  JWT    └──────────┬─────────────┘         └──────────────┘
+                                      │
+                           ┌──────────┼──────────┐
+                           ▼          ▼          ▼
+                      Google API  Facebook   MailService
+                      (OAuth2)    Graph API  (SMTP)
+</code></pre>
+<h3 id="22-high-level">2.2. 主要機能（high-level）</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>機能</th>
+<th>概要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>メール登録</td>
+<td>3 ステップ: OTP 要求 → OTP 検証 → プロフィール完成</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>メールログイン</td>
+<td>メール／ユーザー名 + パスワード → JWT トークンペア</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Social Login</td>
+<td>Google (PKCE/ID Token) または Facebook (access token)</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>Refresh Token</td>
+<td>アクセストークンの期限切れ時に再ログインせず更新</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Logout</td>
+<td>現在のセッションまたは全セッションを取り消し</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>Forgot/Reset Password</td>
+<td>hash と有効期限を含むメールリンク</td>
+</tr>
+<tr>
+<td>F7</td>
+<td>Profile Management</td>
+<td>bio、experience、project、demo、avatar の CRUD</td>
+</tr>
+<tr>
+<td>F8</td>
+<td>RBAC</td>
+<td>保護エンドポイントに対するロール検証ガード</td>
+</tr>
+<tr>
+<td>F9</td>
+<td>Admin User Management</td>
+<td>ADMIN/SUPER_ADMIN によるユーザー CRUD、フィルタ／ページネーション付きリスト</td>
+</tr>
+</tbody>
+</table>
+<h3 id="23">2.3. ユーザー特性</h3>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>説明</th>
+<th>代表的な権限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>USER</code></td>
+<td>ソーシャルログイン後、登録未完了時のデフォルト</td>
+<td>公開エンドポイントの閲覧のみ、complete-registration が必須</td>
+</tr>
+<tr>
+<td><code>TALENT</code></td>
+<td>仕事を探す俳優／モデル</td>
+<td>Bio 作成・編集、demo アップロード、キャスティング応募</td>
+</tr>
+<tr>
+<td><code>RECRUITER</code></td>
+<td>キャスティングを投稿する採用担当</td>
+<td>RecruiterBio 作成、キャスティング投稿、talent プロフィール閲覧</td>
+</tr>
+<tr>
+<td><code>PRODUCER</code></td>
+<td>プロデューサー</td>
+<td>ProducerBio 作成、project/ekip 管理</td>
+</tr>
+<tr>
+<td><code>ADMIN</code></td>
+<td>運営管理者</td>
+<td>ユーザー CRUD、プロフィール承認、モデレーション</td>
+</tr>
+<tr>
+<td><code>SUPER_ADMIN</code></td>
+<td>最上位管理者</td>
+<td>全権限 + システム構成</td>
+</tr>
+</tbody>
+</table>
+<h3 id="24">2.4. 外部依存</h3>
+<ul>
+<li><strong>Google Identity Services</strong> — OAuth2 + OpenID Connect</li>
+<li><strong>Facebook Graph API</strong> — サーバーサイド <code>fb</code> SDK</li>
+<li><strong>内部 MailService</strong> — OTP およびウェルカムメール用 SMTP</li>
+<li><strong>File Module</strong> — avatar/cover/demo のストレージ（各 update エンドポイントで影響）</li>
+</ul>
+<hr />
+<h2 id="3">3. 機能要件</h2>
+<blockquote>
+<p>記号: <strong>FR-AU-xxx</strong>（Functional Requirement — Auth/Users）。</p>
+</blockquote>
+<h3 id="31-registration">3.1. 登録 (Registration)</h3>
+<h4 id="fr-au-001-otp">FR-AU-001 — メールで登録 OTP を送信</h4>
+<ul>
+<li><strong>説明:</strong> システムは <code>email</code> + <code>password</code> を受け取り、6 桁の OTP を生成して <code>User.otp</code> に保存し、メールを送信、<code>accountStatus = INACTIVE</code> の <code>User</code> レコードを作成する。</li>
+<li><strong>Input:</strong> <code>email</code>（RFC 5322 形式で妥当）、<code>password</code>（<code>class-validator</code> の最小要件を満たす）。</li>
+<li><strong>Business rules:</strong></li>
+<li>メールが既に存在し <code>accountStatus = ACTIVE</code> → <code>422</code> と <code>errors.email = 'emailAlreadyExists'</code> を返す。</li>
+<li>メールが既に存在し <code>accountStatus = INACTIVE</code> → OTP の再送を許可（古い OTP を上書き）。</li>
+<li>メールは常に <code>lowerCaseTransformer</code> で lowercase に正規化される。</li>
+<li><strong>Output:</strong> <code>204 No Content</code>。</li>
+</ul>
+<h4 id="fr-au-002-otp">FR-AU-002 — OTP 検証</h4>
+<ul>
+<li><strong>説明:</strong> ユーザーは <code>email</code> + <code>otp</code> を送信し、システムは <code>User.otp</code> と照合する。</li>
+<li><strong>Output:</strong> <code>{ valid: boolean }</code>。</li>
+<li><strong>セキュリティ上の注意:</strong> OTP は verify 後に削除されない — complete-registration のステップで削除される（race condition 対策）。</li>
+</ul>
+<h4 id="fr-au-003">FR-AU-003 — ユーザー名の利用可否チェック</h4>
+<ul>
+<li><strong>説明:</strong> <code>{ unique: boolean }</code> を返す — フォーム上のリアルタイムバリデーション UX に利用。</li>
+<li><strong>制約:</strong> <code>username</code> は <code>@IsNotEmpty()</code>、<code>@MinLength()</code>（値は DTO <code>AuthCheckUsernameUniqueDto</code> から）。</li>
+</ul>
+<h4 id="fr-au-004">FR-AU-004 — 登録完了</h4>
+<ul>
+<li><strong>説明:</strong> <code>email, otp, username, role, fullName</code> を受け取り、OTP を最終検証し、<code>Profile</code> を作成、<code>accountStatus = ACTIVE</code> に変更、<code>Session</code> を作成し、JWT ペアを発行する。</li>
+<li><strong>副作用:</strong></li>
+<li>ウェルカムメール送信（non-blocking、失敗時は warning をログ出力）。</li>
+<li><code>status = DRAFT</code> の <code>Profile</code> レコードを作成。</li>
+<li><strong>Output:</strong> <code>LoginResponseDto { token, refreshToken, tokenExpires, user }</code>。</li>
+</ul>
+<h3 id="32-login">3.2. ログイン (Login)</h3>
+<h4 id="fr-au-010">FR-AU-010 — メール／ユーザー名 + パスワードでログイン</h4>
+<ul>
+<li><strong>Input:</strong> <code>{ email?, username?, password, onlyAllowAdmin? }</code>。</li>
+<li><strong>Business rules:</strong></li>
+<li><code>email</code> または <code>username</code> のいずれか（最低 1 つ）が必須。</li>
+<li>User は <code>authProvider = EMAIL</code> でなければならない — SSO で登録したユーザーは拒否され、正しい provider を案内するメッセージを返す。</li>
+<li><code>accountStatus</code> は <code>ACTIVE</code> でなければならない。</li>
+<li>パスワードは <code>bcrypt.compare()</code> で検証。</li>
+<li><code>onlyAllowAdmin = true</code> かつ user が admin ロールを持たない場合 → <code>403</code>。</li>
+<li><strong>Output:</strong> <code>LoginResponseDto</code>。</li>
+</ul>
+<h4 id="fr-au-011-authorization-code-pkce-google">FR-AU-011 — Authorization Code + PKCE による Google ログイン</h4>
+<ul>
+<li><strong>Input:</strong> <code>{ code, codeVerifier }</code>。</li>
+<li><strong>Flow:</strong></li>
+<li>Google token endpoint で code → <code>access_token</code> + <code>id_token</code> を交換。</li>
+<li><code>OAuth2Client.verifyIdToken()</code> で <code>id_token</code> の署名を検証。</li>
+<li><code>email, sub (ssoId), name</code> を抽出。</li>
+<li><code>validateSocialLogin()</code> — §3.2 FR-AU-013 を参照。</li>
+</ul>
+<h4 id="fr-au-012-id-token-google-native-client">FR-AU-012 — ID Token による Google ログイン（native client）</h4>
+<ul>
+<li><strong>Input:</strong> <code>{ idToken }</code>。FR-AU-011 と同じだが step 1 を省略。</li>
+</ul>
+<h4 id="fr-au-013-facebook">FR-AU-013 — Facebook ログイン</h4>
+<ul>
+<li><strong>Input:</strong> <code>{ accessToken }</code>。</li>
+<li><strong>Flow:</strong> <code>fb.api('me', { fields: 'id,email,name' })</code> を呼び出し、<code>ssoId, email, name</code> を取得。</li>
+</ul>
+<h4 id="fr-au-014-social-login-linkcreate">FR-AU-014 — Social Login 共通のアカウント link/create ロジック</h4>
+<ul>
+<li><strong>アルゴリズム:</strong></li>
+<li><code>(ssoId, authProvider)</code> で user を検索 — 見つかればログイン成功（SSO ID によるリンク）。</li>
+<li><code>email</code> で user を検索 — 見つかり、かつ <code>authProvider</code> が異なる場合 → 元の provider の使用を要求するメッセージで <strong>拒否</strong>（account takeover 対策）。</li>
+<li>見つからない場合 → <code>role = USER</code>、<code>accountStatus = ACTIVE</code>、<code>authProvider = GOOGLE | FACEBOOK</code>、<code>ssoId</code> で、パスワードなしの新規 user を作成。</li>
+<li>新規 user はアプリを使う前に <code>POST /auth/sso/complete-registration</code> を呼び出し、<code>role</code> と <code>username</code> を選択する必要がある。</li>
+</ul>
+<h4 id="fr-au-015-sso">FR-AU-015 — SSO 登録完了</h4>
+<ul>
+<li><strong>Guard:</strong> <code>JwtGuard</code>（ソーシャルログイン後に <code>USER</code> ロールでログイン済みの user）。</li>
+<li><strong>Input:</strong> <code>{ username, role }</code>。</li>
+<li><strong>Effects:</strong> <code>User.username</code>、<code>User.role</code> を更新し、未作成なら <code>Profile</code> を作成。</li>
+</ul>
+<h3 id="33-session-token">3.3. Session &amp; Token</h3>
+<h4 id="fr-au-020">FR-AU-020 — トークン発行</h4>
+<ul>
+<li><strong>Access Token</strong>: JWT HS256、payload <code>{ id, role, sessionId }</code>、有効期限は <code>config.auth.expires</code>（デフォルト想定 <code>15m</code>）。</li>
+<li><strong>Refresh Token</strong>: JWT HS256、専用 secret（<code>config.auth.refreshSecret</code>）、payload <code>{ sessionId, hash }</code>、有効期限 <code>config.auth.refreshExpires</code>（想定 <code>7d</code>）。</li>
+<li><strong>Session record</strong>: リフレッシュトークンと照合するため <code>hash</code> = <code>SHA256(random)</code> を保存。</li>
+</ul>
+<h4 id="fr-au-021">FR-AU-021 — リフレッシュトークン</h4>
+<ul>
+<li><strong>Guard:</strong> <code>JwtRefreshGuard</code> — リフレッシュトークンの署名を検証。</li>
+<li><strong>ロジック:</strong> <code>sessionId, hash</code> を取得 → <code>Session</code> を検索 → <code>Session.hash !== hash</code> なら <code>401</code>。妥当であれば hash をローテート（rotate）し、新しいトークンペアを発行。</li>
+</ul>
+<h4 id="fr-au-022">FR-AU-022 — 現在のセッションをログアウト</h4>
+<ul>
+<li>アクセストークンの payload 内の <code>sessionId</code> に対応する <code>Session</code> を削除。</li>
+</ul>
+<h4 id="fr-au-023">FR-AU-023 — 他の全セッションをログアウト</h4>
+<ul>
+<li>Service は <code>deleteByUserIdWithExclude(userId, exceptSessionId)</code> をサポートする —「他の全デバイスからログアウト」機能に対応。</li>
+</ul>
+<h3 id="34-forgot-reset-password">3.4. Forgot / Reset Password</h3>
+<h4 id="fr-au-030">FR-AU-030 — パスワード忘れ</h4>
+<ul>
+<li><strong>Input:</strong> <code>{ email }</code>。</li>
+<li><strong>Effects:</strong> <code>hash</code>（email + purpose を含む短期 JWT）を生成し、<code>{FRONTEND_URL}/reset-password?hash=...</code> のリンクを送信。</li>
+<li><strong>Response:</strong> 常に <code>204</code>（メール存在有無の情報をリークしない）。</li>
+</ul>
+<h4 id="fr-au-031">FR-AU-031 — パスワードリセット</h4>
+<ul>
+<li><strong>Input:</strong> <code>{ email, hash, password }</code>。</li>
+<li><strong>Effects:</strong> <code>hash</code> を検証 → <code>User.password</code> を更新（bcrypt） → その user の全 session を無効化。</li>
+</ul>
+<h3 id="35-profile-management">3.5. Profile Management</h3>
+<table>
+<thead>
+<tr>
+<th>FR ID</th>
+<th>Endpoint</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-AU-040</td>
+<td><code>POST /profile/update/avatar</code></td>
+<td><code>fileId</code>（事前にアップロード済みのファイル）で avatar を更新</td>
+</tr>
+<tr>
+<td>FR-AU-041</td>
+<td><code>POST /profile/update/bio</code></td>
+<td>ロール別 bio を upsert（Talent/Recruiter/Producer）— polymorphic</td>
+</tr>
+<tr>
+<td>FR-AU-042</td>
+<td><code>POST /profile/update/experience</code></td>
+<td>経歴配列の upsert（position、projectName、start/end year）</td>
+</tr>
+<tr>
+<td>FR-AU-043</td>
+<td><code>POST /profile/update/project</code></td>
+<td>ポートフォリオ project の upsert（projectName、year、position、production）</td>
+</tr>
+<tr>
+<td>FR-AU-044</td>
+<td><code>POST /profile/update/demo-ids</code></td>
+<td>デモリール（fileId）リストの upsert</td>
+</tr>
+<tr>
+<td>FR-AU-045</td>
+<td><code>GET /profile</code></td>
+<td>Talent プロフィールの一覧／フィルタ（pagination）</td>
+</tr>
+<tr>
+<td>FR-AU-046</td>
+<td><code>GET /profile/recruiter</code></td>
+<td>Recruiter プロフィールの一覧／フィルタ</td>
+</tr>
+<tr>
+<td>FR-AU-047</td>
+<td><code>GET /profile/producer</code></td>
+<td>Producer プロフィールの一覧／フィルタ</td>
+</tr>
+<tr>
+<td>FR-AU-048</td>
+<td><code>GET /profile/:userId</code></td>
+<td>Public view — userId によるプロフィール閲覧</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Profile 共通のビジネスルール:</strong>
+- <code>Profile.status</code> は 2 値: <code>DRAFT</code>（作成時のデフォルト）と <code>APPROVED</code>（ADMIN 承認後、または自動承認条件を満たした後 — ロジックは moderation モジュール）。
+- ファイルアップロードは <strong>必ず</strong> <code>files</code> モジュール経由で行う。profile モジュールは <code>fileId</code> のみを受け取る。</p>
+<h3 id="36-self-service">3.6. 現在のアカウント (Self-service)</h3>
+<table>
+<thead>
+<tr>
+<th>FR ID</th>
+<th>Endpoint</th>
+<th>Guard</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-AU-050</td>
+<td><code>GET /auth/me</code></td>
+<td>JwtGuard</td>
+<td>現在の <code>User</code>（basic profile 付き）を返す</td>
+</tr>
+<tr>
+<td>FR-AU-051</td>
+<td><code>PATCH /auth/me</code></td>
+<td>JwtGuard</td>
+<td>自身の <code>email, password, fullName</code> を更新</td>
+</tr>
+<tr>
+<td>FR-AU-052</td>
+<td><code>DELETE /auth</code></td>
+<td>JwtGuard</td>
+<td><strong>Soft delete</strong> — <code>User.deleted = true</code> にセットし、session を無効化</td>
+</tr>
+</tbody>
+</table>
+<h3 id="37-admin-user-management">3.7. Admin User Management</h3>
+<table>
+<thead>
+<tr>
+<th>FR ID</th>
+<th>Endpoint</th>
+<th>Guard</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-AU-060</td>
+<td><code>POST /users</code></td>
+<td><code>@Roles(ADMIN, SUPER_ADMIN)</code></td>
+<td>Admin による user 作成（<code>USER</code> 以上のロール付与可能）</td>
+</tr>
+<tr>
+<td>FR-AU-061</td>
+<td><code>GET /users</code></td>
+<td><code>@Roles(ADMIN, SUPER_ADMIN)</code></td>
+<td><code>page, limit, role, status</code> フィルタ付きリスト</td>
+</tr>
+<tr>
+<td>FR-AU-062</td>
+<td><code>GET /users/:id</code></td>
+<td>JwtGuard</td>
+<td>user の詳細取得（ログイン済みの全 user が基本情報を閲覧可能）</td>
+</tr>
+<tr>
+<td>FR-AU-063</td>
+<td><code>PATCH /users/:id</code></td>
+<td><code>@Roles(ADMIN, SUPER_ADMIN)</code></td>
+<td>user の任意のフィールドを更新</td>
+</tr>
+<tr>
+<td>FR-AU-064</td>
+<td><code>DELETE /users/:id</code></td>
+<td><code>@Roles(ADMIN, SUPER_ADMIN)</code></td>
+<td><strong>Hard delete</strong>（注: self-delete の soft delete とは異なる）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4">4. 非機能要件</h2>
+<h3 id="41-nfr-sec">4.1. セキュリティ (NFR-SEC)</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>要件</th>
+<th>現状</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-SEC-01</td>
+<td>パスワードは <strong>bcryptjs</strong> で salt ≥ 10 rounds でハッシュ化</td>
+<td>✅ Implemented</td>
+</tr>
+<tr>
+<td>NFR-SEC-02</td>
+<td>リフレッシュトークンは <code>Session</code> 内の <code>SHA256(hash)</code> で検証し、token reuse を防ぐ</td>
+<td>✅ Implemented</td>
+</tr>
+<tr>
+<td>NFR-SEC-03</td>
+<td>OTP は 6 桁、TTL ≤ 10 分</td>
+<td>⚠️ <strong>推奨:</strong> TTL を追加 — 現状 OTP に expiry フィールドがない</td>
+</tr>
+<tr>
+<td>NFR-SEC-04</td>
+<td><code>/forgot-password</code> でメール存在情報をリークしない</td>
+<td>✅ Always returns 204</td>
+</tr>
+<tr>
+<td>NFR-SEC-05</td>
+<td>SSO 登録ユーザーのメールログインを許可しない（account hijacking 対策）</td>
+<td>✅ Enforced</td>
+</tr>
+<tr>
+<td>NFR-SEC-06</td>
+<td>JWT secret は access と refresh で別々にする</td>
+<td>✅ <code>auth.secret</code> vs <code>auth.refreshSecret</code></td>
+</tr>
+<tr>
+<td>NFR-SEC-07</td>
+<td><strong>Gap:</strong> <code>/auth/email/login</code>、<code>/auth/email/register</code>、<code>/auth/forgot-password</code> の rate limiting</td>
+<td>❌ <strong>未実装</strong> — <code>@Throttle</code> なし、<code>@nestjs/throttler</code> の追加が必要</td>
+</tr>
+<tr>
+<td>NFR-SEC-08</td>
+<td>モバイルはトークンをセキュアなストレージに保存</td>
+<td>⚠️ 現状は <code>AsyncStorage</code>（平文）— <code>expo-secure-store</code> への移行を推奨</td>
+</tr>
+<tr>
+<td>NFR-SEC-09</td>
+<td>本番は HTTPS 必須</td>
+<td>✅ (deploy レベルの関心事)</td>
+</tr>
+<tr>
+<td>NFR-SEC-10</td>
+<td>パスワード／OTP／トークンを stdout にログ出力しない</td>
+<td>✅ Best practice — logger config の監査が必要</td>
+</tr>
+<tr>
+<td>NFR-SEC-11</td>
+<td><code>class-validator</code> による入力制御</td>
+<td>✅ DTO decorators</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-nfr-perf">4.2. パフォーマンス (NFR-PERF)</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>要件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-PERF-01</td>
+<td><code>POST /auth/email/login</code> の p95 は本番負荷下で ≤ 500ms</td>
+</tr>
+<tr>
+<td>NFR-PERF-02</td>
+<td><code>POST /auth/refresh</code> の p95 ≤ 200ms（DB read + JWT sign のみ）</td>
+</tr>
+<tr>
+<td>NFR-PERF-03</td>
+<td><code>GET /profile</code> はページあたり ≤ 50 items、p95 ≤ 800ms</td>
+</tr>
+<tr>
+<td>NFR-PERF-04</td>
+<td>Session lookup にインデックスが必要（MongoDB <code>{ userId: 1 }</code> と <code>{ hash: 1 }</code>）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-nfr-rel">4.3. 信頼性・可用性 (NFR-REL)</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>要件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-REL-01</td>
+<td>メールサービス障害は登録フローを <strong>ブロックしない</strong>（キューまたは try/catch + ログ）</td>
+</tr>
+<tr>
+<td>NFR-REL-02</td>
+<td>user の soft delete が他テーブルからの FK を壊さない（Session は保持または cascade）</td>
+</tr>
+<tr>
+<td>NFR-REL-03</td>
+<td>Google/Facebook API ダウン時の graceful degradation — 明確な 503 エラーを返す</td>
+</tr>
+</tbody>
+</table>
+<h3 id="44-nfr-scale">4.4. スケーラビリティ (NFR-SCALE)</h3>
+<ul>
+<li>ステートレス API（session は DB 保存）→ バックエンドインスタンス複数による水平スケール可能。</li>
+<li>MongoDB replica set は <code>userId</code> による sharding に対応可能。</li>
+<li>JWT がステートレスなため、sticky session は不要。</li>
+</ul>
+<h3 id="45-nfr-maint">4.5. 保守性 (NFR-MAINT)</h3>
+<ul>
+<li>NestJS のモジュール境界を遵守 — 各 feature は 1 モジュール。</li>
+<li>DTO は <code>class-validator</code> + <code>class-transformer</code> を使用 → 自動バリデーション。</li>
+<li>Service レイヤのテストカバレッジ最低 70%。</li>
+</ul>
+<h3 id="46-nfr-compliance">4.6. コンプライアンス (NFR-COMPLIANCE)</h3>
+<ul>
+<li>GDPR／ベトナム情報セキュリティ法: user が自身を soft-delete できる（FR-AU-052）。</li>
+<li>PII（email、phoneNumber）は ADMIN 照会時にアクセス監査ログが必要（追加推奨）。</li>
+</ul>
+<h3 id="47-ux-nfr-ux-mobile">4.7. UX の可用性 (NFR-UX — mobile)</h3>
+<ul>
+<li><code>401</code> 遭遇時、user をログアウトする前にリフレッシュトークンを自動リトライ。</li>
+<li>アプリの cold start をまたいで認証状態を persist（AsyncStorage + AuthProvider rehydration）。</li>
+<li>Social login のリダイレクトフローは <strong>必ず</strong> 30 秒以内に完了、さもなければログイン画面にフォールバック。</li>
+</ul>
+<hr />
+<h2 id="5">5. ユースケース</h2>
+<h3 id="51-uc-au-001">5.1. UC-AU-001 — メールで登録</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Actor</strong></td>
+<td>Guest user（未アカウント）</td>
+</tr>
+<tr>
+<td><strong>Precondition</strong></td>
+<td>インターネット接続あり、妥当なメールアドレスあり</td>
+</tr>
+<tr>
+<td><strong>Main Flow</strong></td>
+<td>1. User が Register 画面で email + password を入力。<br>2. Mobile が <code>POST /auth/email/register</code> を呼び出し。<br>3. BE は OTP を生成、<code>User(INACTIVE)</code> を保存、メールを送信。<br>4. User が OTP を入力。<br>5. Mobile が <code>POST /auth/email/check-otp</code> を呼び出し → <code>{ valid: true }</code>。<br>6. User が username、ロール（Talent/Recruiter/Producer）、fullName を入力。<br>7. Mobile が <code>POST /auth/email/check-username-unique</code> を呼び出し（realtime）。<br>8. Mobile が <code>POST /auth/email/complete-registration</code> を呼び出し。<br>9. BE が Profile を作成、status を ACTIVE に変更、トークン発行。<br>10. Mobile がトークンを保存、home に遷移。</td>
+</tr>
+<tr>
+<td><strong>Alt Flow A</strong></td>
+<td>OTP 誤り → BE が <code>{ valid: false }</code> を返す → OTP 画面がエラーと「再送」ボタンを表示。</td>
+</tr>
+<tr>
+<td><strong>Alt Flow B</strong></td>
+<td>Username が既存 → BE が <code>{ unique: false }</code> を返す → 画面は「続ける」ボタンをブロック。</td>
+</tr>
+<tr>
+<td><strong>Exception</strong></td>
+<td>メールサービス失敗 → BE は INACTIVE user を作成し、エラーをログ、「メールを送信できません。再試行してください」のメッセージで 500 を返す。</td>
+</tr>
+<tr>
+<td><strong>Postcondition</strong></td>
+<td>User は <code>accountStatus=ACTIVE</code>、Profile は <code>DRAFT</code>、Session が 1 つ active。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="52-uc-au-002-google-mobile">5.2. UC-AU-002 — Google ログイン (mobile)</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Actor</strong></td>
+<td>アカウント保有／未保有の user</td>
+</tr>
+<tr>
+<td><strong>Main Flow</strong></td>
+<td>1. User が "Sign in with Google" をタップ。<br>2. <code>expo-auth-session</code> がブラウザを開き、user が Google で認証。<br>3. Google が <code>code</code> 付きでアプリにリダイレクト。<br>4. Mobile は <code>codeVerifier</code>（PKCE）を保持 → <code>POST /auth/google/login</code> を呼び出し。<br>5. BE が code を交換し ID token を検証。<br>6. BE は <code>validateSocialLogin()</code> を実行:<br>    - 既存 user（ssoId）あり → トークン発行。<br>    - Email が EMAIL provider の user と一致 → 422「このアカウントはメールで登録済みです。メールログインを使用してください」を返す。<br>    - 完全に新規 → <code>User(role=USER)</code> + トークンを作成。<br>7. Mobile がトークンを保存。<br>8. <code>role=USER</code> の場合 → ChooseRole 画面に遷移し、<code>POST /auth/sso/complete-registration</code> を呼び出し。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="53-uc-au-003">5.3. UC-AU-003 — サイレントなリフレッシュトークン</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Actor</strong></td>
+<td>Mobile app（自動、user 操作なし）</td>
+</tr>
+<tr>
+<td><strong>Trigger</strong></td>
+<td>任意の API コールが <code>tokenExpired</code> で <code>401</code> を返す。</td>
+</tr>
+<tr>
+<td><strong>Main Flow</strong></td>
+<td>1. Axios interceptor が <code>401</code> を捕捉。<br>2. refreshToken で <code>POST /auth/refresh</code> を呼び出し。<br>3. 成功 → 新しい access token で元のリクエストをリトライ。<br>4. refresh が <code>401</code> を返す → AsyncStorage をクリアし、Login 画面に遷移。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="54-uc-au-004-admin-user-ban">5.4. UC-AU-004 — ADMIN が user を BAN する</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Actor</strong></td>
+<td>ADMIN または SUPER_ADMIN</td>
+</tr>
+<tr>
+<td><strong>Main Flow</strong></td>
+<td>1. ADMIN がダッシュボードを開き、user を検索。<br>2. <code>PATCH /users/:id</code> で <code>{ accountStatus: 'INACTIVE' }</code>。<br>3. トークン保持中の user は有効期限までアクセストークンを使用できる。<br>4. トークン期限切れ時 → session が生存しているため refresh は機能する。<br>5. <strong>改善提案:</strong> ADMIN が user を BAN した際 → その user の Session を全削除する必要あり（feature gap）。</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6">6. 設計上の制約と前提</h2>
+<h3 id="61">6.1. 技術的制約</h3>
+<ul>
+<li><strong>Backend:</strong> Node.js ≥ 18、NestJS v10+、Prisma（MongoDB provider）、bcryptjs、passport-jwt。</li>
+<li><strong>Database:</strong> MongoDB <strong>replica set</strong>（Prisma transactions に必須）。</li>
+<li><strong>Mobile:</strong> React Native via Expo、<code>@react-native-async-storage/async-storage</code>、<code>expo-auth-session</code>。</li>
+</ul>
+<h3 id="62">6.2. 前提</h3>
+<ul>
+<li>本番環境はロードバランサで HTTPS terminated が常に有効。</li>
+<li>サーバー時刻は NTP で同期（JWT expiry のため重要）。</li>
+<li>File Module（avatar/demo のアップロード）は profile エンドポイント呼び出し前に利用可能。</li>
+</ul>
+<h3 id="63">6.3. 法的制約</h3>
+<ul>
+<li>ベトナムのサイバー情報セキュリティ法に準拠: PII 保存前に明示的な告知。</li>
+<li>user の同意なしに PII を第三者へ販売／共有しない。</li>
+</ul>
+<h3 id="64-out-of-scope">6.4. Out of scope</h3>
+<ul>
+<li>MFA (Multi-Factor Authentication) — 将来ロードマップ。</li>
+<li>エンタープライズ向け SAML/LDAP SSO — 将来ロードマップ。</li>
+<li>バックエンド側のパスワード強度メーター — 現状は class-validator のデフォルトに依存。</li>
+<li>生体認証ログイン (Face ID / Touch ID) — モバイル独自機能、未実装。</li>
+</ul>
+<hr />
+<h2 id="7">7. 受け入れ基準</h2>
+<p>各 FR にはテストケースが伴う必要がある。ここではモジュールレベルの acceptance criteria を列挙する。</p>
+<h3 id="71">7.1. 登録・ログイン</h3>
+<ul>
+<li>[ ] 新規 user が妥当なメールで登録成功 → ≤ 30 秒以内に OTP メールを受信。</li>
+<li>[ ] user が OTP を 5 回誤入力 → 15 分間の OTP 再要求ロックを <strong>推奨</strong>（現状 gap）。</li>
+<li>[ ] パスワードを 5 回誤入力してログイン失敗 → 15 分間ロックを <strong>推奨</strong>（gap）。</li>
+<li>[ ] ログイン成功で <code>token, refreshToken, tokenExpires, user</code> を返す。</li>
+<li>[ ] <code>accountStatus=INACTIVE</code> の user はログイン不可。</li>
+</ul>
+<h3 id="72-social-login">7.2. Social Login</h3>
+<ul>
+<li>[ ] 新規 Google user → <code>role=USER</code> のアカウントを作成し、complete-registration 強制。</li>
+<li>[ ] email 登録 user が同じ email で Google ログインを試行 → 明確に拒否。</li>
+<li>[ ] 期限切れ access token での Facebook ログイン → 401 を返す。</li>
+</ul>
+<h3 id="73-session-token">7.3. Session &amp; Token</h3>
+<ul>
+<li>[ ] Access token 期限切れ → refresh 成功。</li>
+<li>[ ] Logout → session 削除、古い refresh token は使用不可。</li>
+<li>[ ] デバイス B のログインでデバイス A はログアウトされない。</li>
+</ul>
+<h3 id="74-profile">7.4. Profile</h3>
+<ul>
+<li>[ ] Talent が Bio を upsert → <code>Profile</code> の status = <code>DRAFT</code>。</li>
+<li>[ ] Admin が承認 → status = <code>APPROVED</code>。</li>
+<li>[ ] 不正な avatar アップロード（fileId 不在）→ 422。</li>
+</ul>
+<h3 id="75-rbac">7.5. RBAC</h3>
+<ul>
+<li>[ ] <code>USER</code> が <code>POST /users</code> を呼ぶ → 403。</li>
+<li>[ ] <code>TALENT</code> が <code>GET /profile/recruiter</code> を呼ぶ → 200（public-ish）。</li>
+<li>[ ] <code>ADMIN</code> が user を soft-delete → 旧 user はログイン不可だが <code>User</code> レコードは <code>deleted=true</code> で DB に残存。</li>
+</ul>
+<hr />
+<h2 id="9-screen-mockups">9. Screen Mockups — 画面フロー</h2>
+<blockquote>
+<p><strong>ソース:</strong> ソースコード <code>italent-dev/app/auth/*</code>、<code>app/main/profile/*</code>、<code>app/main/setting/*</code> から再構成 — 実アプリの実行時スクリーンショットでは <strong>ない</strong>。
+<strong>画像:</strong> <a href="./screenshots/"><code>screenshots/</code></a> に 13 枚の PNG — <a href="./screenshots/_source.html"><code>_source.html</code></a> から Chrome headless でレンダリングし、<code>sips</code> でクロップ。再現: <code>chrome --headless --screenshot=_full.png --window-size=460,12200 file://_source.html</code> → <code>sips --cropToHeightWidth 820 420 --cropOffset $Y 20</code> でクロップ。
+<strong>目的:</strong> PM/QA/Dev が UI フローを把握し、§3 の FR ID にマッピングできるようにする。</p>
+</blockquote>
+<h3 id="91">9.1. 全体ナビゲーション図</h3>
+<pre><code>                    ┌──────────────────┐
+                    │  [1] Login       │
+                    │   (LoginForm)    │
+                    └───┬───┬────┬─────┘
+         &quot;今すぐ登録&quot;     │   │    │ &quot;パスワードを忘れた？&quot;
+           ┌────────────┘   │    └─────────────┐
+           ▼                │ Google/FB btn    ▼
+    ┌──────────────┐        │           ┌──────────────┐
+    │ [2] Register │        │           │ [6] Forgot   │
+    │    Email     │        │           │   Password   │
+    └──────┬───────┘        │           └──────┬───────┘
+           ▼                │                  ▼
+    ┌──────────────┐        │           ┌──────────────┐
+    │ [3] OTP      │        │           │ [7] OTP Pwd  │
+    │  Verify      │        │           │   Verify     │
+    └──────┬───────┘        │           └──────┬───────┘
+           ▼                │                  ▼
+    ┌──────────────┐  ┌───────────────┐ ┌──────────────┐
+    │ [4] Complete │  │ [5] SSO       │ │ [8] Reset    │
+    │   Register   │  │   Complete    │ │   Password   │
+    └──────┬───────┘  └───────┬───────┘ └──────┬───────┘
+           │                  │                 │
+           ▼                  ▼                 ▼
+    ┌──────────────────────────────────────────────────┐
+    │         [9] Register Success → /main/(tabs)      │
+    └──────────────────────────────────────────────────┘
+                              │
+                              ▼
+    ┌──────────────────────────────────────────────────┐
+    │  [10] Profile View  ◀─────▶  [13] Setting        │
+    │    (avatar, bio,              (change pwd,       │
+    │     tabs, portfolio)           logout, delete)   │
+    └───────┬──────────────────────────────────────────┘
+            │ Edit button
+            ▼
+    ┌──────────────┬──────────────┬──────────────┐
+    │ [10] Edit    │ [11] Edit    │ [12] Edit    │
+    │   Talent     │  Recruiter   │   Producer   │
+    └──────────────┴──────────────┴──────────────┘
+</code></pre>
+<hr />
+<h3 id="92-screen-1-login-auth-loginform">9.2. [Screen 1] Login — <code>/auth (LoginForm)</code></h3>
+
+<p><strong>機能要件へのマッピング:</strong></p>
+<table>
+<thead>
+<tr>
+<th>UI element</th>
+<th>FR ID</th>
+<th>Endpoint / Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Email + Password 入力 + "ログイン"</td>
+<td><code>FR-AU-010</code></td>
+<td><code>AuthEmailLoginDto</code> で <code>POST /auth/email/login</code></td>
+</tr>
+<tr>
+<td>"パスワードを忘れた？"</td>
+<td><code>FR-AU-030</code></td>
+<td>ForgotForm (Screen 6) へ遷移</td>
+</tr>
+<tr>
+<td>Google ボタン</td>
+<td><code>FR-AU-011</code></td>
+<td>PKCE フロー → <code>POST /auth/google/login</code></td>
+</tr>
+<tr>
+<td>Facebook ボタン</td>
+<td><code>FR-AU-013</code></td>
+<td><code>POST /auth/facebook/login</code></td>
+</tr>
+<tr>
+<td>"今すぐ登録"</td>
+<td><code>FR-AU-001</code></td>
+<td>RegisterForm (Screen 2) へ遷移</td>
+</tr>
+</tbody>
+</table>
+<p><strong>⚠️ 注意すべき NFR Gap:</strong> <code>NFR-SEC-07</code>（rate limit 未実装）、<code>NFR-SEC-08</code>（<code>AsyncStorage</code> 平文保存 — <code>expo-secure-store</code> を推奨）。</p>
+<hr />
+<h3 id="93-screen-2-register-step-1-email-auth-registerform">9.3. [Screen 2] Register — Step 1 Email — <code>/auth (RegisterForm)</code></h3>
+
+<table>
+<thead>
+<tr>
+<th>UI element</th>
+<th>FR ID</th>
+<th>Endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Email 送信 + "続ける"</td>
+<td><code>FR-AU-001</code></td>
+<td><code>POST /auth/email/register</code> → BE が 6 桁 OTP を生成、<code>User(accountStatus=INACTIVE)</code> を保存</td>
+</tr>
+<tr>
+<td>lowercase バリデーション</td>
+<td><code>FR-AU-001</code></td>
+<td><code>lowerCaseTransformer</code> でサーバー変換</td>
+</tr>
+<tr>
+<td>Email が ACTIVE → 422</td>
+<td><code>FR-AU-001</code></td>
+<td>エラー <code>emailAlreadyExists</code>、INACTIVE なら resend 許可</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gap:</strong> <code>NFR-SEC-03</code> OTP TTL フィールド欠落 · <code>NFR-SEC-07</code> throttler が必要。</p>
+<hr />
+<h3 id="94-screen-3-otp-verify-auth-otpform-typeregister">9.4. [Screen 3] OTP Verify — <code>/auth (OTPForm type=register)</code></h3>
+
+<table>
+<thead>
+<tr>
+<th>UI element</th>
+<th>FR ID</th>
+<th>Endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6 桁入力 + "続ける"</td>
+<td><code>FR-AU-002</code></td>
+<td><code>POST /auth/email/check-otp</code> → <code>{ valid: boolean }</code></td>
+</tr>
+<tr>
+<td>"コードを再送"</td>
+<td><code>FR-AU-001</code></td>
+<td><code>/auth/email/register</code> を再呼び出し、BE が古い OTP を上書き</td>
+</tr>
+<tr>
+<td>OTP 誤入力時にエラー表示</td>
+<td><code>UC-AU-001 Alt A</code></td>
+<td>Mobile が赤色エラーを表示し Resend ボタンを有効化</td>
+</tr>
+</tbody>
+</table>
+<p><strong>備考:</strong> OTP は verify 後に削除されない — race condition を防ぐため complete-registration まで保持。</p>
+<hr />
+<h3 id="95-screen-4-complete-registration-auth-completeregisterform">9.5. [Screen 4] Complete Registration — <code>/auth (CompleteRegisterForm)</code></h3>
+
+<p><strong>ロール選択ドロップダウン 3 オプション:</strong>
+- <code>俳優</code> → <code>TALENT</code>
+- <code>採用担当</code> → <code>RECRUITER</code>（phone + companyName を追加表示）
+- <code>Ekip &amp; プロデューサー</code> → <code>PRODUCER</code>（phone + email を追加表示）</p>
+<table>
+<thead>
+<tr>
+<th>UI element</th>
+<th>FR ID</th>
+<th>Endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>username リアルタイムチェック</td>
+<td><code>FR-AU-003</code></td>
+<td><code>POST /auth/email/check-username-unique</code>（debounce 500ms）</td>
+</tr>
+<tr>
+<td>"完了" 送信</td>
+<td><code>FR-AU-004</code></td>
+<td><code>{ email, otp, username, role, fullName }</code> で <code>POST /auth/email/complete-registration</code></td>
+</tr>
+<tr>
+<td>Profile 作成 + ACTIVE</td>
+<td><code>FR-AU-004</code></td>
+<td>BE が <code>Profile(status=DRAFT)</code> を作成、JWT ペア（access 15m、refresh 7d）を発行</td>
+</tr>
+<tr>
+<td>ウェルカムメール</td>
+<td><code>FR-AU-004</code></td>
+<td>Non-blocking、失敗時は warning ログ</td>
+</tr>
+<tr>
+<td>紹介コード</td>
+<td><code>FR-CP-021</code></td>
+<td>complete 後 → <code>POST /referral/enter-affilate-code</code> を呼び出し</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="96-screen-5-sso-complete-auth-changeregisterformgoogle">9.6. [Screen 5] SSO Complete — <code>/auth (ChangeRegisterFormGoogle)</code></h3>
+
+<table>
+<thead>
+<tr>
+<th>UI element</th>
+<th>FR ID</th>
+<th>Endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新規 Google/FB ログイン後に表示</td>
+<td><code>FR-AU-014</code></td>
+<td><code>role=USER</code> の新規 user は必ずこの画面へ</td>
+</tr>
+<tr>
+<td>送信</td>
+<td><code>FR-AU-015</code></td>
+<td><code>POST /auth/sso/complete-registration</code>（Guard: <code>JwtGuard</code>）</td>
+</tr>
+<tr>
+<td>role + username 更新、Profile 作成</td>
+<td><code>FR-AU-015</code></td>
+<td>BE が <code>User</code> を更新し、未作成なら <code>Profile</code> を作成</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="97-screen-6-forgot-password-auth-forgotform">9.7. [Screen 6] Forgot Password — <code>/auth (ForgotForm)</code></h3>
+
+<table>
+<thead>
+<tr>
+<th>UI element</th>
+<th>FR ID</th>
+<th>Endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Email 送信</td>
+<td><code>FR-AU-030</code></td>
+<td><code>POST /auth/forgot-password</code> — <strong>常に 204 を返す</strong></td>
+</tr>
+<tr>
+<td>メール存在情報を漏らさない</td>
+<td><code>NFR-SEC-04</code></td>
+<td>Enforced —「メール不在」エラーは返さない</td>
+</tr>
+<tr>
+<td>Email リンク</td>
+<td><code>FR-AU-030</code></td>
+<td><code>{FRONTEND_URL}/reset-password?hash=&lt;JWT&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="98-screen-7-reset-password-auth-changepasswordform">9.8. [Screen 7] Reset Password — <code>/auth (ChangePasswordForm)</code></h3>
+
+<table>
+<thead>
+<tr>
+<th>UI element</th>
+<th>FR ID</th>
+<th>Endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新パスワード送信</td>
+<td><code>FR-AU-031</code></td>
+<td><code>{ email, hash, password }</code> で <code>POST /auth/reset/password</code></td>
+</tr>
+<tr>
+<td>全 session を無効化</td>
+<td><code>FR-AU-031</code></td>
+<td>BE が user の全 Session を削除</td>
+</tr>
+<tr>
+<td>Bcrypt hash</td>
+<td><code>NFR-SEC-01</code></td>
+<td>salt ≥ 10 rounds</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="99-screen-8-register-success-auth-registersuccess">9.9. [Screen 8] Register Success — <code>/auth (RegisterSuccess)</code></h3>
+
+<table>
+<thead>
+<tr>
+<th>UI element</th>
+<th>FR ID</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5 秒カウントダウンで自動リダイレクト</td>
+<td><code>UC-AU-001</code></td>
+<td><code>FR-AU-004</code> 成功後 → <code>/main/(tabs)</code> に遷移</td>
+</tr>
+<tr>
+<td>認証状態を persist</td>
+<td><code>NFR-UX-01</code></td>
+<td>トークンを AsyncStorage に保存、cold start 時に rehydrate</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="910-screen-9-profile-view-mainprofile">9.10. [Screen 9] Profile View — <code>/main/profile</code></h3>
+
+<p><strong>ロールバッジの色:</strong> <code>TALENT</code> = 緑 <code>#A6FFAD</code> · <code>RECRUITER</code> = 黄 <code>#FFC634</code> · <code>PRODUCER</code> = 青 <code>#518EF8</code></p>
+<p><strong>ステータスバッジ:</strong> <code>下書き</code> (DRAFT) · <code>確認中</code> · <code>確認済み ✓</code> (APPROVED) · <code>却下</code></p>
+<table>
+<thead>
+<tr>
+<th>UI element</th>
+<th>FR ID</th>
+<th>Endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自身のプロフィールをロード</td>
+<td><code>FR-AU-050</code></td>
+<td><code>GET /auth/me</code> + <code>GET /profile/:userId</code></td>
+</tr>
+<tr>
+<td>公開プロフィールを閲覧</td>
+<td><code>FR-AU-048</code></td>
+<td><code>GET /profile/:userId</code></td>
+</tr>
+<tr>
+<td>✏️ 編集をタップ</td>
+<td><code>FR-AU-041</code></td>
+<td>ロールに応じて Edit Talent/Recruiter/Producer 画面へ遷移</td>
+</tr>
+<tr>
+<td>"+ 経歴を追加"</td>
+<td><code>FR-AU-042</code></td>
+<td><code>Experience[]</code> で <code>POST /profile/update/experience</code></td>
+</tr>
+<tr>
+<td>"プロジェクト" タブで追加</td>
+<td><code>FR-AU-043</code></td>
+<td><code>Project[]</code> で <code>POST /profile/update/project</code></td>
+</tr>
+<tr>
+<td>"Portfolio" タブ</td>
+<td><code>FR-AU-044</code></td>
+<td><code>DemoItem[]</code> で <code>POST /profile/update/demo-ids</code></td>
+</tr>
+<tr>
+<td>avatar タップ（編集モード）</td>
+<td><code>FR-AU-040</code></td>
+<td><code>{ fileId }</code> で <code>POST /profile/update/avatar</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="911-screen-10-edit-profile-talent-mainprofile-edit">9.11. [Screen 10] Edit Profile — Talent — <code>/main/profile-edit</code></h3>
+
+<blockquote>
+<p>注: モックアップは 1 viewport に表示可能な一部のフィールドのみを表示している。実フォームをスクロールすると、体重、3 サイズ、省／区、髪／目の色、mobility、体型、特徴的な外見、希望報酬、言語（複数選択）が追加される。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>UI element</th>
+<th>FR ID</th>
+<th>Endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>avatar タップ → ChangeAvatar シート</td>
+<td><code>FR-AU-040</code></td>
+<td>Files モジュール経由アップロード → <code>POST /profile/update/avatar</code></td>
+</tr>
+<tr>
+<td>"情報を保存" 送信</td>
+<td><code>FR-AU-041</code></td>
+<td><code>UpdateBioDto</code>（Talent payload）で <code>POST /profile/update/bio</code></td>
+</tr>
+<tr>
+<td>Talent polymorphic フィールド</td>
+<td><code>FR-AU-041</code></td>
+<td>phoneNumber、description、role、dob、gender、province/ward、height/weight、hairColor、eyeColor、lang[]、latitude/longitude</td>
+</tr>
+<tr>
+<td>DB storage</td>
+<td><code>DB-Bio</code></td>
+<td><code>Bio</code> コレクションに保存（ロール別 polymorphic）</td>
+</tr>
+<tr>
+<td>PENDING 時は無効化</td>
+<td><code>FR-AU-041</code></td>
+<td><code>Profile.status = PENDING</code> の時は "保存" ボタンを disable</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="912-screen-11-edit-profile-recruiter-mainprofile-editrecruiter">9.12. [Screen 11] Edit Profile — Recruiter — <code>/main/profile-edit/recruiter</code></h3>
+
+<blockquote>
+<p>モックアップは一部フィールドのみ表示。実フォームには追加で、よく募集するプロジェクト種別、採用頻度、言語、省／区、詳細住所がある。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>UI element</th>
+<th>FR ID</th>
+<th>Endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>送信</td>
+<td><code>FR-AU-041</code></td>
+<td><code>POST /profile/update/bio</code> polymorphic payload RECRUITER</td>
+</tr>
+<tr>
+<td>専用フィールド</td>
+<td><code>FR-AU-041</code></td>
+<td><code>companyName, taxcode, recruitmentRole[], recruitmentFreq[], projectTypes[]</code></td>
+</tr>
+<tr>
+<td>DB storage</td>
+<td><code>DB-RecruiterBio</code></td>
+<td><code>RecruiterBio</code> コレクションに保存</td>
+</tr>
+<tr>
+<td>taxcode PII 🟡</td>
+<td><code>NFR-SEC-02</code></td>
+<td>RECRUITER/ADMIN のみ閲覧可能</td>
+</tr>
+</tbody>
+</table>
+<p><strong>備考:</strong> Talent ではないため、身体フィールド（height/weight/…）は存在しない。</p>
+<hr />
+<h3 id="913-screen-12-edit-profile-producer-mainprofile-editproducer">9.13. [Screen 12] Edit Profile — Producer — <code>/main/profile-edit/producer</code></h3>
+
+<blockquote>
+<p>実フォームには追加で、プロジェクト経験（JobType の複数選択）、対応可否状況、ポートフォリオリンク、活動地域、言語がある。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>UI element</th>
+<th>FR ID</th>
+<th>Endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>送信</td>
+<td><code>FR-AU-041</code></td>
+<td><code>POST /profile/update/bio</code> polymorphic PRODUCER</td>
+</tr>
+<tr>
+<td>専用フィールド</td>
+<td><code>FR-AU-041</code></td>
+<td><code>roles[], skill[] (ProducerSkill enum), yoe, portfolioLink, paymentAmount, available, workingRegion[]</code></td>
+</tr>
+<tr>
+<td>DB storage</td>
+<td><code>DB-ProducerBio</code></td>
+<td><code>ProducerBio</code> コレクションに保存</td>
+</tr>
+<tr>
+<td>Enum <code>ProducerSkill</code></td>
+<td></td>
+<td><code>PREMIERE | DAVINCI | CANON | SONY_A7S</code></td>
+</tr>
+<tr>
+<td>Geo-search フィールド</td>
+<td></td>
+<td>Talent と同様に <code>latitude, longitude, locationPrivacy</code> を保持</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="914-screen-13-setting-mainsetting">9.14. [Screen 13] Setting — <code>/main/setting</code></h3>
+<blockquote>
+<p>⚠️ <strong>現状:</strong> 実画面は "Coming Feature" プレースホルダを表示中。以下のモックアップは、完全実装後の <strong>想定デザイン</strong>。</p>
+</blockquote>
+
+<table>
+<thead>
+<tr>
+<th>UI element</th>
+<th>FR ID</th>
+<th>Endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"アカウント編集"</td>
+<td><code>FR-AU-051</code></td>
+<td><code>PATCH /auth/me</code> (email、fullName)</td>
+</tr>
+<tr>
+<td>"パスワード変更"</td>
+<td><code>FR-AU-051</code></td>
+<td><code>PATCH /auth/me</code> (password)</td>
+</tr>
+<tr>
+<td>"ログアウト"</td>
+<td><code>FR-AU-022</code></td>
+<td><code>POST /auth/logout</code> → Session 削除 + AsyncStorage クリア</td>
+</tr>
+<tr>
+<td>"アカウント削除"</td>
+<td><code>FR-AU-052</code></td>
+<td><code>DELETE /auth</code> → <strong>soft delete</strong>（<code>User.deleted=true</code>）</td>
+</tr>
+<tr>
+<td>確認ダイアログ</td>
+<td><code>NFR-UX-03</code></td>
+<td>削除前に必須（irreversible）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gap:</strong> <code>UC-AU-004</code> — ADMIN が user を BAN または user 自身が削除しても、現在の session は残る — user の全 Session を削除する処理の追加が必要。</p>
+<hr />
+<h3 id="915-background-refresh-token-flow-ui">9.15. [Background] Refresh Token Flow — UI なし</h3>
+<pre><code>Mobile App                Backend                   Session DB
+    │                        │                          │
+    │ GET /any-endpoint      │                          │
+    ├───────────────────────▶│ verify access token     │
+    │                        │  → EXPIRED              │
+    │◀──── 401 ──────────────┤                          │
+    │                        │                          │
+    │ POST /auth/refresh     │                          │
+    │ Bearer {refreshToken}  │                          │
+    ├───────────────────────▶│ verify refresh JWT      │
+    │                        │ extract {sessionId,hash} │
+    │                        ├─────────────────────────▶│ find Session
+    │                        │◀────────────────────────┤ return record
+    │                        │ assert session.hash ===  │
+    │                        │        token.hash        │
+    │                        │ rotate hash (new SHA256) │
+    │                        ├─────────────────────────▶│ update hash
+    │                        │ sign NEW access + refresh│
+    │◀── {token, refresh, tokenExpires} ────────────────┤
+    │ save new tokens        │                          │
+    │ retry original request │                          │
+</code></pre>
+<p><strong>FR マッピング:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>FR ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>トークン発行</td>
+<td><code>FR-AU-020</code></td>
+</tr>
+<tr>
+<td>Refresh フロー + hash ローテーション</td>
+<td><code>FR-AU-021</code></td>
+</tr>
+<tr>
+<td>SHA256 hash による token reuse 防止</td>
+<td><code>NFR-SEC-02</code></td>
+</tr>
+<tr>
+<td>p95 ≤ 200ms</td>
+<td><code>NFR-PERF-02</code></td>
+</tr>
+<tr>
+<td>モバイルの Axios interceptor パターン</td>
+<td><code>UC-AU-003</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="916-coverage-matrix-fr-screen">9.16. Coverage Matrix — FR ↔ Screen</h3>
+<table>
+<thead>
+<tr>
+<th>FR ID</th>
+<th>説明</th>
+<th>Screen(s)</th>
+<th>Endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FR-AU-001</code></td>
+<td>Send OTP register</td>
+<td>2, 3 (resend)</td>
+<td><code>POST /auth/email/register</code></td>
+</tr>
+<tr>
+<td><code>FR-AU-002</code></td>
+<td>Verify OTP</td>
+<td>3</td>
+<td><code>POST /auth/email/check-otp</code></td>
+</tr>
+<tr>
+<td><code>FR-AU-003</code></td>
+<td>Check username unique</td>
+<td>4</td>
+<td><code>POST /auth/email/check-username-unique</code></td>
+</tr>
+<tr>
+<td><code>FR-AU-004</code></td>
+<td>Complete registration</td>
+<td>4 → 8</td>
+<td><code>POST /auth/email/complete-registration</code></td>
+</tr>
+<tr>
+<td><code>FR-AU-010</code></td>
+<td>Email login</td>
+<td>1</td>
+<td><code>POST /auth/email/login</code></td>
+</tr>
+<tr>
+<td><code>FR-AU-011/12</code></td>
+<td>Google login</td>
+<td>1, 2, 5</td>
+<td><code>POST /auth/google/login</code></td>
+</tr>
+<tr>
+<td><code>FR-AU-013</code></td>
+<td>Facebook login</td>
+<td>1, 2</td>
+<td><code>POST /auth/facebook/login</code></td>
+</tr>
+<tr>
+<td><code>FR-AU-014</code></td>
+<td>Social link/create logic</td>
+<td>BE only</td>
+<td>(internal)</td>
+</tr>
+<tr>
+<td><code>FR-AU-015</code></td>
+<td>SSO complete registration</td>
+<td>5</td>
+<td><code>POST /auth/sso/complete-registration</code></td>
+</tr>
+<tr>
+<td><code>FR-AU-020/21</code></td>
+<td>Token issue &amp; refresh</td>
+<td>Background</td>
+<td><code>POST /auth/refresh</code></td>
+</tr>
+<tr>
+<td><code>FR-AU-022</code></td>
+<td>Logout</td>
+<td>13</td>
+<td><code>POST /auth/logout</code></td>
+</tr>
+<tr>
+<td><code>FR-AU-030/31</code></td>
+<td>Forgot / reset password</td>
+<td>6, 7</td>
+<td><code>POST /auth/forgot-password</code> + <code>/reset/password</code></td>
+</tr>
+<tr>
+<td><code>FR-AU-040</code></td>
+<td>Upload avatar</td>
+<td>10, 11, 12</td>
+<td><code>POST /profile/update/avatar</code></td>
+</tr>
+<tr>
+<td><code>FR-AU-041</code></td>
+<td>Update bio (polymorphic)</td>
+<td>10, 11, 12</td>
+<td><code>POST /profile/update/bio</code></td>
+</tr>
+<tr>
+<td><code>FR-AU-042</code></td>
+<td>Experience CRUD</td>
+<td>9</td>
+<td><code>POST /profile/update/experience</code></td>
+</tr>
+<tr>
+<td><code>FR-AU-043</code></td>
+<td>Project CRUD</td>
+<td>9</td>
+<td><code>POST /profile/update/project</code></td>
+</tr>
+<tr>
+<td><code>FR-AU-044</code></td>
+<td>Demo upload</td>
+<td>9</td>
+<td><code>POST /profile/update/demo-ids</code></td>
+</tr>
+<tr>
+<td><code>FR-AU-048</code></td>
+<td>View profile public</td>
+<td>9</td>
+<td><code>GET /profile/:userId</code></td>
+</tr>
+<tr>
+<td><code>FR-AU-050/51</code></td>
+<td>Me (view/update)</td>
+<td>9, 13</td>
+<td><code>GET /auth/me</code> + <code>PATCH /auth/me</code></td>
+</tr>
+<tr>
+<td><code>FR-AU-052</code></td>
+<td>Soft delete account</td>
+<td>13</td>
+<td><code>DELETE /auth</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8">8. 付録 — 用語集</h2>
+<table>
+<thead>
+<tr>
+<th>用語</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OTP</strong></td>
+<td>One-Time Password — メール検証用に使い捨ての 6 桁コード</td>
+</tr>
+<tr>
+<td><strong>JWT</strong></td>
+<td>JSON Web Token — HS256 署名付きトークン</td>
+</tr>
+<tr>
+<td><strong>PKCE</strong></td>
+<td>Proof Key for Code Exchange — モバイル／SPA 向け OAuth2 拡張</td>
+</tr>
+<tr>
+<td><strong>Session hash</strong></td>
+<td>リフレッシュトークン reuse 防止のため DB に保存する SHA256 乱数文字列</td>
+</tr>
+<tr>
+<td><strong>RBAC</strong></td>
+<td>Role-Based Access Control — ロールベースのアクセス制御</td>
+</tr>
+<tr>
+<td><strong>Soft delete</strong></td>
+<td>レコードを削除せず <code>deleted=true</code> でマーク</td>
+</tr>
+<tr>
+<td><strong>SSO</strong></td>
+<td>Single Sign-On — Google/Facebook 経由のログイン</td>
+</tr>
+<tr>
+<td><strong>Talent / Recruiter / Producer</strong></td>
+<td>iTalent プラットフォームの 3 つの主要業務ロール</td>
+</tr>
+<tr>
+<td><strong>Profile status</strong></td>
+<td><code>DRAFT</code>（未承認）/ <code>APPROVED</code>（承認済み）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="10-validation-rules">10. 入力検証ルール（Validation Rules）</h2>
+<p>本節は Module 1（Auth &amp; Users）の 13 画面における入力 validate ルールを整理したものである。ルールはクライアント（UX）とサーバー（必須、authoritative）の両方に適用される。</p>
+<table>
+<thead>
+<tr>
+<th>Screen</th>
+<th>Field</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AU_001_01 — ログイン</strong></td>
+<td><code>email_or_username</code></td>
+<td>必須 • 空白を trim • 3–100 文字 • RFC 5322 準拠の email、または alphanumeric + <code>_</code> の username</td>
+</tr>
+<tr>
+<td></td>
+<td><code>password</code></td>
+<td>必須 • 8–64 文字 • 制御文字不可 • 401 → "Email/Username またはパスワードが正しくありません"</td>
+</tr>
+<tr>
+<td></td>
+<td><code>btn_login</code></td>
+<td>email/password が空のとき disabled • API 呼び出し中は spinner 表示 • Timeout 10s</td>
+</tr>
+<tr>
+<td><strong>AU_002_01 — 登録 Step 1</strong></td>
+<td><code>email</code></td>
+<td>必須 • RFC 5322 • ≤ 100 文字 • 自動 lowercase • ACTIVE な User.email と重複不可（409）</td>
+</tr>
+<tr>
+<td><strong>AU_003_01 — OTP 認証</strong></td>
+<td><code>otp_input</code></td>
+<td>必須 • 6 桁の数字（0–9）ちょうど • 次の入力欄へ auto-focus • 6 桁揃ったら auto-submit • 5 回誤入力で 30 分 lock</td>
+</tr>
+<tr>
+<td></td>
+<td><code>link_resend</code></td>
+<td>最初の 60s は disabled • 1 時間あたり最大 3 回</td>
+</tr>
+<tr>
+<td><strong>AU_004_01 — 登録完了</strong></td>
+<td><code>role_dropdown</code></td>
+<td>必須 • 3 role のうち 1 つ</td>
+</tr>
+<tr>
+<td></td>
+<td><code>username</code></td>
+<td>必須 • 4–30 文字 • <code>[a-z0-9_]</code> のみ • Unique（realtime、debounce 500ms）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>password</code></td>
+<td>必須 • 8–64 文字 • 大文字 1 + 小文字 1 + 数字 1 • bcryptjs salt ≥ 10</td>
+</tr>
+<tr>
+<td></td>
+<td><code>password_confirm</code></td>
+<td>必須 • password と 100% 一致</td>
+</tr>
+<tr>
+<td></td>
+<td><code>referral_code</code></td>
+<td>任意 • 6 文字 <code>[A-Z0-9]</code> • AffiliateCode が存在すること • 自己 refer 不可</td>
+</tr>
+<tr>
+<td><strong>AU_005_01 — SSO 登録完了</strong></td>
+<td><code>role_dropdown</code></td>
+<td>必須</td>
+</tr>
+<tr>
+<td></td>
+<td><code>display_name</code></td>
+<td>必須 • Unicode 2–100 文字</td>
+</tr>
+<tr>
+<td></td>
+<td><code>phone_number</code></td>
+<td>必須（RECRUITER/PRODUCER）• E.164 または VN 10 桁</td>
+</tr>
+<tr>
+<td></td>
+<td><code>company_name</code></td>
+<td>任意 • ≤ 200 文字</td>
+</tr>
+<tr>
+<td><strong>AU_006_01 — パスワード忘れ</strong></td>
+<td><code>email</code></td>
+<td>必須 • RFC 5322 • 存在有無に関わらず常に 204 を返す [NFR-SEC-04]</td>
+</tr>
+<tr>
+<td><strong>AU_007_01 — パスワード変更</strong></td>
+<td><code>password_new</code></td>
+<td>必須 • 8–64 文字 • 旧 password と異なる • 大文字 1 + 数字 1</td>
+</tr>
+<tr>
+<td></td>
+<td><code>password_confirm</code></td>
+<td>必須 • 100% 一致</td>
+</tr>
+<tr>
+<td></td>
+<td>Token URL hash</td>
+<td>15 分以内に有効であること</td>
+</tr>
+<tr>
+<td><strong>AU_010_01 — Talent 編集</strong></td>
+<td><code>avatar</code></td>
+<td>≤ 5MB • JPG/PNG/HEIC • Crop 1:1</td>
+</tr>
+<tr>
+<td></td>
+<td><code>full_name</code></td>
+<td>必須 • 2–100 文字</td>
+</tr>
+<tr>
+<td></td>
+<td><code>description</code></td>
+<td>必須 • 20–500 文字</td>
+</tr>
+<tr>
+<td></td>
+<td><code>role</code> / <code>gender</code> / <code>hair_color</code> / <code>eye_color</code> / <code>mobility</code> / <code>body_type</code> / <code>appearance_highlights</code></td>
+<td>必須（enum）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>dob</code></td>
+<td>必須 • DD/MM/YYYY • 年齢 16–80</td>
+</tr>
+<tr>
+<td></td>
+<td><code>height</code></td>
+<td>任意 • 50–250 cm</td>
+</tr>
+<tr>
+<td></td>
+<td><code>weight</code></td>
+<td>必須 • 20–300 kg</td>
+</tr>
+<tr>
+<td></td>
+<td><code>body_stat</code></td>
+<td>必須 • Regex <code>^\d{2,3}-\d{2,3}-\d{2,3}$</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>phone_number</code></td>
+<td>必須 • E.164 または VN 10 桁</td>
+</tr>
+<tr>
+<td></td>
+<td><code>province</code> / <code>ward</code></td>
+<td>必須 • ward は province に依存</td>
+</tr>
+<tr>
+<td></td>
+<td><code>remuneration</code></td>
+<td>必須 • 50,000–100,000,000 VND/時間</td>
+</tr>
+<tr>
+<td></td>
+<td><code>lang</code></td>
+<td>必須 • ≥ 1</td>
+</tr>
+<tr>
+<td><strong>AU_011_01 — Recruiter 編集</strong></td>
+<td><code>unit_name</code></td>
+<td>必須 • 2–200</td>
+</tr>
+<tr>
+<td></td>
+<td><code>description</code></td>
+<td>必須 • 20–500</td>
+</tr>
+<tr>
+<td></td>
+<td><code>phone_number</code></td>
+<td>必須</td>
+</tr>
+<tr>
+<td></td>
+<td><code>email</code></td>
+<td>任意</td>
+</tr>
+<tr>
+<td></td>
+<td><code>province</code> / <code>ward</code></td>
+<td>必須</td>
+</tr>
+<tr>
+<td></td>
+<td><code>recruitment_role</code></td>
+<td>必須（enum）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>project_types</code></td>
+<td>必須 • ≥ 1（enum JobType）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>recruitment_freq</code></td>
+<td>必須（enum）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>taxcode</code></td>
+<td>任意 • Regex <code>^\d{10}(\d{3})?$</code> • PII [NFR-SEC-02]</td>
+</tr>
+<tr>
+<td></td>
+<td><code>lang</code></td>
+<td>必須 • ≥ 1</td>
+</tr>
+<tr>
+<td><strong>AU_012_01 — Producer 編集</strong></td>
+<td><code>full_name</code></td>
+<td>必須 • 2–100</td>
+</tr>
+<tr>
+<td></td>
+<td><code>dob</code></td>
+<td>必須 • 年齢 ≥ 18</td>
+</tr>
+<tr>
+<td></td>
+<td><code>description</code></td>
+<td>必須 • 20–1000</td>
+</tr>
+<tr>
+<td></td>
+<td><code>province</code> / <code>ward</code></td>
+<td>必須</td>
+</tr>
+<tr>
+<td></td>
+<td><code>roles</code></td>
+<td>必須（enum ProductionPosType）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>skill</code></td>
+<td>必須 • ≥ 1（enum ProducerSkill）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>project_exp</code></td>
+<td>必須 • ≥ 1（enum JobType）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>yoe</code></td>
+<td>任意 • 0–60</td>
+</tr>
+<tr>
+<td></td>
+<td><code>portfolio_link</code></td>
+<td>任意 • 有効な URL</td>
+</tr>
+<tr>
+<td></td>
+<td><code>payment_amount</code></td>
+<td>任意 • ≥ 100,000 VND</td>
+</tr>
+<tr>
+<td></td>
+<td><code>available</code> / <code>working_region</code> / <code>lang</code></td>
+<td>必須</td>
+</tr>
+<tr>
+<td><strong>AU_013_01 — 設定</strong></td>
+<td><code>btn_logout</code></td>
+<td>確認 dialog 必須</td>
+</tr>
+<tr>
+<td></td>
+<td><code>btn_delete_account</code></td>
+<td>2 段階確認: "XOÁ" を入力 + "復元不可" dialog • Soft delete</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_2">変更履歴</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>日付</th>
+<th>著者</th>
+<th>変更内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0.0</td>
+<td>2026-04-14</td>
+<td>BMad Master (auto-extract)</td>
+<td>現行コードベースからの Baseline</td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

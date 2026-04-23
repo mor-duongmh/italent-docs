@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iTalent モジュール1 — 認証＆ユーザー ドキュメント</title>
+<style>
+:root {
+  --navy: #305496;
+  --label: #D9E1F2;
+  --section: #FFF2CC;
+  --group: #F2F2F2;
+  --border: #B0B0B0;
+  --gap: #FFEB9C;
+  --highlight: #FFF9E6;
+  --ink: #1a1a1a;
+  --muted: #666;
+  --code-bg: #f5f5f5;
+  --inline-code-bg: #eef0f3;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink);
+  margin: 0;
+  padding: 0;
+  background: #f7f7f7;
+}
+/* Sticky tab bar */
+.tab-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 6px rgba(0,0,0,.08);
+}
+.tab-bar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  gap: 0;
+  padding: 0 24px;
+}
+.tab-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 18px 22px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.tab-btn:hover { color: var(--navy); background: rgba(48,84,150,.04); }
+.tab-btn.active {
+  color: var(--navy);
+  border-bottom-color: var(--navy);
+  font-weight: 700;
+}
+/* Content card */
+.tab-panels {
+  max-width: 1200px;
+  margin: 24px auto 64px;
+  padding: 0 24px;
+}
+.tab-panel {
+  background: #fff;
+  padding: 48px 56px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  border-radius: 4px;
+  display: none;
+}
+.tab-panel.active { display: block; }
+/* Headings */
+.tab-panel h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 12px;
+  letter-spacing: .01em;
+}
+.tab-panel h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 36px 0 14px;
+  padding: 10px 14px;
+  background: var(--navy);
+  color: #fff;
+  border-radius: 3px;
+}
+.tab-panel h3 {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 28px 0 12px;
+  padding: 8px 12px;
+  background: var(--section);
+  border-left: 4px solid var(--navy);
+  border-radius: 2px;
+}
+.tab-panel h4 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 20px 0 8px;
+  color: var(--navy);
+}
+.tab-panel p { margin: 10px 0; }
+.tab-panel a { color: var(--navy); text-decoration: none; }
+.tab-panel a:hover { text-decoration: underline; }
+.tab-panel ul, .tab-panel ol { margin: 10px 0; padding-left: 28px; }
+.tab-panel li { margin: 4px 0; }
+/* Tables */
+.tab-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0 20px;
+  font-size: 13.5px;
+}
+.tab-panel th, .tab-panel td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  vertical-align: top;
+  text-align: left;
+}
+.tab-panel thead th {
+  background: var(--navy);
+  color: #fff;
+  text-align: center;
+  font-weight: 700;
+}
+.tab-panel tbody tr:nth-child(even) { background: #fafafa; }
+/* Code */
+.tab-panel code {
+  font-family: "SF Mono", "Menlo", "Consolas", "Monaco", monospace;
+  font-size: 12.5px;
+  background: var(--inline-code-bg);
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: #1a1a1a;
+}
+.tab-panel pre {
+  background: var(--code-bg);
+  border: 1px solid #e3e3e3;
+  border-radius: 4px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: "SF Mono", "Menlo", "Consolas", "Monaco", monospace;
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+.tab-panel pre code {
+  background: transparent;
+  padding: 0;
+  font-size: 13px;
+}
+/* Blockquote */
+.tab-panel blockquote {
+  margin: 14px 0;
+  padding: 10px 16px;
+  border-left: 4px solid #2f8a8a;
+  background: #f1f9f9;
+  color: #264d4d;
+}
+.tab-panel blockquote p { margin: 4px 0; }
+/* HR */
+.tab-panel hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 28px 0;
+}
+/* Highlight boxes */
+.tab-panel .highlight { background: var(--highlight); padding: 8px 12px; border-radius: 3px; }
+/* Responsive */
+@media (max-width: 720px) {
+  .tab-btn { padding: 14px 14px; font-size: 14px; }
+  .tab-panel { padding: 28px 20px; }
+  .tab-bar-inner, .tab-panels { padding: 0 12px; }
+}
+</style>
+</head>
+<body>
+<nav class="tab-bar" role="tablist">
+  <div class="tab-bar-inner">
+    <button class="tab-btn" data-tab="srs" role="tab">SRS（要件仕様）</button>
+    <button class="tab-btn" data-tab="db" role="tab">データベース設計</button>
+    <button class="tab-btn" data-tab="api" role="tab">API リファレンス</button>
+    <button class="tab-btn" data-tab="mockups" role="tab">画面モックアップ</button>
+  </div>
+</nav>
+<main class="tab-panels">
+  <section id="tab-srs" class="tab-panel" role="tabpanel">
+    <iframe src="SRS.ja.html"
+            style="width:100%; height:calc(100vh - 80px); border:0; display:block; background:#f7f7f7;"
+            title="SRS（要件仕様）"
+            loading="lazy"></iframe>
+  </section>
+  <section id="tab-db" class="tab-panel" role="tabpanel">
+<h1>データベース設計 — 認証＆ユーザーモジュール</h1>
+<blockquote>
+<p><strong>スコープ:</strong> iTalent プラットフォームの認証、ユーザー管理、個人プロフィールを担う MongoDB コレクション群。
+<strong>DBMS:</strong> MongoDB（レプリカセット）— Prisma 経由でアクセス（<code>provider = "mongodb"</code>）。
+<strong>Source of truth:</strong> <code>italent-be/prisma/schema.prisma</code>。
+<strong>更新日:</strong> 2026-04-14。</p>
+</blockquote>
+<hr>
+<h2>目次</h2>
+<ol>
+<li><a href="#1-概要">概要</a></li>
+<li><a href="#2-エンティティ関連図-erd">エンティティ関連図 (ERD)</a></li>
+<li><a href="#3-コレクション一覧">コレクション一覧</a></li>
+<li><a href="#4-各コレクションの詳細">各コレクションの詳細</a></li>
+<li><a href="#5-enum-定義">Enum 定義</a></li>
+<li><a href="#6-embedded-型">Embedded 型</a></li>
+<li><a href="#7-推奨インデックス">推奨インデックス</a></li>
+<li><a href="#8-データ戦略">データ戦略</a></li>
+<li><a href="#9-マイグレーションとシーディング">マイグレーションとシーディング</a></li>
+<li><a href="#10-data-dictionary">データディクショナリ</a></li>
+</ol>
+<hr>
+<h2>1. 概要</h2>
+<h3>1.1. 設計原則</h3>
+<ul>
+<li><strong>ドキュメント指向</strong>: user と密結合のデータ（Bio、Experience、Project）は読み取りレイテンシ最適化のため <strong>embedded</strong> として埋め込む。クロスモデル FK を持つデータ（Session、DemoItem）は <strong>別コレクション</strong> に格納する。MongoDB は embedded document 内の FK をサポートしないためである。</li>
+<li><strong>UUID を主キーとする</strong>: すべてのコレクションで ObjectId ではなく <code>@id @default(uuid()) @map("_id")</code> を使用する。分散 ID やクライアント生成 ID に都合が良い。</li>
+<li><strong>システム全体のソフトデリート</strong>: <code>prisma-extension-soft-delete</code> を使用する。<code>User</code> に <code>deleted: Boolean @default(false)</code> フィールドを持たせ、クエリで自動フィルタする。</li>
+<li><strong>標準のタイムスタンプ</strong>: <code>createdAt</code>、<code>updatedAt</code> に <code>@default(now())</code> と <code>@updatedAt</code> を付与する。</li>
+</ul>
+<h3>1.2. 本ドキュメントのスコープ</h3>
+<p>本ドキュメントは Auth &amp; Users に直接関連する <strong>7 コレクション</strong> と <strong>embedded 型</strong> を記述する：</p>
+<table>
+<thead>
+<tr>
+<th>種別</th>
+<th>名前</th>
+<th>備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Collection</td>
+<td><code>User</code></td>
+<td>ユーザーアカウント</td>
+</tr>
+<tr>
+<td>Collection</td>
+<td><code>Session</code></td>
+<td>ログインセッション</td>
+</tr>
+<tr>
+<td>Collection</td>
+<td><code>Profile</code></td>
+<td>個人プロフィール（User と 1-1）</td>
+</tr>
+<tr>
+<td>Collection</td>
+<td><code>Bio</code></td>
+<td>TALENT 向け Bio</td>
+</tr>
+<tr>
+<td>Collection</td>
+<td><code>RecruiterBio</code></td>
+<td>RECRUITER 向け Bio</td>
+</tr>
+<tr>
+<td>Collection</td>
+<td><code>ProducerBio</code></td>
+<td>PRODUCER 向け Bio</td>
+</tr>
+<tr>
+<td>Collection</td>
+<td><code>DemoItem</code></td>
+<td>デモリール用ファイル（FK のため別コレクション）</td>
+</tr>
+<tr>
+<td>Embedded</td>
+<td><code>Experience</code></td>
+<td>職歴（Profile に embed）</td>
+</tr>
+<tr>
+<td>Embedded</td>
+<td><code>Project</code></td>
+<td>ポートフォリオ作品（Profile に embed）</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>2. エンティティ関連図 (ERD)</h2>
+<pre><code>┌─────────────────────────────────────────────────────────────────────┐
+│                              User                                   │
+│  id (PK) · username · email · password · otp · ssoId                │
+│  accountStatus · authProvider · role · deleted · timestamps         │
+└────────┬──────────────────────────┬─────────────────────────────────┘
+         │ 1                        │ 1
+         │                          │ *
+         │ 1                        ▼
+         ▼                  ┌──────────────┐
+┌────────────────┐          │   Session    │
+│    Profile     │          │  id · userId │
+│   id · userId  │          │  hash        │
+│   avatarId     │          │  timestamps  │
+│   coverId      │          └──────────────┘
+│   status       │
+└───┬───┬───┬───┬┘
+    │1  │1  │1  │ 1-*
+    ▼   ▼   ▼   ▼
+  Bio  Recruiter Producer  DemoItem
+       Bio       Bio       (tách vì FK → File)
+
+      ┌───────────────┐           ┌──────────────┐
+      │ Experience [] │           │   Project [] │
+      │  (embedded)   │           │  (embedded)  │
+      └───────────────┘           └──────────────┘
+</code></pre>
+<p><strong>カーディナリティのまとめ</strong>
+- <code>User 1—1 Profile</code>（<code>Profile.userId @unique</code>）
+- <code>User 1—* Session</code>
+- <code>Profile 1—0..1 Bio | RecruiterBio | ProducerBio</code>（role に応じたポリモーフィック）
+- <code>Profile 1—* DemoItem</code>
+- <code>Profile</code> は <code>Experience[]</code> と <code>Project[]</code> を embed する
+- <code>Profile *—1 File</code>（avatar、cover）— file モジュール（本ドキュメントのスコープ外）</p>
+<hr>
+<h2>3. コレクション一覧</h2>
+<table>
+<thead>
+<tr>
+<th>コレクション</th>
+<th>目的</th>
+<th>想定カーディナリティ（prod）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>User</code></td>
+<td>ユーザーアカウント</td>
+<td>100k — 1M</td>
+</tr>
+<tr>
+<td><code>Session</code></td>
+<td>現在のログインセッション</td>
+<td><code>User</code> の 3 倍（マルチデバイス）</td>
+</tr>
+<tr>
+<td><code>Profile</code></td>
+<td>公開プロフィール</td>
+<td>≤ <code>User</code></td>
+</tr>
+<tr>
+<td><code>Bio</code></td>
+<td>Talent 向け拡張</td>
+<td><code>User</code> の約 60%</td>
+</tr>
+<tr>
+<td><code>RecruiterBio</code></td>
+<td>Recruiter 向け拡張</td>
+<td><code>User</code> の約 20%</td>
+</tr>
+<tr>
+<td><code>ProducerBio</code></td>
+<td>Producer 向け拡張</td>
+<td><code>User</code> の約 15%</td>
+</tr>
+<tr>
+<td><code>DemoItem</code></td>
+<td>デモリール用ファイル</td>
+<td><code>Profile(TALENT)</code> の約 3 倍</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>4. 各コレクションの詳細</h2>
+<h3>4.1. <code>User</code> — <code>prisma/schema.prisma:17-58</code></h3>
+<p>システム内のユーザーアカウントを表す。</p>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>Nullable</th>
+<th>デフォルト</th>
+<th>制約</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>String</code> (UUID)</td>
+<td>No</td>
+<td><code>uuid()</code></td>
+<td>主キー — <code>@map("_id")</code></td>
+<td>user の識別子</td>
+</tr>
+<tr>
+<td><code>username</code></td>
+<td><code>String</code></td>
+<td>Yes</td>
+<td>—</td>
+<td>Unique（アプリケーションレベルでチェック）</td>
+<td>表示用のログイン名</td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td><code>String</code></td>
+<td>Yes</td>
+<td>—</td>
+<td>RFC 5322、<strong>小文字</strong>（transformer）</td>
+<td>ログイン用メールアドレス</td>
+</tr>
+<tr>
+<td><code>password</code></td>
+<td><code>String</code></td>
+<td>Yes</td>
+<td>—</td>
+<td>bcryptjs ハッシュ</td>
+<td>SSO 利用時は <code>null</code></td>
+</tr>
+<tr>
+<td><code>otp</code></td>
+<td><code>String</code></td>
+<td>Yes</td>
+<td>—</td>
+<td>pending register 時は 6 桁</td>
+<td>メール検証用 OTP</td>
+</tr>
+<tr>
+<td><code>accountStatus</code></td>
+<td><code>AccountStatus</code></td>
+<td>No</td>
+<td><code>INACTIVE</code></td>
+<td>Enum</td>
+<td><code>ACTIVE</code> | <code>INACTIVE</code></td>
+</tr>
+<tr>
+<td><code>authProvider</code></td>
+<td><code>AuthProvider?</code></td>
+<td>Yes</td>
+<td>—</td>
+<td>Enum</td>
+<td><code>EMAIL</code> | <code>GOOGLE</code> | <code>FACEBOOK</code></td>
+</tr>
+<tr>
+<td><code>ssoId</code></td>
+<td><code>String</code></td>
+<td>Yes</td>
+<td>—</td>
+<td>Google <code>sub</code> / FB <code>id</code> の ID</td>
+<td>ソーシャルログインの紐付けに使用</td>
+</tr>
+<tr>
+<td><code>role</code></td>
+<td><code>Role</code></td>
+<td>No</td>
+<td><code>USER</code></td>
+<td>Enum（6 値）</td>
+<td>RBAC ロール</td>
+</tr>
+<tr>
+<td><code>affiliateCodeId</code></td>
+<td><code>String</code></td>
+<td>Yes</td>
+<td>—</td>
+<td>FK → <code>AffiliateCode.id</code></td>
+<td>user が使用したアフィリエイトコード</td>
+</tr>
+<tr>
+<td><code>deleted</code></td>
+<td><code>Boolean</code></td>
+<td>No</td>
+<td><code>false</code></td>
+<td>ソフトデリートフラグ</td>
+<td>すべてのクエリで <code>deleted=false</code> を自動フィルタ</td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td><code>DateTime</code></td>
+<td>No</td>
+<td><code>now()</code></td>
+<td>—</td>
+<td>作成タイムスタンプ</td>
+</tr>
+<tr>
+<td><code>updatedAt</code></td>
+<td><code>DateTime</code></td>
+<td>No</td>
+<td><code>@updatedAt</code></td>
+<td>—</td>
+<td>更新タイムスタンプ</td>
+</tr>
+</tbody>
+</table>
+<p><strong>リレーション（outbound）:</strong>
+- <code>profile</code> ↔ <code>Profile</code>（1-1）
+- <code>Session[]</code> ↔ <code>Session</code>（1-*）
+- その他、他モジュール（Job、Blog、Product、Notification 等）との多数のリレーションは本モジュールのスコープ外である。</p>
+<p><strong>業務制約（アプリケーションレベル）:</strong>
+- <code>email</code> は <strong><code>accountStatus=ACTIVE</code> のときに unique であるべき</strong>（service 層のロジックであり、DB 制約は未設定）。
+- <code>username</code> は <strong>unique であるべき</strong>（<code>/auth/email/check-username-unique</code> でチェック）。
+- <code>authProvider=EMAIL</code> のとき <code>password</code> は非 <code>null</code> 必須である。
+- <code>authProvider ∈ {GOOGLE, FACEBOOK}</code> のとき <code>ssoId</code> は非 <code>null</code> 必須である。</p>
+<p><strong>⚠️ 現在のギャップ:</strong>
+- <code>email</code> と <code>username</code> に対する DB レベルの unique index がない — register 時の race condition リスクがある。
+- OTP に TTL フィールドがないため、自動的に expire できない。</p>
+<hr>
+<h3>4.2. <code>Session</code> — <code>prisma/schema.prisma:802-809</code></h3>
+<p>リフレッシュトークン検証のためのログインセッションを保存する。</p>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>Nullable</th>
+<th>デフォルト</th>
+<th>制約</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>String</code> (UUID)</td>
+<td>No</td>
+<td><code>uuid()</code></td>
+<td>PK</td>
+<td>JWT payload に埋め込まれる <code>sessionId</code></td>
+</tr>
+<tr>
+<td><code>userId</code></td>
+<td><code>String</code></td>
+<td>No</td>
+<td>—</td>
+<td>FK → <code>User.id</code></td>
+<td>セッションを所有する user</td>
+</tr>
+<tr>
+<td><code>hash</code></td>
+<td><code>String</code></td>
+<td>No</td>
+<td>—</td>
+<td>SHA256 ランダム値</td>
+<td>リフレッシュトークン JWT 内の <code>hash</code> と照合する</td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td><code>DateTime</code></td>
+<td>No</td>
+<td><code>now()</code></td>
+<td>—</td>
+<td>ログイン時刻</td>
+</tr>
+<tr>
+<td><code>updatedAt</code></td>
+<td><code>DateTime</code></td>
+<td>No</td>
+<td><code>@updatedAt</code></td>
+<td>—</td>
+<td>直近の hash ローテート時刻</td>
+</tr>
+</tbody>
+</table>
+<p><strong>運用原則:</strong>
+- ログイン（email または SSO）ごとに <code>Session</code> を 1 件作成する。
+- refresh 成功ごとに <code>hash</code> を <strong>ローテート</strong> し、古いリフレッシュトークンを無効化する。
+- Logout 時は Session を削除する。
+- Session に <code>expiresAt</code> はなく、expire はリフレッシュトークン JWT の <code>exp</code> に依存する。</p>
+<p><strong>⚠️ ギャップ:</strong> リフレッシュトークンが expire しても Session レコードは DB に残る。<code>updatedAt</code> が <code>refreshExpires</code> より古い Session を定期的に削除する <strong>cron ジョブ</strong> が必要である。</p>
+<hr>
+<h3>4.3. <code>Profile</code> — <code>prisma/schema.prisma:110-128</code></h3>
+<p>user の公開プロフィール。</p>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>Nullable</th>
+<th>デフォルト</th>
+<th>制約</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>String</code> (UUID)</td>
+<td>No</td>
+<td><code>uuid()</code></td>
+<td>PK</td>
+<td></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>String</code></td>
+<td>Yes</td>
+<td>—</td>
+<td></td>
+<td>表示名（通常は <code>user.username</code> か <code>fullName</code>）</td>
+</tr>
+<tr>
+<td><code>userId</code></td>
+<td><code>String</code></td>
+<td>No</td>
+<td>—</td>
+<td><strong><code>@unique</code></strong>、FK → <code>User.id</code></td>
+<td>1-1 を強制</td>
+</tr>
+<tr>
+<td><code>avatarId</code></td>
+<td><code>String</code></td>
+<td>Yes</td>
+<td>—</td>
+<td>FK → <code>File.id</code>（<code>@relation("avatar")</code>）</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coverId</code></td>
+<td><code>String</code></td>
+<td>Yes</td>
+<td>—</td>
+<td>FK → <code>File.id</code>（<code>@relation("cover")</code>）</td>
+<td></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>ProfileStatus</code></td>
+<td>No</td>
+<td><code>DRAFT</code></td>
+<td>Enum</td>
+<td><code>DRAFT</code> | <code>APPROVED</code></td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td><code>DateTime</code></td>
+<td>No</td>
+<td><code>now()</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>updatedAt</code></td>
+<td><code>DateTime</code></td>
+<td>No</td>
+<td><code>@updatedAt</code></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>embed / nested リレーション:</strong>
+- <code>bio</code> ↔ <code>Bio</code>（1-0..1）— <code>User.role = TALENT</code> のとき
+- <code>recruiterBio</code> ↔ <code>RecruiterBio</code>（1-0..1）— <code>User.role = RECRUITER</code> のとき
+- <code>producerBio</code> ↔ <code>ProducerBio</code>（1-0..1）— <code>User.role = PRODUCER</code> のとき
+- <code>experience: Experience[]</code> — embedded
+- <code>project: Project[]</code> — embedded
+- <code>demos: DemoItem[]</code> — 1-* の別コレクション</p>
+<p><strong>業務制約:</strong>
+- <code>Profile</code> は user の role に対応する <strong>1 種類の bio のみ</strong> を持つべきである。DB 制約では強制されておらず、<strong>service 層の責務</strong> である。</p>
+<hr>
+<h3>4.4. <code>Bio</code>（Talent） — <code>prisma/schema.prisma:131-161</code></h3>
+<p>Talent の身体情報と識別情報。すべてのフィールドは optional である（draft profile）。</p>
+<table>
+<thead>
+<tr>
+<th>グループ</th>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>識別情報</strong></td>
+<td><code>phoneNumber</code>, <code>description</code>, <code>dob</code>, <code>gender</code></td>
+<td>String / Gender</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>役職</strong></td>
+<td><code>role</code></td>
+<td><code>JobPosition?</code></td>
+<td>ACTOR / DIRECTOR / …</td>
+</tr>
+<tr>
+<td><strong>住所</strong></td>
+<td><code>province</code>, <code>ward</code>, <code>detailAddress</code></td>
+<td>String</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Geo-search</strong></td>
+<td><code>latitude</code>, <code>longitude</code>, <code>locationPrivacy</code></td>
+<td>Float / <code>LocationPrivacy</code></td>
+<td>地理検索を有効化する</td>
+</tr>
+<tr>
+<td><strong>体格</strong></td>
+<td><code>height</code>, <code>weight</code>, <code>bust</code>, <code>waist</code>, <code>hip</code></td>
+<td>Int</td>
+<td>cm/kg</td>
+</tr>
+<tr>
+<td><strong>外見</strong></td>
+<td><code>hairColor</code>, <code>eyeColor</code>, <code>bodyType</code>, <code>mobility</code>, <code>appearanceHighlights</code></td>
+<td>Enum</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>スキル</strong></td>
+<td><code>lang: String[]</code></td>
+<td>String[]</td>
+<td>言語リスト</td>
+</tr>
+<tr>
+<td><strong>報酬</strong></td>
+<td><code>remuneration</code></td>
+<td>Float</td>
+<td>希望ギャランティ</td>
+</tr>
+<tr>
+<td>Timestamps</td>
+<td><code>createdAt</code>, <code>updatedAt</code></td>
+<td>DateTime</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>FK:</strong> <code>profileId @unique</code> → <code>Profile.id</code>。</p>
+<hr>
+<h3>4.5. <code>RecruiterBio</code> — <code>prisma/schema.prisma:164-183</code></h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>recruitmentRole</code></td>
+<td><code>RecruitmentRole[]</code>（default <code>[DIRECTOR]</code>）</td>
+<td>例: DIRECTOR、PRODUCER、CASTING</td>
+</tr>
+<tr>
+<td><code>recruitmentDescription</code></td>
+<td><code>String?</code></td>
+<td>代表的な募集内容の説明</td>
+</tr>
+<tr>
+<td><code>recruitmentFreq</code></td>
+<td><code>RecruitmentFreq[]</code></td>
+<td>募集頻度</td>
+</tr>
+<tr>
+<td><code>projectTypes</code></td>
+<td><code>JobType[]</code></td>
+<td>案件種別</td>
+</tr>
+<tr>
+<td><code>companyName</code></td>
+<td><code>String?</code></td>
+<td>会社名</td>
+</tr>
+<tr>
+<td><code>taxcode</code></td>
+<td><code>String?</code></td>
+<td>税番号</td>
+</tr>
+<tr>
+<td><code>phoneNumber</code>, <code>email</code>, <code>province</code>, <code>ward</code>, <code>detailAddress</code></td>
+<td>—</td>
+<td>連絡先情報</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3>4.6. <code>ProducerBio</code> — <code>prisma/schema.prisma:186-213</code></h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>roles</code></td>
+<td><code>ProductionPosType[]</code>（default <code>[CAMERAMAN]</code>）</td>
+<td>制作上のロール</td>
+</tr>
+<tr>
+<td><code>skill</code></td>
+<td><code>ProducerSkill[]</code></td>
+<td>PREMIERE、DAVINCI、CANON、SONY_A7S</td>
+</tr>
+<tr>
+<td><code>projectExp</code></td>
+<td><code>JobType[]</code></td>
+<td>案件経験</td>
+</tr>
+<tr>
+<td><code>yoe</code></td>
+<td><code>Int?</code></td>
+<td>経験年数</td>
+</tr>
+<tr>
+<td><code>portfolioLink</code></td>
+<td><code>String?</code></td>
+<td>ポートフォリオ URL</td>
+</tr>
+<tr>
+<td><code>paymentAmount</code></td>
+<td><code>Float?</code></td>
+<td>料金</td>
+</tr>
+<tr>
+<td><code>available</code></td>
+<td><code>AvailableType?</code></td>
+<td>稼働可否状況</td>
+</tr>
+<tr>
+<td><code>workingRegion</code></td>
+<td><code>WorkingRegion[]</code></td>
+<td>稼働地域</td>
+</tr>
+<tr>
+<td><code>latitude</code>, <code>longitude</code>, <code>locationPrivacy</code></td>
+<td>—</td>
+<td>Geo-search</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3>4.7. <code>DemoItem</code> — <code>prisma/schema.prisma:303-309</code></h3>
+<p>Prisma（MongoDB）は embedded document 内の FK をサポートしないため、別コレクションとして分離する。</p>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>Nullable</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>String</code></td>
+<td>No</td>
+<td>PK</td>
+</tr>
+<tr>
+<td><code>fileId</code></td>
+<td><code>String?</code></td>
+<td>Yes</td>
+<td>FK → <code>File.id</code></td>
+</tr>
+<tr>
+<td><code>profileId</code></td>
+<td><code>String?</code></td>
+<td>Yes</td>
+<td>FK → <code>Profile.id</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>備考:</strong> <code>fileId</code> を nullable とするのは、ファイルアップロード完了前に DemoItem を生成するケース（2 ステップ UX）をサポートするためである。</p>
+<hr>
+<h2>5. Enum 定義</h2>
+<h3>5.1. <code>AuthProvider</code></h3>
+<pre><code>EMAIL | GOOGLE | FACEBOOK
+</code></pre>
+<h3>5.2. <code>Role</code></h3>
+<pre><code>TALENT | RECRUITER | PRODUCER | ADMIN | SUPER_ADMIN | USER
+</code></pre>
+<ul>
+<li><code>USER</code>: ロール未選択アカウントのデフォルト（例: SSO サインアップ直後）。</li>
+</ul>
+<h3>5.3. <code>AccountStatus</code></h3>
+<pre><code>ACTIVE | INACTIVE
+</code></pre>
+<h3>5.4. <code>ProfileStatus</code></h3>
+<pre><code>DRAFT | APPROVED
+</code></pre>
+<h3>5.5. <code>Gender</code></h3>
+<pre><code>MALE | FEMALE | OTHER
+</code></pre>
+<h3>5.6. <code>JobPosition</code></h3>
+<pre><code>ACTOR | PRODUCER | PRODUCTION | DIRECTOR | PHOTOGRAPHY | CAMERAMAN | RECRUITER
+</code></pre>
+<h3>5.7. <code>HairColor</code></h3>
+<pre><code>BLACK | BROWN | BLONDE | RED | GRAY | WHITE
+</code></pre>
+<h3>5.8. <code>EyeColor</code></h3>
+<pre><code>BROWN | BLUE | GREEN | HAZEL | GRAY | BLACK
+</code></pre>
+<h3>5.9. <code>ProducerSkill</code></h3>
+<pre><code>PREMIERE | DAVINCI | CANON | SONY_A7S
+</code></pre>
+<h3>5.10. その他関連 Enum（schema 内で参照）</h3>
+<ul>
+<li><code>BodyType</code>、<code>Mobility</code>、<code>AppearanceHighlights</code>、<code>LocationPrivacy</code></li>
+<li><code>RecruitmentRole</code>、<code>RecruitmentFreq</code>、<code>JobType</code></li>
+<li><code>ProductionPosType</code>、<code>AvailableType</code>、<code>WorkingRegion</code></li>
+</ul>
+<p>具体的な値の詳細は <code>schema.prisma</code> を参照すること。</p>
+<hr>
+<h2>6. Embedded 型</h2>
+<h3>6.1. <code>Experience</code> — <code>prisma/schema.prisma:286-292</code></h3>
+<pre><code class="language-prisma">type Experience {
+  position    String?
+  projectName String?
+  startYear   String?   // Int ではなく &quot;2024&quot; 形式の文字列で保存
+  endYear     String?
+  description String?
+}
+</code></pre>
+<h3>6.2. <code>Project</code> — <code>prisma/schema.prisma:294-300</code></h3>
+<pre><code class="language-prisma">type Project {
+  projectName String?
+  year        String?
+  position    String?
+  production  String?
+  description String?
+}
+</code></pre>
+<blockquote>
+<p><strong>Note:</strong> UX 要件で <code>"現在"</code> / <code>"Present"</code> を許容するため、年には <code>String</code> を使用する。</p>
+</blockquote>
+<hr>
+<h2>7. 推奨インデックス</h2>
+<p>MongoDB + Prisma は現在、本モジュールの schema で明示的なインデックスを宣言していない。以下は production で <strong>追加すべき</strong> インデックス群である：</p>
+<table>
+<thead>
+<tr>
+<th>コレクション</th>
+<th>インデックス</th>
+<th>種別</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>User</code></td>
+<td><code>{ email: 1 }</code></td>
+<td>Unique partial（<code>deleted=false</code>）</td>
+<td>login + register 時の lookup、account active 時の unique</td>
+</tr>
+<tr>
+<td><code>User</code></td>
+<td><code>{ username: 1 }</code></td>
+<td>Unique partial</td>
+<td>リアルタイム unique チェック</td>
+</tr>
+<tr>
+<td><code>User</code></td>
+<td><code>{ ssoId: 1, authProvider: 1 }</code></td>
+<td>Compound</td>
+<td>ソーシャルログイン lookup</td>
+</tr>
+<tr>
+<td><code>User</code></td>
+<td><code>{ deleted: 1, role: 1 }</code></td>
+<td>Compound</td>
+<td>Admin リストのフィルタ</td>
+</tr>
+<tr>
+<td><code>User</code></td>
+<td><code>{ accountStatus: 1 }</code></td>
+<td>Single</td>
+<td>Admin ダッシュボードの指標</td>
+</tr>
+<tr>
+<td><code>Session</code></td>
+<td><code>{ userId: 1 }</code></td>
+<td>Single</td>
+<td>Logout all / セッション一覧</td>
+</tr>
+<tr>
+<td><code>Session</code></td>
+<td><code>{ hash: 1 }</code></td>
+<td>Single</td>
+<td>リフレッシュトークン検証</td>
+</tr>
+<tr>
+<td><code>Session</code></td>
+<td><code>{ updatedAt: 1 }</code></td>
+<td>TTL 相当（cron）</td>
+<td>期限切れセッションの掃除</td>
+</tr>
+<tr>
+<td><code>Profile</code></td>
+<td><code>{ userId: 1 }</code></td>
+<td>すでに unique</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Profile</code></td>
+<td><code>{ status: 1, updatedAt: -1 }</code></td>
+<td>Compound</td>
+<td>Admin モデレーションキュー</td>
+</tr>
+<tr>
+<td><code>Bio</code></td>
+<td><code>{ province: 1, role: 1 }</code></td>
+<td>Compound</td>
+<td>地域別 talent 検索</td>
+</tr>
+<tr>
+<td><code>Bio</code></td>
+<td><code>{ latitude: 1, longitude: 1 }</code></td>
+<td>2dsphere（geo）</td>
+<td>Geo-search（<code>GeoJSON</code> point への変換が必要）</td>
+</tr>
+<tr>
+<td><code>DemoItem</code></td>
+<td><code>{ profileId: 1 }</code></td>
+<td>Single</td>
+<td>1 profile の demo 取得</td>
+</tr>
+</tbody>
+</table>
+<p><strong>追加方法:</strong> Prisma MongoDB では model 内に <code>@@index([...])</code> ブロックを使用するか、<code>mongosh</code> でマイグレーションスクリプトを実行する。</p>
+<hr>
+<h2>8. データ戦略</h2>
+<h3>8.1. ソフトデリート</h3>
+<ul>
+<li><code>deleted</code> フィールドを持つのは <code>User</code> のみ。<code>DELETE /auth</code>（self-delete）で <code>deleted=true</code> を設定する。</li>
+<li>Extension <code>prisma-extension-soft-delete</code> は、すべての <code>findMany</code>、<code>findUnique</code> に <code>where: { deleted: false }</code> を自動で挿入する。</li>
+<li><strong>Hard delete</strong> は ADMIN 専用である（<code>DELETE /users/:id</code>）。</li>
+</ul>
+<h3>8.2. user ソフトデリート時の orphan 処理</h3>
+<ul>
+<li><code>Session</code> は自動削除されない → <code>User.deleted=true</code> のとき全 Session を削除する hook を <strong>推奨</strong> する。</li>
+<li><code>Profile</code>、<code>Bio</code>、<code>DemoItem</code> はそのまま保持する（監査と復旧のため）。</li>
+</ul>
+<h3>8.3. PII 保護</h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>レベル</th>
+<th>対策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>password</code></td>
+<td>🔴 Critical</td>
+<td>bcrypt ハッシュ、ログ出力しない</td>
+</tr>
+<tr>
+<td><code>otp</code></td>
+<td>🔴 Critical</td>
+<td>ログ出力しない、TTL が必要</td>
+</tr>
+<tr>
+<td><code>email</code>, <code>phoneNumber</code></td>
+<td>🟡 Sensitive</td>
+<td>ADMIN クエリのアクセス監査</td>
+</tr>
+<tr>
+<td><code>latitude</code>, <code>longitude</code></td>
+<td>🟡 Sensitive</td>
+<td><code>locationPrivacy</code>（EXACT/APPROX/HIDDEN）を尊重する</td>
+</tr>
+<tr>
+<td><code>taxcode</code></td>
+<td>🟡 Sensitive</td>
+<td>RECRUITER/ADMIN のみ閲覧可</td>
+</tr>
+</tbody>
+</table>
+<h3>8.4. バックアップと保持期間</h3>
+<ul>
+<li>MongoDB レプリカセットのスナップショットを毎日取得する（保持 30 日）。</li>
+<li>ソフトデリートされた User は最大 90 日保持し、purge ジョブで削除する。</li>
+</ul>
+<hr>
+<h2>9. マイグレーションとシーディング</h2>
+<h3>9.1. 基本コマンド</h3>
+<pre><code class="language-bash"># schema を適用
+pnpm prisma db push
+
+# Prisma Client を生成
+pnpm prisma generate
+
+# サンプルデータを seed
+pnpm prisma db seed
+# または
+bash seed.sh
+</code></pre>
+<h3>9.2. Seed スクリプト</h3>
+<ul>
+<li><code>prisma/seed/</code> ディレクトリに seed スクリプトを配置する。</li>
+<li>最小 seed: SUPER_ADMIN 1 件、TALENT / RECRUITER / PRODUCER のサンプル数件、category。</li>
+</ul>
+<h3>9.3. データマイグレーション</h3>
+<ul>
+<li>enum の変更（新しい role の追加）には <strong>専用のマイグレーションスクリプト</strong> が必要である。MongoDB には <code>ALTER TYPE</code> が存在しないためである。</li>
+<li>フィールド名変更には <code>mongosh</code> または Node.js + Prisma スクリプトを使用する。</li>
+</ul>
+<hr>
+<h2>10. データディクショナリ</h2>
+<p>モジュール全体で最も重要なフィールドのクイックリファレンス：</p>
+<table>
+<thead>
+<tr>
+<th>コレクション.フィールド</th>
+<th>型</th>
+<th>Nullable</th>
+<th>Index</th>
+<th>機密度</th>
+<th>備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>User.id</code></td>
+<td>String(UUID)</td>
+<td>❌</td>
+<td>PK</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td><code>User.email</code></td>
+<td>String</td>
+<td>✅</td>
+<td>Unique partial（推奨）</td>
+<td>🟡</td>
+<td>小文字</td>
+</tr>
+<tr>
+<td><code>User.username</code></td>
+<td>String</td>
+<td>✅</td>
+<td>Unique（推奨）</td>
+<td>⚪</td>
+<td></td>
+</tr>
+<tr>
+<td><code>User.password</code></td>
+<td>String</td>
+<td>✅</td>
+<td>—</td>
+<td>🔴</td>
+<td>bcrypt ハッシュ、SSO 時は null</td>
+</tr>
+<tr>
+<td><code>User.otp</code></td>
+<td>String</td>
+<td>✅</td>
+<td>—</td>
+<td>🔴</td>
+<td>6 桁、TTL が必要</td>
+</tr>
+<tr>
+<td><code>User.accountStatus</code></td>
+<td>Enum</td>
+<td>❌</td>
+<td>✅</td>
+<td>⚪</td>
+<td></td>
+</tr>
+<tr>
+<td><code>User.authProvider</code></td>
+<td>Enum</td>
+<td>✅</td>
+<td><code>ssoId</code> との compound</td>
+<td>⚪</td>
+<td></td>
+</tr>
+<tr>
+<td><code>User.ssoId</code></td>
+<td>String</td>
+<td>✅</td>
+<td>Compound</td>
+<td>⚪</td>
+<td></td>
+</tr>
+<tr>
+<td><code>User.role</code></td>
+<td>Enum</td>
+<td>❌</td>
+<td>✅</td>
+<td>⚪</td>
+<td></td>
+</tr>
+<tr>
+<td><code>User.deleted</code></td>
+<td>Boolean</td>
+<td>❌</td>
+<td>✅</td>
+<td>⚪</td>
+<td>ソフトデリート</td>
+</tr>
+<tr>
+<td><code>Session.id</code></td>
+<td>String</td>
+<td>❌</td>
+<td>PK</td>
+<td>—</td>
+<td>JWT 内の <code>sessionId</code></td>
+</tr>
+<tr>
+<td><code>Session.hash</code></td>
+<td>String</td>
+<td>❌</td>
+<td>✅</td>
+<td>🔴</td>
+<td>SHA256</td>
+</tr>
+<tr>
+<td><code>Session.userId</code></td>
+<td>String</td>
+<td>❌</td>
+<td>FK + index</td>
+<td>⚪</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Profile.userId</code></td>
+<td>String</td>
+<td>❌</td>
+<td>Unique（1-1）</td>
+<td>⚪</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Profile.status</code></td>
+<td>Enum</td>
+<td>❌</td>
+<td>✅</td>
+<td>⚪</td>
+<td>モデレーション</td>
+</tr>
+<tr>
+<td><code>Bio.latitude</code></td>
+<td>Float</td>
+<td>✅</td>
+<td>2dsphere（推奨）</td>
+<td>🟡</td>
+<td>Geo</td>
+</tr>
+<tr>
+<td><code>Bio.longitude</code></td>
+<td>Float</td>
+<td>✅</td>
+<td>2dsphere（推奨）</td>
+<td>🟡</td>
+<td>Geo</td>
+</tr>
+<tr>
+<td><code>DemoItem.fileId</code></td>
+<td>String</td>
+<td>✅</td>
+<td>FK</td>
+<td>⚪</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>機密度の凡例:</strong> 🔴 Critical（ログ・レスポンス出力禁止）• 🟡 Sensitive（アクセス制御）• ⚪ Public / 通常。</p>
+<hr>
+<h2>変更履歴</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>日付</th>
+<th>変更内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0.0</td>
+<td>2026-04-14</td>
+<td>現行 <code>895</code> 行 schema からのベースライン</td>
+</tr>
+</tbody>
+</table>
+  </section>
+  <section id="tab-api" class="tab-panel" role="tabpanel">
+<h1>API リファレンス — 認証＆ユーザーモジュール</h1>
+<blockquote>
+<p><strong>Base URL:</strong> <code>https://api.italent.{env}.example.com</code>（<code>{env}</code> は <code>prod</code> / <code>stg</code> / <code>dev</code> で置き換える）
+<strong>Content-Type:</strong> <code>application/json; charset=utf-8</code>
+<strong>認証方式:</strong> Bearer JWT — ヘッダ <code>Authorization: Bearer &lt;accessToken&gt;</code>
+<strong>Version:</strong> v1 — 現状はバージョンプレフィックスを持たず、以下のエンドポイントで固定する
+<strong>更新日:</strong> 2026-04-14</p>
+</blockquote>
+<hr>
+<h2>目次</h2>
+<ol>
+<li><a href="#1-認証とトークン">認証とトークン</a></li>
+<li><a href="#2-共通規約">共通規約</a></li>
+<li><a href="#3-auth-エンドポイント">Auth エンドポイント</a></li>
+<li><a href="#4-ソーシャルログインエンドポイント">ソーシャルログインエンドポイント</a></li>
+<li><a href="#5-users-エンドポイントadmin">Users エンドポイント（Admin）</a></li>
+<li><a href="#6-profile-エンドポイント">Profile エンドポイント</a></li>
+<li><a href="#7-エラーカタログ">エラーカタログ</a></li>
+<li><a href="#8-モバイル統合ガイド">モバイル統合ガイド</a></li>
+<li><a href="#9-シーケンス図">シーケンス図</a></li>
+</ol>
+<hr>
+<h2>1. 認証とトークン</h2>
+<h3>1.1. JWT の構造</h3>
+<p><strong>Access Token</strong> — <code>auth.secret</code> で署名（HS256）：</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;uuid&quot;,
+  &quot;role&quot;: &quot;TALENT&quot;,
+  &quot;sessionId&quot;: &quot;uuid&quot;,
+  &quot;iat&quot;: 1712000000,
+  &quot;exp&quot;: 1712000900
+}
+</code></pre>
+<p><strong>Refresh Token</strong> — <code>auth.refreshSecret</code> で署名（HS256）：</p>
+<pre><code class="language-json">{
+  &quot;sessionId&quot;: &quot;uuid&quot;,
+  &quot;hash&quot;: &quot;sha256-hex&quot;,
+  &quot;iat&quot;: 1712000000,
+  &quot;exp&quot;: 1712604800
+}
+</code></pre>
+<h3>1.2. トークンの有効期間（デフォルト）</h3>
+<table>
+<thead>
+<tr>
+<th>トークン</th>
+<th>有効期間</th>
+<th>Config キー</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Access</td>
+<td>15 分</td>
+<td><code>auth.expires</code></td>
+</tr>
+<tr>
+<td>Refresh</td>
+<td>7 日</td>
+<td><code>auth.refreshExpires</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>実際の値は env から取得する。<code>italent-be/src/config/</code> を参照。</p>
+</blockquote>
+<h3>1.3. Guard 一覧</h3>
+<table>
+<thead>
+<tr>
+<th>Guard</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>JwtGuard</code>（デフォルト global）</td>
+<td>アクセストークンを検証する</td>
+</tr>
+<tr>
+<td><code>JwtRefreshGuard</code></td>
+<td>リフレッシュトークンを検証する</td>
+</tr>
+<tr>
+<td><code>RolesGuard</code></td>
+<td><code>@Roles(...)</code> デコレータをチェックする</td>
+</tr>
+<tr>
+<td><code>AnonymousGuard</code></td>
+<td>トークンなしでの呼び出しを許可する</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>2. 共通規約</h2>
+<h3>2.1. レスポンス形式 — 成功時</h3>
+<p>object または array を直接返し、<code>data</code> で <strong>ラップしない</strong>。</p>
+<h3>2.2. レスポンス形式 — ページング</h3>
+<pre><code class="language-json">{
+  &quot;data&quot;: [ ... ],
+  &quot;hasNextPage&quot;: true
+}
+</code></pre>
+<p>規約: <code>page</code> は <code>1</code> 始まり、<code>limit</code> のデフォルトは <code>10</code>、最大は <code>50</code>。</p>
+<h3>2.3. レスポンス形式 — エラー</h3>
+<pre><code class="language-json">{
+  &quot;status&quot;: 422,
+  &quot;errors&quot;: {
+    &quot;user&quot;: &quot;notFound&quot;,
+    &quot;describe&quot;: &quot;メールアドレス X のユーザーは存在しない&quot;
+  }
+}
+</code></pre>
+<h3>2.4. HTTP ステータスコード</h3>
+<table>
+<thead>
+<tr>
+<th>コード</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>200 OK</code></td>
+<td>成功（ボディあり）</td>
+</tr>
+<tr>
+<td><code>201 Created</code></td>
+<td>リソースを新規作成</td>
+</tr>
+<tr>
+<td><code>204 No Content</code></td>
+<td>成功（ボディなし）</td>
+</tr>
+<tr>
+<td><code>400 Bad Request</code></td>
+<td>ペイロードのフォーマット不正</td>
+</tr>
+<tr>
+<td><code>401 Unauthorized</code></td>
+<td>トークン不足または不正</td>
+</tr>
+<tr>
+<td><code>403 Forbidden</code></td>
+<td>トークンはあるがロール不一致</td>
+</tr>
+<tr>
+<td><code>404 Not Found</code></td>
+<td>リソースが存在しない</td>
+</tr>
+<tr>
+<td><code>422 Unprocessable Entity</code></td>
+<td>バリデーション失敗または業務ルール違反</td>
+</tr>
+<tr>
+<td><code>500 Internal Server Error</code></td>
+<td>サーバーエラー</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>3. Auth エンドポイント</h2>
+<h3>3.1. <code>POST /auth/email/register</code></h3>
+<p>メール経由で登録用 OTP を送信する。</p>
+<ul>
+<li><strong>Guard:</strong> Public</li>
+<li><strong>Rate limit:</strong> （追加推奨）5 req/分/IP</li>
+</ul>
+<p><strong>リクエストボディ</strong></p>
+<pre><code class="language-json">{
+  &quot;email&quot;: &quot;user@example.com&quot;,
+  &quot;password&quot;: &quot;Passw0rd!&quot;
+}
+</code></pre>
+<p><strong>レスポンス <code>204 No Content</code></strong></p>
+<p><strong>エラー</strong>
+- <code>422</code> — email が既に存在し、active である：</p>
+<pre><code class="language-json">{ &quot;status&quot;: 422, &quot;errors&quot;: { &quot;email&quot;: &quot;emailAlreadyExists&quot; } }
+</code></pre>
+<hr>
+<h3>3.2. <code>POST /auth/email/check-otp</code></h3>
+<p>OTP を検証する。</p>
+<p><strong>リクエスト</strong></p>
+<pre><code class="language-json">{ &quot;email&quot;: &quot;user@example.com&quot;, &quot;otp&quot;: &quot;123456&quot; }
+</code></pre>
+<p><strong>レスポンス <code>200</code></strong></p>
+<pre><code class="language-json">{ &quot;valid&quot;: true }
+</code></pre>
+<hr>
+<h3>3.3. <code>POST /auth/email/check-username-unique</code></h3>
+<p>username の利用可否をチェックする（リアルタイムフォームバリデーション）。</p>
+<p><strong>リクエスト</strong></p>
+<pre><code class="language-json">{ &quot;username&quot;: &quot;john_doe&quot; }
+</code></pre>
+<p><strong>レスポンス <code>200</code></strong></p>
+<pre><code class="language-json">{ &quot;unique&quot;: true }
+</code></pre>
+<hr>
+<h3>3.4. <code>POST /auth/email/complete-registration</code></h3>
+<p>登録を完了する — Profile を作成し、トークンを発行する。</p>
+<p><strong>リクエスト</strong></p>
+<pre><code class="language-json">{
+  &quot;email&quot;: &quot;user@example.com&quot;,
+  &quot;otp&quot;: &quot;123456&quot;,
+  &quot;username&quot;: &quot;john_doe&quot;,
+  &quot;role&quot;: &quot;TALENT&quot;,
+  &quot;fullName&quot;: &quot;Nguyễn Văn A&quot;
+}
+</code></pre>
+<ul>
+<li><code>role</code> ∈ <code>TALENT | RECRUITER | PRODUCER</code>。</li>
+</ul>
+<p><strong>レスポンス <code>200</code> — <code>LoginResponseDto</code></strong></p>
+<pre><code class="language-json">{
+  &quot;token&quot;: &quot;eyJhbGciOiJIUzI1NiIs...&quot;,
+  &quot;refreshToken&quot;: &quot;eyJhbGciOiJIUzI1NiIs...&quot;,
+  &quot;tokenExpires&quot;: 1712000900000,
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;uuid&quot;,
+    &quot;email&quot;: &quot;user@example.com&quot;,
+    &quot;username&quot;: &quot;john_doe&quot;,
+    &quot;role&quot;: &quot;TALENT&quot;,
+    &quot;accountStatus&quot;: &quot;ACTIVE&quot;,
+    &quot;authProvider&quot;: &quot;EMAIL&quot;
+  }
+}
+</code></pre>
+<hr>
+<h3>3.5. <code>POST /auth/email/login</code></h3>
+<p>email または username と password でログインする。</p>
+<ul>
+<li><strong>Guard:</strong> <code>JwtGuard + AnonymousGuard</code>（ログイン済みでも再度呼び出し可）。</li>
+</ul>
+<p><strong>リクエスト</strong> — bắt buộc ít nhất 1 trong <code>email</code> hoặc <code>username</code>.</p>
+<pre><code class="language-json">{
+  &quot;email&quot;: &quot;user@example.com&quot;,
+  &quot;password&quot;: &quot;Passw0rd!&quot;,
+  &quot;onlyAllowAdmin&quot;: false
+}
+</code></pre>
+<p><strong>レスポンス <code>200</code> — <code>LoginResponseDto</code></strong> (giống §3.4)</p>
+<p><strong>エラー</strong>
+- <code>401</code> — password 不正またはアカウント不存在
+- <code>403</code> — <code>onlyAllowAdmin=true</code> だが user が admin ではない
+- <code>422</code> — user が SSO で登録されている：</p>
+<pre><code class="language-json">{ &quot;status&quot;: 422, &quot;errors&quot;: { &quot;user&quot;: &quot;loginViaProvider&quot;, &quot;describe&quot;: &quot;Google でログインしてください&quot; } }
+</code></pre>
+<hr>
+<h3>3.6. <code>POST /auth/forgot-password</code></h3>
+<p>パスワードリセットのメールを送信する。</p>
+<p><strong>リクエスト</strong></p>
+<pre><code class="language-json">{ &quot;email&quot;: &quot;user@example.com&quot; }
+</code></pre>
+<p><strong>レスポンス <code>204 No Content</code></strong> — luôn trả 204 không phụ thuộc email tồn tại.</p>
+<hr>
+<h3>3.7. <code>POST /auth/reset/password</code></h3>
+<p>メールに含まれる hash で password を再設定する。</p>
+<p><strong>リクエスト</strong></p>
+<pre><code class="language-json">{
+  &quot;email&quot;: &quot;user@example.com&quot;,
+  &quot;hash&quot;: &quot;jwt-hash-from-email-link&quot;,
+  &quot;password&quot;: &quot;NewPassw0rd!&quot;
+}
+</code></pre>
+<p><strong>レスポンス <code>204</code></strong></p>
+<p><strong>エラー</strong>
+- <code>422</code> — hash が不正または期限切れ。</p>
+<hr>
+<h3>3.8. <code>POST /auth/sso/complete-registration</code></h3>
+<p>新規ソーシャルログイン後に role と username の選択を完了する。</p>
+<ul>
+<li><strong>Guard:</strong> <code>JwtGuard</code></li>
+</ul>
+<p><strong>リクエスト</strong></p>
+<pre><code class="language-json">{ &quot;username&quot;: &quot;john_doe&quot;, &quot;role&quot;: &quot;TALENT&quot; }
+</code></pre>
+<p><strong>レスポンス <code>200</code> — <code>LoginResponseDto</code></strong> (đã update role, phát hành token mới).</p>
+<hr>
+<h3>3.9. <code>GET /auth/me</code></h3>
+<p>現在の user 情報を取得する。</p>
+<ul>
+<li><strong>Guard:</strong> <code>JwtGuard</code></li>
+</ul>
+<p><strong>レスポンス <code>200</code> — <code>UserModel</code></strong></p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;uuid&quot;,
+  &quot;email&quot;: &quot;user@example.com&quot;,
+  &quot;username&quot;: &quot;john_doe&quot;,
+  &quot;role&quot;: &quot;TALENT&quot;,
+  &quot;accountStatus&quot;: &quot;ACTIVE&quot;,
+  &quot;authProvider&quot;: &quot;EMAIL&quot;,
+  &quot;profile&quot;: { &quot;id&quot;: &quot;uuid&quot;, &quot;status&quot;: &quot;DRAFT&quot;, &quot;avatarId&quot;: &quot;...&quot; }
+}
+</code></pre>
+<hr>
+<h3>3.10. <code>PATCH /auth/me</code></h3>
+<p>個人情報を更新する。</p>
+<ul>
+<li><strong>Guard:</strong> <code>JwtGuard</code></li>
+</ul>
+<p><strong>リクエスト</strong> (tất cả field optional)</p>
+<pre><code class="language-json">{ &quot;email&quot;: &quot;new@example.com&quot;, &quot;password&quot;: &quot;NewPass!&quot;, &quot;fullName&quot;: &quot;新しい名前&quot; }
+</code></pre>
+<p><strong>レスポンス <code>200</code> — <code>UserModel</code></strong></p>
+<hr>
+<h3>3.11. <code>POST /auth/refresh</code></h3>
+<p>トークンをリフレッシュする。</p>
+<ul>
+<li><strong>Guard:</strong> <code>JwtRefreshGuard</code>（ヘッダ <code>Authorization: Bearer &lt;refreshToken&gt;</code> のリフレッシュトークンを検証する）</li>
+</ul>
+<p><strong>リクエスト:</strong> ボディなし。</p>
+<p><strong>レスポンス <code>200</code></strong></p>
+<pre><code class="language-json">{
+  &quot;token&quot;: &quot;new-access-token&quot;,
+  &quot;refreshToken&quot;: &quot;new-refresh-token&quot;,
+  &quot;tokenExpires&quot;: 1712002000000
+}
+</code></pre>
+<p><strong>備考:</strong> session 内の <code>hash</code> はローテートされ、古いリフレッシュトークンは <strong>再利用不可</strong> となる。</p>
+<hr>
+<h3>3.12. <code>POST /auth/logout</code></h3>
+<p>現在の session を削除する。</p>
+<ul>
+<li><strong>Guard:</strong> <code>JwtGuard</code></li>
+</ul>
+<p><strong>レスポンス <code>204</code></strong></p>
+<hr>
+<h3>3.13. <code>DELETE /auth</code></h3>
+<p>現在のアカウントをソフトデリートする。</p>
+<ul>
+<li><strong>Guard:</strong> <code>JwtGuard</code></li>
+</ul>
+<p><strong>レスポンス <code>204</code></strong></p>
+<p><strong>副作用:</strong> <code>User.deleted = true</code> とし、全 Session の削除を <strong>推奨</strong> する。</p>
+<hr>
+<h2>4. ソーシャルログインエンドポイント</h2>
+<h3>4.1. <code>POST /auth/google/login</code></h3>
+<p>Google OAuth2 + PKCE（native client）。</p>
+<p><strong>リクエスト</strong></p>
+<pre><code class="language-json">{
+  &quot;code&quot;: &quot;4/0Ad...&quot;,
+  &quot;codeVerifier&quot;: &quot;random-43-chars&quot;
+}
+</code></pre>
+<p><strong>レスポンス <code>200</code> — <code>LoginResponseDto</code></strong></p>
+<p><strong>返却ロジック:</strong>
+- 既存 user（<code>ssoId</code> 一致）→ 通常のログインとなる。
+- 新規 user → <code>role=USER</code> とし、client は続けて <code>/auth/sso/complete-registration</code> を呼ぶ必要がある。
+- EMAIL provider の user と email 重複 → <code>422</code> を返し provider 変更を要求する。</p>
+<hr>
+<h3>4.2. <code>POST /auth/google/login/with-id-token</code></h3>
+<p>ID Token を用いた Google Sign-In（client が既に ID token を保持している場合）。</p>
+<p><strong>リクエスト</strong></p>
+<pre><code class="language-json">{ &quot;idToken&quot;: &quot;eyJhbGciOi...&quot; }
+</code></pre>
+<p><strong>レスポンス:</strong> §4.1 と同じ。</p>
+<hr>
+<h3>4.3. <code>POST /auth/facebook/login</code></h3>
+<p>Facebook ログイン。</p>
+<p><strong>リクエスト</strong></p>
+<pre><code class="language-json">{ &quot;accessToken&quot;: &quot;EAABsb...&quot; }
+</code></pre>
+<p><strong>レスポンス:</strong> §4.1 と同じ。</p>
+<hr>
+<h2>5. Users エンドポイント（Admin）</h2>
+<h3>5.1. <code>POST /users</code> — <code>@Roles(ADMIN, SUPER_ADMIN)</code></h3>
+<p>Admin が user を直接作成する。</p>
+<p><strong>リクエスト</strong> — <code>CreateUserDto</code></p>
+<pre><code class="language-json">{
+  &quot;email&quot;: &quot;admin2@example.com&quot;,
+  &quot;username&quot;: &quot;admin2&quot;,
+  &quot;password&quot;: &quot;StrongP@ss&quot;,
+  &quot;role&quot;: &quot;ADMIN&quot;,
+  &quot;accountStatus&quot;: &quot;ACTIVE&quot;
+}
+</code></pre>
+<p><strong>レスポンス <code>201</code> — <code>User</code></strong></p>
+<hr>
+<h3>5.2. <code>GET /users</code> — <code>@Roles(ADMIN, SUPER_ADMIN)</code></h3>
+<p>ページングとフィルタを備えた user 一覧。</p>
+<p><strong>クエリパラメータ</strong>
+| パラメータ | 型 | デフォルト | 説明 |
+|---|---|---|---|
+| <code>page</code> | int | 1 | |
+| <code>limit</code> | int | 10 | 最大 50 |
+| <code>role</code> | Role | — | role でフィルタ |
+| <code>status</code> | AccountStatus | — | status でフィルタ |
+| <code>search</code> | string | — | email / username の部分一致 |</p>
+<p><strong>レスポンス <code>200</code></strong></p>
+<pre><code class="language-json">{
+  &quot;data&quot;: [ { &quot;id&quot;: &quot;...&quot;, &quot;email&quot;: &quot;...&quot;, &quot;role&quot;: &quot;TALENT&quot;, &quot;accountStatus&quot;: &quot;ACTIVE&quot; } ],
+  &quot;hasNextPage&quot;: true
+}
+</code></pre>
+<hr>
+<h3>5.3. <code>GET /users/:id</code> — <code>JwtGuard</code></h3>
+<p>user の詳細。ログインしている user は全員呼び出せる。</p>
+<p><strong>レスポンス <code>200</code> — <code>User | null</code></strong></p>
+<hr>
+<h3>5.4. <code>PATCH /users/:id</code> — <code>@Roles(ADMIN, SUPER_ADMIN)</code></h3>
+<p>user を更新する。</p>
+<p><strong>リクエスト</strong> — <code>UpdateUserDto</code> (tất cả optional)</p>
+<pre><code class="language-json">{ &quot;accountStatus&quot;: &quot;INACTIVE&quot;, &quot;role&quot;: &quot;TALENT&quot; }
+</code></pre>
+<p><strong>レスポンス <code>200</code> — <code>User</code></strong></p>
+<hr>
+<h3>5.5. <code>DELETE /users/:id</code> — <code>@Roles(ADMIN, SUPER_ADMIN)</code></h3>
+<p>user を <strong>ハードデリート</strong> する。</p>
+<p><strong>レスポンス <code>204</code></strong></p>
+<hr>
+<h2>6. Profile エンドポイント</h2>
+<h3>6.1. <code>POST /profile/update/avatar</code> — <code>JwtGuard</code></h3>
+<p><strong>リクエスト</strong></p>
+<pre><code class="language-json">{ &quot;fileId&quot;: &quot;uuid-of-uploaded-file&quot; }
+</code></pre>
+<p><strong>レスポンス <code>200</code> — <code>ProfileSummaryResponseDto</code></strong></p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;uuid&quot;,
+  &quot;userId&quot;: &quot;uuid&quot;,
+  &quot;name&quot;: &quot;Nguyen Van A&quot;,
+  &quot;avatar&quot;: { &quot;id&quot;: &quot;uuid&quot;, &quot;url&quot;: &quot;https://cdn.../avatar.jpg&quot; },
+  &quot;status&quot;: &quot;DRAFT&quot;
+}
+</code></pre>
+<hr>
+<h3>6.2. <code>POST /profile/update/bio</code> — <code>JwtGuard</code></h3>
+<p>ログイン中の user の <strong>role に応じて</strong> bio を upsert する。</p>
+<p><strong>リクエスト（Talent）</strong> — <code>UpdateBioDto</code></p>
+<pre><code class="language-json">{
+  &quot;phoneNumber&quot;: &quot;+84912345678&quot;,
+  &quot;description&quot;: &quot;フリーランス俳優...&quot;,
+  &quot;role&quot;: &quot;ACTOR&quot;,
+  &quot;dob&quot;: &quot;1995-06-01&quot;,
+  &quot;gender&quot;: &quot;MALE&quot;,
+  &quot;province&quot;: &quot;HCM&quot;,
+  &quot;ward&quot;: &quot;タオディエン&quot;,
+  &quot;height&quot;: 178,
+  &quot;weight&quot;: 68,
+  &quot;hairColor&quot;: &quot;BLACK&quot;,
+  &quot;eyeColor&quot;: &quot;BROWN&quot;,
+  &quot;lang&quot;: [&quot;vi&quot;, &quot;en&quot;],
+  &quot;latitude&quot;: 10.802,
+  &quot;longitude&quot;: 106.729,
+  &quot;locationPrivacy&quot;: &quot;EXACT&quot;
+}
+</code></pre>
+<p><strong>リクエスト（Recruiter）</strong></p>
+<pre><code class="language-json">{
+  &quot;companyName&quot;: &quot;Studio ABC&quot;,
+  &quot;taxcode&quot;: &quot;0101234567&quot;,
+  &quot;recruitmentRole&quot;: [&quot;DIRECTOR&quot;, &quot;CASTING&quot;],
+  &quot;projectTypes&quot;: [&quot;TVC&quot;, &quot;FILM&quot;],
+  &quot;province&quot;: &quot;HN&quot;
+}
+</code></pre>
+<p><strong>リクエスト（Producer）</strong></p>
+<pre><code class="language-json">{
+  &quot;roles&quot;: [&quot;CAMERAMAN&quot;],
+  &quot;skill&quot;: [&quot;PREMIERE&quot;, &quot;DAVINCI&quot;],
+  &quot;yoe&quot;: 5,
+  &quot;available&quot;: &quot;FULL_TIME&quot;,
+  &quot;portfolioLink&quot;: &quot;https://vimeo.com/xxx&quot;
+}
+</code></pre>
+<p><strong>レスポンス <code>200</code></strong> — object Bio tương ứng.</p>
+<hr>
+<h3>6.3. <code>POST /profile/update/experience</code> — <code>JwtGuard</code></h3>
+<p>職歴配列を upsert する。</p>
+<p><strong>リクエスト</strong></p>
+<pre><code class="language-json">{
+  &quot;experience&quot;: [
+    { &quot;position&quot;: &quot;Lead Actor&quot;, &quot;projectName&quot;: &quot;映画 ABC&quot;, &quot;startYear&quot;: &quot;2022&quot;, &quot;endYear&quot;: &quot;2023&quot;, &quot;description&quot;: &quot;...&quot; }
+  ]
+}
+</code></pre>
+<p><strong>レスポンス <code>200</code> — <code>Experience[]</code></strong></p>
+<hr>
+<h3>6.4. <code>POST /profile/update/project</code> — <code>JwtGuard</code></h3>
+<p><strong>リクエスト</strong></p>
+<pre><code class="language-json">{
+  &quot;project&quot;: [
+    { &quot;projectName&quot;: &quot;MV XYZ&quot;, &quot;year&quot;: &quot;2024&quot;, &quot;position&quot;: &quot;主演&quot;, &quot;production&quot;: &quot;Studio ABC&quot; }
+  ]
+}
+</code></pre>
+<p><strong>レスポンス <code>200</code> — <code>Project[]</code></strong></p>
+<hr>
+<h3>6.5. <code>POST /profile/update/demo-ids</code> — <code>JwtGuard</code></h3>
+<p><strong>リクエスト</strong></p>
+<pre><code class="language-json">{
+  &quot;demoItems&quot;: [
+    { &quot;fileId&quot;: &quot;file-uuid-1&quot; },
+    { &quot;fileId&quot;: &quot;file-uuid-2&quot; }
+  ]
+}
+</code></pre>
+<p><strong>レスポンス <code>200</code> — <code>DemoItem[]</code></strong></p>
+<hr>
+<h3>6.6. <code>GET /profile</code> — <code>JwtGuard</code></h3>
+<p>Talent プロフィールをブラウズする（role フィルタあり）。</p>
+<p><strong>クエリパラメータ</strong> — <code>QueryTalentProfileDto</code>
+| パラメータ | 型 | 説明 |
+|---|---|---|
+| <code>page</code>, <code>limit</code> | int | ページング |
+| <code>province</code> | string | |
+| <code>role</code> | JobPosition | |
+| <code>gender</code> | Gender | |
+| <code>lang</code> | string[] | |
+| <code>hairColor</code>, <code>eyeColor</code>, <code>bodyType</code> | enum | |
+| <code>heightFrom</code>, <code>heightTo</code> | int | |</p>
+<p><strong>レスポンス <code>200</code></strong> — pagination wrapper của <code>ProfileSummaryResponseDto</code>.</p>
+<hr>
+<h3>6.7. <code>GET /profile/recruiter</code> — <code>JwtGuard</code></h3>
+<p>§6.6 と同様だが <code>RecruiterBio</code> 向け。フィルタ: <code>companyName</code>、<code>province</code>、<code>projectTypes</code>。</p>
+<h3>6.8. <code>GET /profile/producer</code> — <code>JwtGuard</code></h3>
+<p><code>ProducerBio</code> 向けに同様。フィルタ: <code>skill[]</code>、<code>available</code>、<code>workingRegion[]</code>、<code>yoeFrom</code>。</p>
+<h3>6.9. <code>GET /profile/:userId</code> — Public</h3>
+<p>任意の user の公開 profile を取得する。</p>
+<p><strong>レスポンス <code>200</code> — <code>ProfileSummaryResponseDto</code></strong></p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;uuid&quot;,
+  &quot;userId&quot;: &quot;uuid&quot;,
+  &quot;name&quot;: &quot;...&quot;,
+  &quot;avatar&quot;: { &quot;id&quot;: &quot;...&quot;, &quot;url&quot;: &quot;...&quot; },
+  &quot;cover&quot;: { &quot;id&quot;: &quot;...&quot;, &quot;url&quot;: &quot;...&quot; },
+  &quot;bio&quot;: { /* hoặc recruiterBio / producerBio */ },
+  &quot;experience&quot;: [ ... ],
+  &quot;project&quot;: [ ... ],
+  &quot;demos&quot;: [ { &quot;id&quot;: &quot;...&quot;, &quot;file&quot;: { &quot;url&quot;: &quot;...&quot; } } ],
+  &quot;status&quot;: &quot;APPROVED&quot;
+}
+</code></pre>
+<hr>
+<h2>7. エラーカタログ</h2>
+<table>
+<thead>
+<tr>
+<th>コード</th>
+<th><code>errors.user</code></th>
+<th><code>errors.describe</code>（JA）</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>422</td>
+<td><code>userNotFound</code></td>
+<td>アカウントが見つからない</td>
+<td>email / username の誤り</td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>notFound</code></td>
+<td>user が存在しない</td>
+<td>汎用的な lookup 失敗</td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>inactiveAccount</code></td>
+<td>アカウントが未有効化</td>
+<td>register 済みだが complete されていない</td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>loginViaProvider</code></td>
+<td>アカウントは Google / Facebook で登録済み</td>
+<td>クロスプロバイダログイン</td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>incorrectPassword</code></td>
+<td>パスワード不正</td>
+<td>bcrypt 失敗</td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>emailAlreadyExists</code></td>
+<td>email が既に存在</td>
+<td>register の重複</td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>usernameAlreadyExists</code></td>
+<td>username が既に存在</td>
+<td>username の重複</td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>invalidOtp</code></td>
+<td>OTP が不正</td>
+<td>OTP の誤りまたは期限切れ</td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>invalidHash</code></td>
+<td>パスワードリセットリンクが不正または期限切れ</td>
+<td>Hash JWT 失敗</td>
+</tr>
+<tr>
+<td>401</td>
+<td>—</td>
+<td>Unauthorized</td>
+<td>トークン不足または不正</td>
+</tr>
+<tr>
+<td>403</td>
+<td>—</td>
+<td>Forbidden</td>
+<td>ロール不一致</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>8. モバイル統合ガイド</h2>
+<h3>8.1. トークンストレージ</h3>
+<pre><code class="language-typescript">// services/token.services.ts
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+export const TokenService = {
+  async set(accessToken: string, refreshToken: string) {
+    await AsyncStorage.multiSet([
+      ['accessToken', accessToken],
+      ['refreshToken', refreshToken],
+    ]);
+  },
+  async get() {
+    return {
+      access: await AsyncStorage.getItem('accessToken'),
+      refresh: await AsyncStorage.getItem('refreshToken'),
+    };
+  },
+  async clear() {
+    await AsyncStorage.multiRemove(['accessToken', 'refreshToken']);
+  },
+};
+</code></pre>
+<blockquote>
+<p>⚠️ <strong>production 推奨</strong>: <code>expo-secure-store</code>（Keychain / Keystore）に移行すること。</p>
+</blockquote>
+<h3>8.2. リフレッシュトークン用の Axios interceptor</h3>
+<pre><code class="language-typescript">import axios from 'axios';
+import { TokenService } from './token.services';
+
+const api = axios.create({ baseURL: process.env.API_URL });
+
+api.interceptors.request.use(async (config) =&gt; {
+  const { access } = await TokenService.get();
+  if (access) config.headers.Authorization = `Bearer ${access}`;
+  return config;
+});
+
+let refreshPromise: Promise&lt;string | null&gt; | null = null;
+
+api.interceptors.response.use(
+  (r) =&gt; r,
+  async (error) =&gt; {
+    const original = error.config;
+    if (error.response?.status === 401 &amp;&amp; !original._retry) {
+      original._retry = true;
+      refreshPromise ??= (async () =&gt; {
+        const { refresh } = await TokenService.get();
+        if (!refresh) return null;
+        try {
+          const { data } = await axios.post(
+            `${process.env.API_URL}/auth/refresh`,
+            {},
+            { headers: { Authorization: `Bearer ${refresh}` } },
+          );
+          await TokenService.set(data.token, data.refreshToken);
+          return data.token as string;
+        } catch {
+          await TokenService.clear();
+          return null;
+        } finally {
+          refreshPromise = null;
+        }
+      })();
+      const newToken = await refreshPromise;
+      if (!newToken) return Promise.reject(error);
+      original.headers.Authorization = `Bearer ${newToken}`;
+      return api(original);
+    }
+    return Promise.reject(error);
+  },
+);
+
+export default api;
+</code></pre>
+<h3>8.3. Google Login（Expo）</h3>
+<pre><code class="language-typescript">import * as AuthSession from 'expo-auth-session';
+import * as WebBrowser from 'expo-web-browser';
+
+WebBrowser.maybeCompleteAuthSession();
+
+const redirectUri = AuthSession.makeRedirectUri({ scheme: 'italent' });
+const discovery = await AuthSession.fetchDiscoveryAsync('https://accounts.google.com');
+
+const authRequest = new AuthSession.AuthRequest({
+  clientId: process.env.GOOGLE_CLIENT_ID!,
+  scopes: ['openid', 'profile', 'email'],
+  redirectUri,
+  usePKCE: true,
+});
+await authRequest.makeAuthUrlAsync(discovery);
+const result = await authRequest.promptAsync(discovery);
+
+if (result.type === 'success') {
+  const { code } = result.params;
+  const codeVerifier = authRequest.codeVerifier!;
+  const { data } = await api.post('/auth/google/login', { code, codeVerifier });
+  await TokenService.set(data.token, data.refreshToken);
+  if (data.user.role === 'USER') {
+    // ロール選択画面へリダイレクトする
+  }
+}
+</code></pre>
+<h3>8.4. 認証状態（Context API）</h3>
+<p>参照画面: <code>app/auth/index.tsx</code>、<code>AuthProvider.tsx</code>。</p>
+<pre><code class="language-typescript">const { isAuthenticated, user, currentRole, login, logout } = useAuth();
+</code></pre>
+<p><code>AuthProvider</code> はアプリのコールドスタート時に AsyncStorage から rehydrate し、<code>GET /auth/me</code> を呼び出してトークンが有効かを検証する。</p>
+<h3>8.5. 画面 ↔ エンドポイントのマッピング</h3>
+<table>
+<thead>
+<tr>
+<th>画面（italent-dev）</th>
+<th>呼び出すエンドポイント</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app/auth/index.tsx</code>（Login）</td>
+<td><code>POST /auth/email/login</code>、<code>POST /auth/google/login</code>、<code>POST /auth/facebook/login</code></td>
+</tr>
+<tr>
+<td><code>app/auth/index.tsx</code>（Register）</td>
+<td><code>POST /auth/email/register</code> → check-otp → check-username → complete-registration</td>
+</tr>
+<tr>
+<td><code>app/main/profile/index.tsx</code></td>
+<td><code>GET /auth/me</code>、<code>GET /profile/:userId</code></td>
+</tr>
+<tr>
+<td><code>app/main/profile-edit/index.tsx</code></td>
+<td><code>POST /profile/update/{avatar,bio,experience,project,demo-ids}</code></td>
+</tr>
+<tr>
+<td><code>app/main/setting/index.tsx</code></td>
+<td><code>PATCH /auth/me</code>、<code>POST /auth/logout</code>、<code>DELETE /auth</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>9. シーケンス図</h2>
+<h3>9.1. メール登録（3 ステップ）</h3>
+<pre><code>Mobile              Backend              MailService             DB
+  │                    │                     │                    │
+  │ POST /register     │                     │                    │
+  ├───────────────────▶│                     │                    │
+  │                    │ hash password       │                    │
+  │                    │ generate OTP        │                    │
+  │                    │ create User(INACTIVE)                    │
+  │                    ├─────────────────────────────────────────▶│
+  │                    │ sendOtp(email, otp) │                    │
+  │                    ├────────────────────▶│                    │
+  │◀──── 204 ──────────┤                     │                    │
+  │                    │                     │                    │
+  │ POST /check-otp    │                     │                    │
+  ├───────────────────▶│ find User by email  │                    │
+  │                    ├─────────────────────────────────────────▶│
+  │◀── {valid:true} ───┤                     │                    │
+  │                    │                     │                    │
+  │ POST /complete-registration              │                    │
+  ├───────────────────▶│ validate OTP again  │                    │
+  │                    │ set ACTIVE          │                    │
+  │                    │ create Profile+Session                   │
+  │                    ├─────────────────────────────────────────▶│
+  │                    │ sign JWT access+refresh                  │
+  │◀── LoginResponse ──┤                     │                    │
+  │                    │ send welcome mail   │                    │
+  │                    ├────────────────────▶│                    │
+</code></pre>
+<h3>9.2. リフレッシュトークン（自動ローテーション）</h3>
+<pre><code>Mobile                Backend                   DB
+  │ GET /any-api         │                       │
+  ├────────────────────▶│ verify access: EXPIRED │
+  │◀──── 401 ──────────┤                         │
+  │ POST /auth/refresh  │                        │
+  │ (refreshToken)      │                        │
+  ├────────────────────▶│ verify refresh JWT     │
+  │                     │ find Session by sessionId
+  │                     ├──────────────────────▶│
+  │                     │ assert session.hash == refreshToken.hash
+  │                     │ rotate hash (new SHA256)
+  │                     ├──────────────────────▶│
+  │                     │ sign new access+refresh
+  │◀── {token,refresh}──┤                       │
+  │ retry original req  │                       │
+</code></pre>
+<h3>9.3. Google ログイン — 新規 user</h3>
+<pre><code>Mobile              GoogleAuth          Backend              DB
+  │ launch PKCE        │                    │                   │
+  ├──────────────────▶│                     │                   │
+  │                    │ user consents       │                   │
+  │◀─ code ───────────┤                     │                   │
+  │ POST /auth/google/login                  │                   │
+  │ {code, codeVerifier}                     │                   │
+  ├──────────────────────────────────────▶│                     │
+  │                                        │ exchange for tokens│
+  │                                        ├───────────────────▶│ (Google)
+  │                                        │ verify id_token    │
+  │                                        │ find User by ssoId │
+  │                                        ├───────────────────▶│ not found
+  │                                        │ create User(role=USER, ssoId)
+  │                                        │ create Session     │
+  │◀── LoginResponse (role=USER) ─────────┤                    │
+  │ navigate to ChooseRole screen            │                   │
+  │ POST /auth/sso/complete-registration     │                   │
+  │ {username, role=TALENT}                  │                   │
+  ├──────────────────────────────────────▶│ update User        │
+  │                                        │ create Profile     │
+  │◀── LoginResponse (role=TALENT) ───────┤                    │
+</code></pre>
+<hr>
+<h2>変更履歴</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>日付</th>
+<th>変更内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0.0</td>
+<td>2026-04-14</td>
+<td>ベースライン — 22 エンドポイント、モバイル統合ガイド</td>
+</tr>
+</tbody>
+</table>
+  </section>
+  <section id="tab-mockups" class="tab-panel" role="tabpanel">
+    <iframe src="screen-mockups.ja.html"
+            style="width:100%; height:calc(100vh - 80px); border:0; display:block; background:#f7f7f7;"
+            title="画面モックアップ"
+            loading="lazy"></iframe>
+  </section>
+</main>
+<script>
+(function() {
+  var TABS = ['srs', 'db', 'api', 'mockups'];
+  function activate(name) {
+    if (TABS.indexOf(name) === -1) name = 'srs';
+    document.querySelectorAll('.tab-btn').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.tab === name);
+    });
+    document.querySelectorAll('.tab-panel').forEach(function(p) {
+      p.classList.toggle('active', p.id === 'tab-' + name);
+    });
+  }
+  function fromHash() {
+    var h = (window.location.hash || '').replace('#', '').trim();
+    return h || 'srs';
+  }
+  window.addEventListener('hashchange', function() { activate(fromHash()); });
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.tab-btn').forEach(function(b) {
+      b.addEventListener('click', function() {
+        window.location.hash = b.dataset.tab;
+      });
+    });
+    activate(fromHash());
+  });
+})();
+</script>
+</body>
+</html>

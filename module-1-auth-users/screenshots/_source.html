@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card: #16161d;
+    --card-2: #1f1f2a;
+    --card-3: #2a2a38;
+    --primary: #1ec0c6;
+    --primary-dim: #158b8f;
+    --text: #f5f5f7;
+    --text-2: #c8c8d0;
+    --text-muted: #6e6e7e;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.16);
+    --input-bg: rgba(255,255,255,0.03);
+    --error: #ff5e5e;
+    --yellow: #ffc634;
+    --green: #4ade80;
+    --green-badge: #a6ffad;
+    --blue: #518ef8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: #ffffff;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body { padding: 32px; }
+
+  .phone {
+    width: 380px;
+    height: 780px;
+    background: var(--card);
+    border-radius: 44px;
+    border: 1px solid #33333f;
+    box-shadow:
+      0 0 0 6px #0f0f14,
+      0 0 0 7px #2a2a35,
+      0 24px 80px rgba(0,0,0,0.45),
+      0 8px 24px rgba(0,0,0,0.3);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    margin: 40px auto 100px;
+    color: var(--text);
+    position: relative;
+  }
+
+  /* Status bar */
+  .status-bar {
+    height: 48px;
+    padding: 18px 30px 6px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 15px; font-weight: 600;
+    background: var(--card);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .status-bar::before {
+    content: "";
+    position: absolute;
+    top: 14px; left: 50%;
+    transform: translateX(-50%);
+    width: 120px; height: 28px;
+    background: #050508;
+    border-radius: 18px;
+    z-index: 1;
+  }
+  .status-bar span { position: relative; z-index: 2; }
+  .status-bar .right { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+  .signal-icon { width: 16px; height: 11px; display: inline-block; }
+  .battery { display: inline-block; width: 26px; height: 12px; border: 1.5px solid var(--text); border-radius: 3px; position: relative; padding: 1px; }
+  .battery::after { content: ""; position: absolute; right: -4px; top: 3px; width: 2px; height: 4px; background: var(--text); border-radius: 0 1px 1px 0; }
+  .battery-fill { display: block; width: 100%; height: 100%; background: var(--text); border-radius: 1px; }
+
+  /* Body */
+  .screen-body {
+    flex: 1;
+    padding: 24px 24px 28px;
+    overflow: hidden;
+    position: relative;
+  }
+  .screen-body.no-padding { padding: 0; }
+
+  /* Typography */
+  .logo {
+    text-align: center;
+    font-size: 32px; font-weight: 800;
+    color: var(--primary);
+    letter-spacing: -0.5px;
+    margin: 36px 0 12px;
+  }
+  .tagline {
+    text-align: center;
+    font-size: 13px; color: var(--text-muted);
+    line-height: 1.5;
+    padding: 0 28px;
+    margin-bottom: 36px;
+  }
+  .page-title {
+    font-size: 26px; font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 24px;
+    line-height: 1.2;
+  }
+  .page-title.center { text-align: center; }
+  .page-sub {
+    font-size: 14px; color: var(--text-muted);
+    line-height: 1.55;
+    margin: -16px 0 24px;
+  }
+  .page-sub .hl { color: var(--primary); font-weight: 600; }
+
+  /* Labels & Fields */
+  .label {
+    display: block;
+    font-size: 13px; font-weight: 500;
+    color: var(--text-2);
+    margin-bottom: 8px;
+  }
+  .label.req::after { content: " *"; color: var(--error); }
+
+  .field {
+    position: relative;
+    margin-bottom: 18px;
+  }
+  .field.compact { margin-bottom: 14px; }
+
+  .input {
+    width: 100%; height: 52px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 0 16px 0 48px;
+    color: var(--text);
+    font-size: 14px; font-weight: 500;
+    font-family: inherit;
+    display: flex; align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .input.textarea { height: 84px; padding-top: 14px; align-items: flex-start; }
+  .input.filled { color: var(--text); }
+  .input.empty { color: var(--text-muted); }
+  .input svg.icon {
+    position: absolute; left: 16px; top: 50%;
+    transform: translateY(-50%);
+    width: 20px; height: 20px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .input.textarea svg.icon { top: 18px; transform: none; }
+  .input-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  /* Dropdown */
+  .dropdown {
+    position: relative;
+    width: 100%; height: 52px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 0 44px 0 48px;
+    display: flex; align-items: center;
+    font-size: 14px; font-weight: 500;
+    color: var(--text);
+    overflow: hidden;
+  }
+  .dropdown svg.icon {
+    position: absolute; left: 16px; top: 50%;
+    transform: translateY(-50%);
+    width: 20px; height: 20px;
+    color: var(--text-muted);
+  }
+  .dropdown svg.caret {
+    position: absolute; right: 16px; top: 50%;
+    transform: translateY(-50%);
+    width: 16px; height: 16px;
+    color: var(--text-muted);
+  }
+  .dropdown-value { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Button */
+  .btn {
+    width: 100%; height: 52px;
+    border-radius: 14px; border: none;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700; font-size: 15px;
+    font-family: inherit;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .btn.outlined {
+    background: transparent;
+    border: 1.5px solid var(--primary);
+    color: var(--primary);
+    height: 44px; font-size: 14px;
+  }
+  .btn.sm { height: 44px; font-size: 14px; }
+  .btn.max-narrow { max-width: 220px; }
+
+  /* Links */
+  .link {
+    display: block;
+    color: var(--primary);
+    font-size: 13px; font-weight: 500;
+    text-align: right;
+    margin-top: -10px;
+    margin-bottom: 20px;
+  }
+  .link-center {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 28px;
+  }
+  .link-center a { color: var(--primary); font-weight: 600; margin-left: 4px; }
+
+  .divider {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px; font-weight: 500;
+    margin: 24px 0;
+    position: relative;
+    display: flex; align-items: center;
+    gap: 12px;
+  }
+  .divider::before, .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* SSO */
+  .sso-row { display: flex; gap: 10px; }
+  .sso-btn {
+    flex: 1; height: 48px;
+    border-radius: 24px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px;
+  }
+  .sso-btn svg { width: 18px; height: 18px; }
+
+  /* OTP */
+  .otp-row { display: flex; gap: 10px; justify-content: center; margin: 28px 0; }
+  .otp-box {
+    width: 46px; height: 54px;
+    border: 1.5px solid var(--primary);
+    border-radius: 12px;
+    background: rgba(30,192,198,0.06);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700;
+    color: var(--text);
+  }
+
+  /* 2-column row */
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row-2 > .field { margin-bottom: 14px; }
+
+  /* Avatar */
+  .avatar-wrap {
+    display: flex; justify-content: center;
+    margin-bottom: 24px;
+  }
+  .avatar {
+    width: 104px; height: 104px;
+    border-radius: 50%;
+    background: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 42px; font-weight: 700;
+    color: #fff;
+    position: relative;
+    box-shadow: 0 4px 20px rgba(30,192,198,0.3);
+  }
+  .avatar.yellow { background: var(--yellow); color: #4a3a00; box-shadow: 0 4px 20px rgba(255,198,52,0.3); }
+  .avatar.blue { background: var(--blue); color: #fff; box-shadow: 0 4px 20px rgba(81,142,248,0.3); }
+  .avatar .cam-badge {
+    position: absolute; bottom: -2px; right: -2px;
+    width: 32px; height: 32px;
+    background: var(--card-3);
+    border: 2.5px solid var(--card);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .avatar .cam-badge svg { width: 14px; height: 14px; color: var(--text); }
+
+  /* Profile hero */
+  .profile-hero {
+    height: 280px;
+    background: linear-gradient(160deg, #1ec0c6 0%, #0d6266 50%, #0a2e30 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .profile-hero::before {
+    content: "N";
+    position: absolute;
+    inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 180px; font-weight: 900;
+    color: rgba(255,255,255,0.12);
+    letter-spacing: -4px;
+  }
+  .profile-hero::after {
+    content: "";
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 100px;
+    background: linear-gradient(to top, rgba(22,22,29,0.9), transparent);
+  }
+  .profile-hero .top-nav {
+    position: absolute;
+    top: 16px; left: 16px; right: 16px;
+    display: flex; justify-content: space-between;
+    z-index: 3;
+  }
+  .profile-hero .icon-btn {
+    width: 38px; height: 38px;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(12px);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+  }
+  .profile-hero .icon-btn svg { width: 18px; height: 18px; }
+  .profile-hero .icon-group { display: flex; gap: 8px; }
+  .profile-hero .meta {
+    position: absolute;
+    bottom: 20px; left: 22px; right: 22px;
+    z-index: 3;
+  }
+  .role-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 6px;
+    background: var(--green-badge);
+    color: #0a3a0e;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.4px;
+    margin-bottom: 10px;
+  }
+  .profile-name {
+    font-size: 24px; font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.3px;
+    display: flex; align-items: center;
+    gap: 10px;
+  }
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px;
+    border-radius: 5px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px; font-weight: 600;
+  }
+  .status-badge svg { width: 11px; height: 11px; }
+
+  /* Profile content */
+  .profile-content { padding: 18px 24px; }
+  .profile-bio {
+    font-size: 13.5px;
+    color: var(--text-2);
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+  .info-row {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; color: var(--text-2);
+    margin: 8px 0;
+  }
+  .info-row svg { width: 16px; height: 16px; color: var(--text-muted); flex-shrink: 0; }
+  .info-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    color: var(--primary);
+    font-size: 13px; font-weight: 500;
+    margin-top: 12px;
+  }
+  .info-link svg { width: 14px; height: 14px; }
+
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    margin-top: 18px;
+  }
+  .tab {
+    flex: 1;
+    padding: 14px 8px;
+    text-align: center;
+    font-size: 13px; font-weight: 500;
+    color: var(--text-muted);
+  }
+  .tab.active {
+    color: var(--primary);
+    border-bottom: 2px solid var(--primary);
+    font-weight: 700;
+  }
+  .tab-content { padding: 14px 0; }
+
+  .exp-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .exp-item:last-child { border-bottom: none; }
+  .exp-item h4 {
+    font-size: 14px; font-weight: 600;
+    margin-bottom: 4px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .exp-item h4::before {
+    content: "";
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--primary);
+    flex-shrink: 0;
+  }
+  .exp-item .date { color: var(--yellow); font-size: 12px; font-weight: 500; margin-bottom: 4px; }
+  .exp-item p { color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
+
+  /* Setting */
+  .setting-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 28px;
+  }
+  .setting-header .back {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--card-2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text);
+  }
+  .setting-header .back svg { width: 20px; height: 20px; }
+  .setting-header .title { font-size: 20px; font-weight: 700; }
+
+  .setting-list { display: flex; flex-direction: column; gap: 10px; }
+  .setting-item {
+    padding: 16px 18px;
+    background: var(--card-2);
+    border-radius: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px; font-weight: 500;
+    color: var(--text);
+  }
+  .setting-item .left {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .setting-item .left svg { width: 20px; height: 20px; color: var(--text-2); }
+  .setting-item .right {
+    display: flex; align-items: center; gap: 8px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  .setting-item .right svg { width: 14px; height: 14px; }
+  .setting-item.orange { color: #ff9f43; }
+  .setting-item.orange .left svg { color: #ff9f43; }
+  .setting-item.red { color: var(--error); }
+  .setting-item.red .left svg { color: var(--error); }
+
+  /* Success screen */
+  .success-wrap {
+    height: 100%;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    padding: 0 32px;
+  }
+  .success-check {
+    width: 112px; height: 112px;
+    border-radius: 50%;
+    border: 5px solid var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 32px;
+    background: rgba(30,192,198,0.05);
+  }
+  .success-check svg { width: 52px; height: 52px; color: var(--primary); stroke-width: 3; }
+  .success-title {
+    font-size: 26px; font-weight: 700;
+    margin-bottom: 28px;
+    letter-spacing: -0.5px;
+  }
+
+  /* Footer actions sticky */
+  .footer-sticky {
+    position: absolute;
+    bottom: 24px;
+    left: 24px;
+    right: 24px;
+  }
+</style>
+</head>
+<body>
+
+<!-- SVG ICON LIBRARY (reusable definitions) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+    </symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/>
+    </symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>
+    </symbol>
+    <symbol id="i-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>
+    </symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2 22 12l-10 10-10-10V4a2 2 0 0 1 2-2h8z"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/>
+    </symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 15 15 2l7 7-13 13z"/><path d="m10 7 2 2m-4 0 2 2m-4 0 2 2"/>
+    </symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 3a2.85 2.85 0 1 1 4 4L8 20l-5 1 1-5z"/>
+    </symbol>
+    <symbol id="i-gender" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="10" cy="14" r="5"/><path d="m14 10 5-5m-4 0h4v4"/>
+    </symbol>
+    <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="7" y1="3" x2="7" y2="21"/><line x1="17" y1="3" x2="17" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="7.5" x2="7" y2="7.5"/><line x1="3" y1="16.5" x2="7" y2="16.5"/><line x1="17" y1="7.5" x2="21" y2="7.5"/><line x1="17" y1="16.5" x2="21" y2="16.5"/>
+    </symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 2h16v20l-3-2-3 2-3-2-3 2-3-2zm4 5h8M8 11h8M8 15h5"/>
+    </symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 7h3l2-2h8l2 2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+    </symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5m7 7-7-7 7-7"/>
+    </symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m9 18 6-6-6-6"/>
+    </symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18M6 6l12 12"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m5 12 5 5L20 7"/>
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5v14m-7-7h14"/>
+    </symbol>
+    <symbol id="i-location" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>
+    </symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/>
+    </symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5M21 12H9"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+    </symbol>
+    <symbol id="i-google" viewBox="0 0 24 24">
+      <path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.3h5.9c-.3 1.4-1 2.5-2.1 3.3v2.7h3.4c2-1.8 3.3-4.6 3.3-8.1z"/>
+      <path fill="#34A853" d="M12 23c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.7v2.7C4.4 20.7 7.9 23 12 23z"/>
+      <path fill="#FBBC04" d="M6.2 14.6c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.9H2.7C1.9 9.4 1.5 11.1 1.5 12.6c0 1.5.4 3.2 1.2 4.7z"/>
+      <path fill="#EA4335" d="M12 6.3c1.5 0 2.9.5 4 1.5l3-3C17.1 3.1 14.7 2 12 2 7.9 2 4.4 4.3 2.7 7.9l3.5 2.7c.8-2.5 3.1-4.3 5.8-4.3z"/>
+    </symbol>
+    <symbol id="i-facebook" viewBox="0 0 24 24">
+      <path fill="#1877F2" d="M24 12c0-6.6-5.4-12-12-12S0 5.4 0 12c0 6 4.4 11 10.1 11.9V15.5H7.1V12h3.1V9.4c0-3.1 1.8-4.8 4.7-4.8 1.3 0 2.7.2 2.7.2V8h-1.6c-1.5 0-2 1-2 2v2.4h3.4l-.5 3.5h-2.9V24c5.7-.9 10.1-5.9 10.1-12z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- SCREEN 1 — LOGIN -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="logo">iTalent</div>
+    <div class="tagline">Nền tảng kết nối diễn viên và nhà làm phim hàng đầu Việt Nam</div>
+    <div class="field">
+      <label class="label">Mail/Số điện thoại</label>
+      <div class="input empty"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">Nhập</span></div>
+    </div>
+    <div class="field">
+      <label class="label">Mật khẩu</label>
+      <div class="input empty"><svg class="icon"><use href="#i-lock"/></svg><span class="input-value">Nhập</span></div>
+    </div>
+    <a class="link">Quên mật khẩu?</a>
+    <button class="btn">Đăng nhập</button>
+    <div class="divider">Hoặc đăng nhập bằng</div>
+    <div class="sso-row">
+      <button class="sso-btn"><svg><use href="#i-google"/></svg>Google</button>
+      <button class="sso-btn"><svg><use href="#i-facebook"/></svg>Facebook</button>
+    </div>
+    <div class="link-center">Bạn không có tài khoản?<a>Đăng ký ngay</a></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- SCREEN 2 — REGISTER EMAIL -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="page-title">Đăng ký</div>
+    <div class="field">
+      <label class="label">Mail</label>
+      <div class="input empty"><svg class="icon"><use href="#i-mail"/></svg><span class="input-value">Nhập email đăng ký</span></div>
+    </div>
+    <button class="btn">Tiếp tục</button>
+    <div class="divider">Hoặc đăng ký bằng</div>
+    <div class="sso-row">
+      <button class="sso-btn"><svg><use href="#i-google"/></svg>Google</button>
+      <button class="sso-btn"><svg><use href="#i-facebook"/></svg>Facebook</button>
+    </div>
+    <div class="link-center">Bạn đã có tài khoản?<a>Đăng nhập ngay</a></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- SCREEN 3 — OTP VERIFY -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="page-title">Xác thực OTP</div>
+    <p class="page-sub">Chúng tôi đã gửi mã OTP đến email <span class="hl">user@example.com</span>. Vui lòng kiểm tra hòm thư!</p>
+    <div class="otp-row">
+      <div class="otp-box">1</div>
+      <div class="otp-box">2</div>
+      <div class="otp-box">3</div>
+      <div class="otp-box">4</div>
+      <div class="otp-box">5</div>
+      <div class="otp-box">6</div>
+    </div>
+    <div style="text-align:center;margin-top:24px"><span style="color:var(--primary);font-size:14px;font-weight:600">Gửi lại mã (58s)</span></div>
+    <div class="footer-sticky"><button class="btn">Tiếp tục</button></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- SCREEN 4 — COMPLETE REGISTRATION (TALENT) -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="page-title">Hoàn thành đăng ký</div>
+    <div class="field compact">
+      <label class="label">Chọn vai trò</label>
+      <div class="dropdown"><svg class="icon"><use href="#i-briefcase"/></svg><span class="dropdown-value">Diễn viên</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+    </div>
+    <div class="field compact">
+      <label class="label">Tên tài khoản</label>
+      <div class="input filled"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">john_doe</span></div>
+    </div>
+    <div class="field compact">
+      <label class="label">Mật khẩu</label>
+      <div class="input empty"><svg class="icon"><use href="#i-lock"/></svg><span class="input-value">Nhập mật khẩu</span></div>
+    </div>
+    <div class="field compact">
+      <label class="label">Xác nhận mật khẩu</label>
+      <div class="input empty"><svg class="icon"><use href="#i-lock"/></svg><span class="input-value">Nhập lại mật khẩu</span></div>
+    </div>
+    <div class="field compact">
+      <label class="label">Mã giới thiệu (không bắt buộc)</label>
+      <div class="input empty"><svg class="icon"><use href="#i-tag"/></svg><span class="input-value">A7X3BK</span></div>
+    </div>
+    <button class="btn" style="margin-top:8px">Hoàn thành</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- SCREEN 5 — SSO COMPLETE (RECRUITER) -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="page-title">Đăng ký bằng Google</div>
+    <div class="field compact">
+      <label class="label">Chọn vai trò</label>
+      <div class="dropdown"><svg class="icon"><use href="#i-briefcase"/></svg><span class="dropdown-value">Nhà tuyển dụng</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+    </div>
+    <div class="field compact">
+      <label class="label">Tên đơn vị/cá nhân</label>
+      <div class="input empty"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">Nhập tên đơn vị</span></div>
+    </div>
+    <div class="field compact">
+      <label class="label">Số điện thoại</label>
+      <div class="input empty"><svg class="icon"><use href="#i-phone"/></svg><span class="input-value">Nhập số điện thoại</span></div>
+    </div>
+    <div class="field compact">
+      <label class="label">Tên công ty/đơn vị (nếu có)</label>
+      <div class="input empty"><svg class="icon"><use href="#i-building"/></svg><span class="input-value">Studio ABC Co. Ltd</span></div>
+    </div>
+    <button class="btn" style="margin-top:24px">Hoàn thành</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- SCREEN 6 — FORGOT PASSWORD -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="page-title">Quên mật khẩu</div>
+    <div class="field">
+      <label class="label">Mail đăng ký</label>
+      <div class="input empty"><svg class="icon"><use href="#i-mail"/></svg><span class="input-value">Nhập email đăng ký</span></div>
+    </div>
+    <button class="btn">Tiếp tục</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- SCREEN 7 — RESET PASSWORD -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="page-title center">Đổi mật khẩu</div>
+    <p class="page-sub" style="text-align:center">Vui lòng cài đặt lại mật khẩu của bạn</p>
+    <div class="field">
+      <label class="label">Mật khẩu mới</label>
+      <div class="input empty"><svg class="icon"><use href="#i-lock"/></svg><span class="input-value">Nhập mật khẩu</span></div>
+    </div>
+    <div class="field">
+      <label class="label">Xác nhận</label>
+      <div class="input empty"><svg class="icon"><use href="#i-lock"/></svg><span class="input-value">Nhập lại mật khẩu</span></div>
+    </div>
+    <button class="btn">Tiếp tục</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- SCREEN 8 — REGISTER SUCCESS -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="success-wrap">
+      <div class="success-check"><svg><use href="#i-check"/></svg></div>
+      <div class="success-title">Đăng ký thành công</div>
+      <button class="btn max-narrow">Trang chủ (5s)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- SCREEN 9 — PROFILE VIEW -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body no-padding">
+    <div class="profile-hero">
+      <div class="top-nav">
+        <div class="icon-btn"><svg><use href="#i-arrow-left"/></svg></div>
+        <div class="icon-group">
+          <div class="icon-btn"><svg><use href="#i-share"/></svg></div>
+          <div class="icon-btn"><svg><use href="#i-pen"/></svg></div>
+        </div>
+      </div>
+      <div class="meta">
+        <span class="role-badge">DIỄN VIÊN</span>
+        <div class="profile-name">Nguyễn Văn A<span class="status-badge"><svg><use href="#i-check"/></svg>Xác minh</span></div>
+      </div>
+    </div>
+    <div class="profile-content">
+      <div class="profile-bio">Diễn viên tự do, 5 năm kinh nghiệm với phim truyền hình và TVC. Ngoại hình trẻ trung, cao 1m78.</div>
+      <div class="info-row"><svg><use href="#i-mail"/></svg>user@example.com</div>
+      <div class="info-row"><svg><use href="#i-location"/></svg>Thảo Điền, Q.2, HCM</div>
+      <div class="info-row"><svg><use href="#i-phone"/></svg>+84 912 345 678</div>
+      <a class="info-link">Xem chi tiết <svg><use href="#i-chevron-right"/></svg></a>
+      <div class="tabs">
+        <div class="tab">Portfolio</div>
+        <div class="tab active">Kinh nghiệm</div>
+        <div class="tab">Dự án</div>
+      </div>
+      <div class="tab-content">
+        <button class="btn outlined"><svg style="width:14px;height:14px;margin-right:6px"><use href="#i-plus"/></svg>Thêm kinh nghiệm</button>
+        <div class="exp-item" style="margin-top:14px">
+          <h4>Lead Actor · Phim ABC</h4>
+          <div class="date">2022 — 2023</div>
+          <p>Vai chính trong phim truyền hình 20 tập phát sóng VTV3.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- SCREEN 10 — EDIT TALENT -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+      <div style="font-weight:700;font-size:17px">Chỉnh sửa thông tin</div>
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--card-2);display:flex;align-items:center;justify-content:center;color:var(--text)"><svg style="width:18px;height:18px"><use href="#i-close"/></svg></div>
+    </div>
+    <div class="avatar-wrap"><div class="avatar">N<div class="cam-badge"><svg><use href="#i-camera"/></svg></div></div></div>
+    <div class="field compact">
+      <label class="label req">Họ và tên</label>
+      <div class="input filled"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">Nguyễn Văn A</span></div>
+    </div>
+    <div class="field compact">
+      <label class="label req">Giới thiệu bản thân</label>
+      <div class="input textarea empty"><svg class="icon"><use href="#i-pen"/></svg><span class="input-value">Nhập mô tả ngắn...</span></div>
+    </div>
+    <div class="row-2">
+      <div class="field compact">
+        <label class="label req">Vai trò</label>
+        <div class="dropdown"><svg class="icon"><use href="#i-film"/></svg><span class="dropdown-value">Actor</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+      </div>
+      <div class="field compact">
+        <label class="label">Giới tính</label>
+        <div class="dropdown"><svg class="icon"><use href="#i-gender"/></svg><span class="dropdown-value">Nam</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="field compact">
+        <label class="label req">Ngày sinh</label>
+        <div class="input filled"><svg class="icon"><use href="#i-calendar"/></svg><span class="input-value">15/06/1995</span></div>
+      </div>
+      <div class="field compact">
+        <label class="label">Chiều cao (cm)</label>
+        <div class="input filled"><svg class="icon"><use href="#i-ruler"/></svg><span class="input-value">178</span></div>
+      </div>
+    </div>
+    <button class="btn">Lưu thông tin</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- SCREEN 11 — EDIT RECRUITER -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+      <div style="font-weight:700;font-size:17px">Chỉnh sửa thông tin</div>
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--card-2);display:flex;align-items:center;justify-content:center;color:var(--text)"><svg style="width:18px;height:18px"><use href="#i-close"/></svg></div>
+    </div>
+    <div class="avatar-wrap"><div class="avatar yellow">R<div class="cam-badge"><svg><use href="#i-camera"/></svg></div></div></div>
+    <div class="field compact">
+      <label class="label req">Tên đơn vị/cá nhân</label>
+      <div class="input filled"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">Studio ABC</span></div>
+    </div>
+    <div class="field compact">
+      <label class="label req">Mô tả ngắn gọn</label>
+      <div class="input textarea empty"><svg class="icon"><use href="#i-pen"/></svg><span class="input-value">Nhập mô tả công ty...</span></div>
+    </div>
+    <div class="field compact">
+      <label class="label">Tên công ty/đơn vị sở hữu</label>
+      <div class="input filled"><svg class="icon"><use href="#i-building"/></svg><span class="input-value">ABC Production Co., Ltd</span></div>
+    </div>
+    <div class="row-2">
+      <div class="field compact">
+        <label class="label req">Vai trò</label>
+        <div class="dropdown"><svg class="icon"><use href="#i-film"/></svg><span class="dropdown-value">Director</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+      </div>
+      <div class="field compact">
+        <label class="label">Mã số thuế</label>
+        <div class="input filled"><svg class="icon"><use href="#i-receipt"/></svg><span class="input-value">0101234567</span></div>
+      </div>
+    </div>
+    <button class="btn">Lưu thông tin</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- SCREEN 12 — EDIT PRODUCER -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+      <div style="font-weight:700;font-size:17px">Chỉnh sửa thông tin</div>
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--card-2);display:flex;align-items:center;justify-content:center;color:var(--text)"><svg style="width:18px;height:18px"><use href="#i-close"/></svg></div>
+    </div>
+    <div class="avatar-wrap"><div class="avatar blue">P<div class="cam-badge"><svg><use href="#i-camera"/></svg></div></div></div>
+    <div class="field compact">
+      <label class="label req">Họ và tên</label>
+      <div class="input filled"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">Trần Văn B</span></div>
+    </div>
+    <div class="field compact">
+      <label class="label req">Tiểu sử</label>
+      <div class="input textarea empty"><svg class="icon"><use href="#i-pen"/></svg><span class="input-value">Nhập tiểu sử...</span></div>
+    </div>
+    <div class="row-2">
+      <div class="field compact">
+        <label class="label req">Vai trò</label>
+        <div class="dropdown"><svg class="icon"><use href="#i-film"/></svg><span class="dropdown-value">Cameraman</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+      </div>
+      <div class="field compact">
+        <label class="label">YoE</label>
+        <div class="input filled"><svg class="icon"><use href="#i-calendar"/></svg><span class="input-value">5</span></div>
+      </div>
+    </div>
+    <div class="field compact">
+      <label class="label req">Kỹ năng</label>
+      <div class="dropdown"><svg class="icon"><use href="#i-settings"/></svg><span class="dropdown-value">Premiere, DaVinci</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+    </div>
+    <div class="field compact">
+      <label class="label">Mức giá mong muốn</label>
+      <div class="input filled"><svg class="icon"><use href="#i-tag"/></svg><span class="input-value">8.000.000 ₫/ngày</span></div>
+    </div>
+    <button class="btn">Lưu thông tin</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- SCREEN 13 — SETTING -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="setting-header">
+      <div class="back"><svg><use href="#i-arrow-left"/></svg></div>
+      <div class="title">Cài đặt</div>
+    </div>
+    <div class="setting-list">
+      <div class="setting-item">
+        <div class="left"><svg><use href="#i-globe"/></svg>Ngôn ngữ</div>
+        <div class="right">Tiếng Việt <svg><use href="#i-chevron-right"/></svg></div>
+      </div>
+      <div class="setting-item">
+        <div class="left"><svg><use href="#i-bell"/></svg>Thông báo</div>
+        <div class="right"><svg><use href="#i-chevron-right"/></svg></div>
+      </div>
+      <div class="setting-item">
+        <div class="left"><svg><use href="#i-lock"/></svg>Đổi mật khẩu</div>
+        <div class="right"><svg><use href="#i-chevron-right"/></svg></div>
+      </div>
+      <div class="setting-item">
+        <div class="left"><svg><use href="#i-pen"/></svg>Chỉnh sửa tài khoản</div>
+        <div class="right"><svg><use href="#i-chevron-right"/></svg></div>
+      </div>
+      <div class="setting-item orange">
+        <div class="left"><svg><use href="#i-logout"/></svg>Đăng xuất</div>
+      </div>
+      <div class="setting-item red">
+        <div class="left"><svg><use href="#i-trash"/></svg>Xoá tài khoản</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

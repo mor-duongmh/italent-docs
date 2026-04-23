@@ -1,0 +1,3111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Tài liệu Thiết kế Màn hình — Module 1 Xác thực & Người dùng</title>
+<style>
+:root {
+  --navy: #305496;
+  --label: #D9E1F2;
+  --section: #FFF2CC;
+  --group: #F2F2F2;
+  --border: #B0B0B0;
+  --gap: #FFEB9C;
+  --ink: #1a1a1a;
+  --muted: #666;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  margin: 0;
+  padding: 32px 24px;
+  background: #f7f7f7;
+}
+.doc {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: #fff;
+  padding: 48px 56px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  border-radius: 4px;
+}
+h1.cover-title {
+  text-align: center;
+  font-size: 32px;
+  font-weight: 700;
+  margin: 48px 0 12px;
+  letter-spacing: .02em;
+}
+.cover-sub { text-align: center; font-size: 16px; color: var(--muted); margin: 0 0 8px; }
+.cover-meta { text-align: center; font-size: 14px; color: var(--muted); margin: 32px 0 64px; }
+h2.sheet-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 48px 0 16px;
+  padding: 10px 14px;
+  background: var(--navy);
+  color: #fff;
+  border-radius: 3px;
+}
+h3.screen-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 36px 0 16px;
+  padding: 10px 14px;
+  background: var(--section);
+  border-left: 4px solid var(--navy);
+  border-radius: 2px;
+}
+h4.block-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 20px 0 8px;
+  color: var(--navy);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin: 6px 0 20px;
+}
+th, td {
+  border: 1px solid var(--border);
+  padding: 7px 10px;
+  vertical-align: top;
+  text-align: left;
+}
+th {
+  background: var(--navy);
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+td.label {
+  background: var(--label);
+  font-weight: 700;
+  width: 180px;
+  white-space: nowrap;
+}
+td.center { text-align: center; }
+td.mono  { font-family: Consolas, "SF Mono", Menlo, monospace; font-size: 12px; }
+.level-2 { padding-left: 20px; }
+.level-3 { padding-left: 40px; }
+.composition {
+  text-align: center;
+  margin: 10px 0 20px;
+}
+.composition img {
+  width: 320px;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.08);
+}
+.item-table th:nth-child(1),
+.item-table td:nth-child(1) { width: 42px; text-align: center; }
+.item-table th:nth-child(2),
+.item-table td:nth-child(2) { width: 150px; }
+.item-table th:nth-child(3),
+.item-table td:nth-child(3) { width: 180px; }
+.item-table th:nth-child(4),
+.item-table td:nth-child(4) { width: 50px; text-align: center; }
+.item-table th:nth-child(5),
+.item-table td:nth-child(5) { width: 110px; text-align: center; }
+.item-table th:nth-child(6),
+.item-table td:nth-child(6) { width: 110px; text-align: center; }
+.item-table th:nth-child(7),
+.item-table td:nth-child(7) { min-width: 260px; }
+.item-table td.validation {
+  font-size: 12px;
+  line-height: 1.55;
+  background: #FFF9E6;
+  color: #5a4b00;
+}
+.proc-table th:nth-child(1) { width: 200px; }
+.proc-table td:nth-child(1) { width: 200px; background: var(--group); font-weight: 600; }
+.proc-table td ul { margin: 4px 0 0 16px; padding: 0; }
+.proc-table td ul li { margin-bottom: 3px; }
+.proc-table td .proc-name { font-weight: 700; color: var(--navy); }
+.nfr-table td:first-child, .gap-table td:first-child {
+  width: 120px; background: var(--label); font-weight: 700; text-align: center;
+}
+.gap-table td:first-child { background: var(--gap); }
+.enum-table td:first-child {
+  width: 180px; background: var(--group); font-weight: 700;
+}
+.enum-table td:nth-child(2) { font-family: Consolas, monospace; font-size: 12px; }
+.toc {
+  background: #fafafa;
+  border: 1px solid #e5e5e5;
+  border-radius: 4px;
+  padding: 16px 24px;
+  margin: 24px 0 40px;
+}
+.toc h4 { margin: 0 0 10px; color: var(--navy); }
+.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+.toc li { margin: 3px 0; break-inside: avoid; }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc a:hover { text-decoration: underline; color: var(--navy); }
+hr.page-break {
+  border: none;
+  border-top: 2px dashed #ccc;
+  margin: 48px 0;
+}
+@media print {
+  body { background: #fff; padding: 0; }
+  .doc { box-shadow: none; padding: 0; max-width: none; }
+  h3.screen-title { page-break-before: always; }
+  .toc { page-break-after: always; }
+}
+</style>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card: #16161d;
+    --card-2: #1f1f2a;
+    --card-3: #2a2a38;
+    --primary: #1ec0c6;
+    --primary-dim: #158b8f;
+    --text: #f5f5f7;
+    --text-2: #c8c8d0;
+    --text-muted: #6e6e7e;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.16);
+    --input-bg: rgba(255,255,255,0.03);
+    --error: #ff5e5e;
+    --yellow: #ffc634;
+    --green: #4ade80;
+    --green-badge: #a6ffad;
+    --blue: #518ef8;
+  }
+  .mockup-wrap * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  
+
+  .mockup-wrap .phone {
+    width: 380px;
+    height: 780px;
+    background: var(--card);
+    border-radius: 44px;
+    border: 1px solid #33333f;
+    box-shadow:
+      0 0 0 6px #0f0f14,
+      0 0 0 7px #2a2a35,
+      0 24px 80px rgba(0,0,0,0.45),
+      0 8px 24px rgba(0,0,0,0.3);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    margin: 40px auto 100px;
+    color: var(--text);
+    position: relative;
+  }
+
+  .mockup-wrap /* Status bar */
+  .status-bar {
+    height: 48px;
+    padding: 18px 30px 6px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 15px; font-weight: 600;
+    background: var(--card);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .mockup-wrap .status-bar::before {
+    content: "";
+    position: absolute;
+    top: 14px; left: 50%;
+    transform: translateX(-50%);
+    width: 120px; height: 28px;
+    background: #050508;
+    border-radius: 18px;
+    z-index: 1;
+  }
+  .mockup-wrap .status-bar span { position: relative; z-index: 2; }
+  .mockup-wrap .status-bar .right { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+  .mockup-wrap .signal-icon { width: 16px; height: 11px; display: inline-block; }
+  .mockup-wrap .battery { display: inline-block; width: 26px; height: 12px; border: 1.5px solid var(--text); border-radius: 3px; position: relative; padding: 1px; }
+  .mockup-wrap .battery::after { content: ""; position: absolute; right: -4px; top: 3px; width: 2px; height: 4px; background: var(--text); border-radius: 0 1px 1px 0; }
+  .mockup-wrap .battery-fill { display: block; width: 100%; height: 100%; background: var(--text); border-radius: 1px; }
+
+  .mockup-wrap /* Body */
+  .screen-
+  .screen-body.no-padding { padding: 0; }
+
+  .mockup-wrap /* Typography */
+  .logo {
+    text-align: center;
+    font-size: 32px; font-weight: 800;
+    color: var(--primary);
+    letter-spacing: -0.5px;
+    margin: 36px 0 12px;
+  }
+  .mockup-wrap .tagline {
+    text-align: center;
+    font-size: 13px; color: var(--text-muted);
+    line-height: 1.5;
+    padding: 0 28px;
+    margin-bottom: 36px;
+  }
+  .mockup-wrap .page-title {
+    font-size: 26px; font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 24px;
+    line-height: 1.2;
+  }
+  .mockup-wrap .page-title.center { text-align: center; }
+  .mockup-wrap .page-sub {
+    font-size: 14px; color: var(--text-muted);
+    line-height: 1.55;
+    margin: -16px 0 24px;
+  }
+  .mockup-wrap .page-sub .hl { color: var(--primary); font-weight: 600; }
+
+  .mockup-wrap /* Labels & Fields */
+  .label {
+    display: block;
+    font-size: 13px; font-weight: 500;
+    color: var(--text-2);
+    margin-bottom: 8px;
+  }
+  .mockup-wrap .label.req::after { content: " *"; color: var(--error); }
+
+  .mockup-wrap .field {
+    position: relative;
+    margin-bottom: 18px;
+  }
+  .mockup-wrap .field.compact { margin-bottom: 14px; }
+
+  .mockup-wrap .input {
+    width: 100%; height: 52px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 0 16px 0 48px;
+    color: var(--text);
+    font-size: 14px; font-weight: 500;
+    font-family: inherit;
+    display: flex; align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .mockup-wrap .input.textarea { height: 84px; padding-top: 14px; align-items: flex-start; }
+  .mockup-wrap .input.filled { color: var(--text); }
+  .mockup-wrap .input.empty { color: var(--text-muted); }
+  .mockup-wrap .input svg.icon {
+    position: absolute; left: 16px; top: 50%;
+    transform: translateY(-50%);
+    width: 20px; height: 20px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .mockup-wrap .input.textarea svg.icon { top: 18px; transform: none; }
+  .mockup-wrap .input-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  .mockup-wrap /* Dropdown */
+  .dropdown {
+    position: relative;
+    width: 100%; height: 52px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 0 44px 0 48px;
+    display: flex; align-items: center;
+    font-size: 14px; font-weight: 500;
+    color: var(--text);
+    overflow: hidden;
+  }
+  .mockup-wrap .dropdown svg.icon {
+    position: absolute; left: 16px; top: 50%;
+    transform: translateY(-50%);
+    width: 20px; height: 20px;
+    color: var(--text-muted);
+  }
+  .mockup-wrap .dropdown svg.caret {
+    position: absolute; right: 16px; top: 50%;
+    transform: translateY(-50%);
+    width: 16px; height: 16px;
+    color: var(--text-muted);
+  }
+  .mockup-wrap .dropdown-value { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .mockup-wrap /* Button */
+  .btn {
+    width: 100%; height: 52px;
+    border-radius: 14px; border: none;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700; font-size: 15px;
+    font-family: inherit;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .mockup-wrap .btn.outlined {
+    background: transparent;
+    border: 1.5px solid var(--primary);
+    color: var(--primary);
+    height: 44px; font-size: 14px;
+  }
+  .mockup-wrap .btn.sm { height: 44px; font-size: 14px; }
+  .mockup-wrap .btn.max-narrow { max-width: 220px; }
+
+  .mockup-wrap /* Links */
+  .link {
+    display: block;
+    color: var(--primary);
+    font-size: 13px; font-weight: 500;
+    text-align: right;
+    margin-top: -10px;
+    margin-bottom: 20px;
+  }
+  .mockup-wrap .link-center {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 28px;
+  }
+  .mockup-wrap .link-center a { color: var(--primary); font-weight: 600; margin-left: 4px; }
+
+  .mockup-wrap .divider {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px; font-weight: 500;
+    margin: 24px 0;
+    position: relative;
+    display: flex; align-items: center;
+    gap: 12px;
+  }
+  .mockup-wrap .divider::before, .mockup-wrap .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .mockup-wrap /* SSO */
+  .sso-row { display: flex; gap: 10px; }
+  .mockup-wrap .sso-btn {
+    flex: 1; height: 48px;
+    border-radius: 24px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px;
+  }
+  .mockup-wrap .sso-btn svg { width: 18px; height: 18px; }
+
+  .mockup-wrap /* OTP */
+  .otp-row { display: flex; gap: 10px; justify-content: center; margin: 28px 0; }
+  .mockup-wrap .otp-box {
+    width: 46px; height: 54px;
+    border: 1.5px solid var(--primary);
+    border-radius: 12px;
+    background: rgba(30,192,198,0.06);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700;
+    color: var(--text);
+  }
+
+  .mockup-wrap /* 2-column row */
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .mockup-wrap .row-2 > .field { margin-bottom: 14px; }
+
+  .mockup-wrap /* Avatar */
+  .avatar-wrap {
+    display: flex; justify-content: center;
+    margin-bottom: 24px;
+  }
+  .mockup-wrap .avatar {
+    width: 104px; height: 104px;
+    border-radius: 50%;
+    background: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 42px; font-weight: 700;
+    color: #fff;
+    position: relative;
+    box-shadow: 0 4px 20px rgba(30,192,198,0.3);
+  }
+  .mockup-wrap .avatar.yellow { background: var(--yellow); color: #4a3a00; box-shadow: 0 4px 20px rgba(255,198,52,0.3); }
+  .mockup-wrap .avatar.blue { background: var(--blue); color: #fff; box-shadow: 0 4px 20px rgba(81,142,248,0.3); }
+  .mockup-wrap .avatar .cam-badge {
+    position: absolute; bottom: -2px; right: -2px;
+    width: 32px; height: 32px;
+    background: var(--card-3);
+    border: 2.5px solid var(--card);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .mockup-wrap .avatar .cam-badge svg { width: 14px; height: 14px; color: var(--text); }
+
+  .mockup-wrap /* Profile hero */
+  .profile-hero {
+    height: 280px;
+    background: linear-gradient(160deg, #1ec0c6 0%, #0d6266 50%, #0a2e30 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .mockup-wrap .profile-hero::before {
+    content: "N";
+    position: absolute;
+    inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 180px; font-weight: 900;
+    color: rgba(255,255,255,0.12);
+    letter-spacing: -4px;
+  }
+  .mockup-wrap .profile-hero::after {
+    content: "";
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 100px;
+    background: linear-gradient(to top, rgba(22,22,29,0.9), transparent);
+  }
+  .mockup-wrap .profile-hero .top-nav {
+    position: absolute;
+    top: 16px; left: 16px; right: 16px;
+    display: flex; justify-content: space-between;
+    z-index: 3;
+  }
+  .mockup-wrap .profile-hero .icon-btn {
+    width: 38px; height: 38px;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(12px);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+  }
+  .mockup-wrap .profile-hero .icon-btn svg { width: 18px; height: 18px; }
+  .mockup-wrap .profile-hero .icon-group { display: flex; gap: 8px; }
+  .mockup-wrap .profile-hero .meta {
+    position: absolute;
+    bottom: 20px; left: 22px; right: 22px;
+    z-index: 3;
+  }
+  .mockup-wrap .role-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 6px;
+    background: var(--green-badge);
+    color: #0a3a0e;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.4px;
+    margin-bottom: 10px;
+  }
+  .mockup-wrap .profile-name {
+    font-size: 24px; font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.3px;
+    display: flex; align-items: center;
+    gap: 10px;
+  }
+  .mockup-wrap .status-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px;
+    border-radius: 5px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px; font-weight: 600;
+  }
+  .mockup-wrap .status-badge svg { width: 11px; height: 11px; }
+
+  .mockup-wrap /* Profile content */
+  .profile-content { padding: 18px 24px; }
+  .mockup-wrap .profile-bio {
+    font-size: 13.5px;
+    color: var(--text-2);
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+  .mockup-wrap .info-row {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; color: var(--text-2);
+    margin: 8px 0;
+  }
+  .mockup-wrap .info-row svg { width: 16px; height: 16px; color: var(--text-muted); flex-shrink: 0; }
+  .mockup-wrap .info-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    color: var(--primary);
+    font-size: 13px; font-weight: 500;
+    margin-top: 12px;
+  }
+  .mockup-wrap .info-link svg { width: 14px; height: 14px; }
+
+  .mockup-wrap .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    margin-top: 18px;
+  }
+  .mockup-wrap .tab {
+    flex: 1;
+    padding: 14px 8px;
+    text-align: center;
+    font-size: 13px; font-weight: 500;
+    color: var(--text-muted);
+  }
+  .mockup-wrap .tab.active {
+    color: var(--primary);
+    border-bottom: 2px solid var(--primary);
+    font-weight: 700;
+  }
+  .mockup-wrap .tab-content { padding: 14px 0; }
+
+  .mockup-wrap .exp-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .mockup-wrap .exp-item:last-child { border-bottom: none; }
+  .mockup-wrap .exp-item h4 {
+    font-size: 14px; font-weight: 600;
+    margin-bottom: 4px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .mockup-wrap .exp-item h4::before {
+    content: "";
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--primary);
+    flex-shrink: 0;
+  }
+  .mockup-wrap .exp-item .date { color: var(--yellow); font-size: 12px; font-weight: 500; margin-bottom: 4px; }
+  .mockup-wrap .exp-item p { color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
+
+  .mockup-wrap /* Setting */
+  .setting-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 28px;
+  }
+  .mockup-wrap .setting-header .back {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--card-2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text);
+  }
+  .mockup-wrap .setting-header .back svg { width: 20px; height: 20px; }
+  .mockup-wrap .setting-header .title { font-size: 20px; font-weight: 700; }
+
+  .mockup-wrap .setting-list { display: flex; flex-direction: column; gap: 10px; }
+  .mockup-wrap .setting-item {
+    padding: 16px 18px;
+    background: var(--card-2);
+    border-radius: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px; font-weight: 500;
+    color: var(--text);
+  }
+  .mockup-wrap .setting-item .left {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .mockup-wrap .setting-item .left svg { width: 20px; height: 20px; color: var(--text-2); }
+  .mockup-wrap .setting-item .right {
+    display: flex; align-items: center; gap: 8px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  .mockup-wrap .setting-item .right svg { width: 14px; height: 14px; }
+  .mockup-wrap .setting-item.orange { color: #ff9f43; }
+  .mockup-wrap .setting-item.orange .left svg { color: #ff9f43; }
+  .mockup-wrap .setting-item.red { color: var(--error); }
+  .mockup-wrap .setting-item.red .left svg { color: var(--error); }
+
+  .mockup-wrap /* Success screen */
+  .success-wrap {
+    height: 100%;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    padding: 0 32px;
+  }
+  .mockup-wrap .success-check {
+    width: 112px; height: 112px;
+    border-radius: 50%;
+    border: 5px solid var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 32px;
+    background: rgba(30,192,198,0.05);
+  }
+  .mockup-wrap .success-check svg { width: 52px; height: 52px; color: var(--primary); stroke-width: 3; }
+  .mockup-wrap .success-title {
+    font-size: 26px; font-weight: 700;
+    margin-bottom: 28px;
+    letter-spacing: -0.5px;
+  }
+
+  .mockup-wrap /* Footer actions sticky */
+  .footer-sticky {
+    position: absolute;
+    bottom: 24px;
+    left: 24px;
+    right: 24px;
+  }
+
+.mockup-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0 32px;
+  overflow: visible;
+}
+.mockup-wrap .phone {
+  margin: 0;
+  flex-shrink: 0;
+}
+/* Align với codebase italent-dev */
+.mockup-wrap .input { border-radius: 12px; position: relative; }
+.mockup-wrap .dropdown { border-radius: 12px; position: relative; }
+.mockup-wrap .btn { border-radius: 16px; }
+.mockup-wrap .sso-btn { border-radius: 12px; }
+/* Fix icon trong input bị lệch vertical: anchor vào .input thay vì .field */
+.mockup-wrap .input > svg.icon,
+.mockup-wrap .dropdown > svg.icon {
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+}
+.mockup-wrap .input.textarea > svg.icon {
+  top: 16px !important;
+  transform: none !important;
+}
+/* Page padding khớp codebase: px-[16px] */
+.mockup-wrap .screen-body { padding: 20px 16px 24px; }
+.mockup-wrap .status-bar { padding: 18px 20px 6px; }
+/* Phone giữ chiều cao cố định như app thật, content cuộn được bên trong */
+.mockup-wrap .phone { height: 780px !important; }
+.mockup-wrap .screen-body {
+  overflow-y: auto !important;
+  overflow-x: visible !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.25) transparent;
+}
+.mockup-wrap .screen-body::-webkit-scrollbar { width: 6px; }
+.mockup-wrap .screen-body::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,.22);
+  border-radius: 3px;
+}
+.mockup-wrap .screen-body::-webkit-scrollbar-track { background: transparent; }
+/* Synth fields — đánh dấu nhẹ (dashed border) để phân biệt với DOM gốc */
+.mockup-wrap .synth .input,
+.mockup-wrap .synth .dropdown { border-style: dashed; opacity: .92; }
+.mockup-wrap .scroll-hdr {
+  margin: 20px -16px 16px;
+  padding: 10px 16px;
+  background: rgba(30, 192, 198, 0.12);
+  color: var(--primary, #1EC0C6);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  border-top: 1px dashed rgba(30,192,198,.4);
+  border-bottom: 1px dashed rgba(30,192,198,.4);
+}
+
+/* ===== STT badge overlay trên mockup =====
+   - Badge TRÒN nhỏ (14×14), nằm HOÀN TOÀN BÊN TRONG element
+   - Vị trí mặc định: góc trên-PHẢI INSIDE (không tràn ra ngoài phone)
+   - Override cho từng loại element để tránh che text của chủ thể
+   - Absolute + pointer-events:none → KHÔNG ảnh hưởng layout
+*/
+.mockup-wrap .screen-body { position: relative; }
+.mockup-wrap [data-stt] { position: relative; }
+.mockup-wrap [data-stt]::before {
+  content: attr(data-stt);
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 14px;
+  height: 14px;
+  background: #E53935;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  box-shadow: 0 1px 2px rgba(0,0,0,.35);
+  z-index: 100;
+  pointer-events: none;
+  box-sizing: content-box;
+}
+/* Text ngắn căn giữa/trái → badge ngay sát mép phải INSIDE (không che) */
+.mockup-wrap .logo[data-stt]::before { top: 50%; right: 6px; transform: translateY(-50%); }
+.mockup-wrap .tagline[data-stt]::before { top: 4px; right: 4px; }
+.mockup-wrap .page-title[data-stt]::before,
+.mockup-wrap .page-sub[data-stt]::before,
+.mockup-wrap .section-title[data-stt]::before,
+.mockup-wrap .divider[data-stt]::before { top: 50%; right: 6px; transform: translateY(-50%); }
+/* Link / link-center: text ngắn, badge phải INSIDE */
+.mockup-wrap .link[data-stt]::before,
+.mockup-wrap .link-center[data-stt]::before { top: 50%; right: 4px; transform: translateY(-50%); }
+/* Button full-width: text center, badge góc trên-phải INSIDE */
+.mockup-wrap .btn[data-stt]::before { top: 4px; right: 8px; }
+/* Field wrapper: label top-left + input dưới, badge top-RIGHT INSIDE (cạnh label, không che) */
+.mockup-wrap .field[data-stt]::before { top: 2px; right: 4px; }
+/* SSO button (½ width, icon + chữ center): badge top-right INSIDE */
+.mockup-wrap .sso-btn[data-stt]::before { top: 3px; right: 4px; }
+/* OTP box (ô số): badge rất nhỏ top-right INSIDE, không che số trung tâm */
+.mockup-wrap .otp-box[data-stt]::before { top: 2px; right: 2px; width: 12px; height: 12px; font-size: 8px; line-height: 12px; }
+/* .sso-row chỉ ẩn khi có sso-btn con đã gán (được phủ bởi selector con) */
+.mockup-wrap .sso-row[data-stt]::before { display: none; }
+/* .otp-row HIỂN THỊ badge (đại diện cho item otp_input) — top-left inside */
+.mockup-wrap .otp-row[data-stt]::before {
+  top: -8px;
+  right: auto;
+  left: -4px;
+}
+/* Màn OTP (AU_003_01) — bỏ footer-sticky absolute để button không glue bottom.
+   Thay bằng flow + margin-top đủ space; badge ở hai item tách biệt rõ ràng. */
+.mockup-wrap .footer-sticky {
+  position: static !important;
+  margin-top: 32px !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+}
+/* Badge của .resend đặt bên TRÁI, tránh nhầm với badge của button kế dưới */
+.mockup-wrap .resend { position: relative; padding: 6px 24px; }
+.mockup-wrap .resend[data-stt]::before {
+  top: 50%;
+  right: auto;
+  left: 4px;
+  transform: translateY(-50%);
+}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+    </symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/>
+    </symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>
+    </symbol>
+    <symbol id="i-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>
+    </symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2 22 12l-10 10-10-10V4a2 2 0 0 1 2-2h8z"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/>
+    </symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 15 15 2l7 7-13 13z"/><path d="m10 7 2 2m-4 0 2 2m-4 0 2 2"/>
+    </symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 3a2.85 2.85 0 1 1 4 4L8 20l-5 1 1-5z"/>
+    </symbol>
+    <symbol id="i-gender" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="10" cy="14" r="5"/><path d="m14 10 5-5m-4 0h4v4"/>
+    </symbol>
+    <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="7" y1="3" x2="7" y2="21"/><line x1="17" y1="3" x2="17" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="7.5" x2="7" y2="7.5"/><line x1="3" y1="16.5" x2="7" y2="16.5"/><line x1="17" y1="7.5" x2="21" y2="7.5"/><line x1="17" y1="16.5" x2="21" y2="16.5"/>
+    </symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 2h16v20l-3-2-3 2-3-2-3 2-3-2zm4 5h8M8 11h8M8 15h5"/>
+    </symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 7h3l2-2h8l2 2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+    </symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5m7 7-7-7 7-7"/>
+    </symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m9 18 6-6-6-6"/>
+    </symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18M6 6l12 12"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m5 12 5 5L20 7"/>
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5v14m-7-7h14"/>
+    </symbol>
+    <symbol id="i-location" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>
+    </symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/>
+    </symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5M21 12H9"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+    </symbol>
+    <symbol id="i-google" viewBox="0 0 24 24">
+      <path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.3h5.9c-.3 1.4-1 2.5-2.1 3.3v2.7h3.4c2-1.8 3.3-4.6 3.3-8.1z"/>
+      <path fill="#34A853" d="M12 23c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.7v2.7C4.4 20.7 7.9 23 12 23z"/>
+      <path fill="#FBBC04" d="M6.2 14.6c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.9H2.7C1.9 9.4 1.5 11.1 1.5 12.6c0 1.5.4 3.2 1.2 4.7z"/>
+      <path fill="#EA4335" d="M12 6.3c1.5 0 2.9.5 4 1.5l3-3C17.1 3.1 14.7 2 12 2 7.9 2 4.4 4.3 2.7 7.9l3.5 2.7c.8-2.5 3.1-4.3 5.8-4.3z"/>
+    </symbol>
+    <symbol id="i-facebook" viewBox="0 0 24 24">
+      <path fill="#1877F2" d="M24 12c0-6.6-5.4-12-12-12S0 5.4 0 12c0 6 4.4 11 10.1 11.9V15.5H7.1V12h3.1V9.4c0-3.1 1.8-4.8 4.7-4.8 1.3 0 2.7.2 2.7.2V8h-1.6c-1.5 0-2 1-2 2v2.4h3.4l-.5 3.5h-2.9V24c5.7-.9 10.1-5.9 10.1-12z"/>
+    </symbol>
+  </defs>
+</svg>
+<div class="doc">
+<section id="cover">
+<h1 class="cover-title">TÀI LIỆU THIẾT KẾ MÀN HÌNH</h1>
+<p class="cover-sub">Hệ thống iTalent Mobile</p>
+<p class="cover-sub"><strong>Module 1 — Xác thực &amp; Người dùng</strong></p>
+<div class="cover-meta">Phiên bản 1.0 &nbsp;·&nbsp; 2026-04-14</div>
+</section>
+<div class="toc">
+<h4>Mục lục</h4>
+<ol>
+<li><a href="#history">Lịch sử cập nhật</a></li>
+<li><a href="#screens">Định nghĩa màn hình</a>
+<ol>
+<li><a href="#AU_001_01">AU_001_01 — Màn hình Đăng nhập (Login)</a></li>
+<li><a href="#AU_002_01">AU_002_01 — Đăng ký Bước 1 (Register Email)</a></li>
+<li><a href="#AU_003_01">AU_003_01 — Xác thực OTP (OTP Verify)</a></li>
+<li><a href="#AU_004_01">AU_004_01 — Hoàn tất đăng ký (Complete Registration)</a></li>
+<li><a href="#AU_005_01">AU_005_01 — Hoàn tất đăng ký SSO (SSO Complete)</a></li>
+<li><a href="#AU_006_01">AU_006_01 — Quên mật khẩu (Forgot Password)</a></li>
+<li><a href="#AU_007_01">AU_007_01 — Đổi mật khẩu (Reset Password)</a></li>
+<li><a href="#AU_008_01">AU_008_01 — Đăng ký thành công (Register Success)</a></li>
+<li><a href="#AU_009_01">AU_009_01 — Xem hồ sơ (Profile View)</a></li>
+<li><a href="#AU_010_01">AU_010_01 — Chỉnh sửa hồ sơ — Talent</a></li>
+<li><a href="#AU_011_01">AU_011_01 — Chỉnh sửa hồ sơ — Recruiter</a></li>
+<li><a href="#AU_012_01">AU_012_01 — Chỉnh sửa hồ sơ — Producer</a></li>
+<li><a href="#AU_013_01">AU_013_01 — Cài đặt (Setting)</a></li>
+</ol></li>
+<li><a href="#processing">Nội dung xử lý</a></li>
+<li><a href="#supp">Tài liệu bổ sung</a></li>
+<li><a href="#enums">Danh sách Enum</a></li>
+</ol>
+</div>
+<section id="history">
+<h2 class="sheet-title">Lịch sử cập nhật</h2>
+<table>
+<thead><tr><th>Phiên bản</th><th>Ngày cập nhật</th><th>Người cập nhật</th><th>Sheet cập nhật</th><th>Nội dung</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1.0</td>
+<td class="center">2026-04-14</td>
+<td class="center">—</td>
+<td class="center">Tất cả</td>
+<td>Tạo mới từ source code italent-be + italent-dev.<br>- Bìa, Lịch sử cập nhật<br>- Định nghĩa màn hình (13 màn)<br>- Nội dung xử lý (event handlers của 13 màn)<br>- Tài liệu bổ sung (Yêu cầu phi chức năng / Danh sách Gap)<br>- Danh sách (tham chiếu enum: Role, AuthProvider, ProfileStatus...)</td>
+</tr>
+</tbody></table>
+</section>
+<section id="screens">
+<h2 class="sheet-title">Định nghĩa màn hình</h2>
+<div id="AU_001_01">
+<h3 class="screen-title">■ AU_001_01 — Màn hình Đăng nhập (Login)</h3>
+<h4 class="block-title">■ Thông tin cơ bản</h4>
+<table>
+<tbody>
+<tr><td class="label">Mã màn hình</td><td>AU_001_01</td></tr>
+<tr><td class="label">Tên màn hình</td><td>Màn hình Đăng nhập (Login)</td></tr>
+<tr><td class="label">Tổng quan màn hình</td><td>Người dùng nhập Email/Username và Mật khẩu để đăng nhập. Có thêm SSO Google/Facebook.</td></tr>
+<tr><td class="label">URL</td><td>/auth (LoginForm)</td></tr>
+<tr><td class="label">Màn hình nguồn</td><td>(Khởi động ứng dụng) / Sau khi đăng xuất</td></tr>
+<tr><td class="label">Màn hình đích</td><td>AU_002_01 Đăng ký / AU_006_01 Quên mật khẩu / Trang chủ /main/(tabs)</td></tr>
+</tbody></table>
+<h4 class="block-title">■ Cấu trúc màn hình</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="logo" data-stt="1">iTalent</div>
+    <div class="tagline" data-stt="2">Nền tảng kết nối diễn viên và nhà làm phim hàng đầu Việt Nam</div>
+    <div class="field" data-stt="3">
+      <label class="label">Mail/Số điện thoại</label>
+      <div class="input empty"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">Nhập</span></div>
+    </div>
+    <div class="field" data-stt="4">
+      <label class="label">Mật khẩu</label>
+      <div class="input empty"><svg class="icon"><use href="#i-lock"/></svg><span class="input-value">Nhập</span></div>
+    </div>
+    <a class="link" data-stt="5">Quên mật khẩu?</a>
+    <button class="btn" data-stt="6">Đăng nhập</button>
+    <div class="divider" data-stt="7">Hoặc đăng nhập bằng</div>
+    <div class="sso-row">
+      <button class="sso-btn" data-stt="8"><svg><use href="#i-google"/></svg>Google</button>
+      <button class="sso-btn" data-stt="9"><svg><use href="#i-facebook"/></svg>Facebook</button>
+    </div>
+    <div class="link-center" data-stt="10">Bạn không có tài khoản?<a>Đăng ký ngay</a></div>
+  </div>
+</div></div>
+<h4 class="block-title">■ Mục trên màn hình</h4>
+<table class="item-table">
+<thead><tr><th>STT</th><th>Mã mục</th><th>Tên mục</th><th>I/O</th><th>Kiểu nhập</th><th>Giá trị mặc định</th><th>Quy tắc kiểm tra (Validation)</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">logo</td>
+<td>Logo iTalent</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Hiển thị giữa header</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">tagline</td>
+<td>Tagline</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Nền tảng kết nối diễn viên và nhà làm phim hàng đầu Việt Nam</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">email_or_username</td>
+<td>Mail/Số điện thoại</td>
+<td class="center">I</td>
+<td class="center">Văn bản</td>
+<td class="center">(trống)</td>
+<td class="validation">Bắt buộc • Không để trống • Trim khoảng trắng • 3–100 ký tự • Email theo RFC 5322 hoặc username alphanumeric + dấu gạch dưới</td>
+<td>Placeholder &#x27;Nhập&#x27;; nhận email RFC 5322 hoặc username</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">password</td>
+<td>Mật khẩu</td>
+<td class="center">I</td>
+<td class="center">Văn bản (mật khẩu)</td>
+<td class="center">(trống)</td>
+<td class="validation">Bắt buộc • 8–64 ký tự • Không cho phép ký tự điều khiển • Hiển thị lỗi &quot;Email/Username hoặc mật khẩu không đúng&quot; khi 401 [NFR-SEC-07: chưa có rate limit]</td>
+<td>Placeholder &#x27;Nhập&#x27;</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">link_forgot_password</td>
+<td>Quên mật khẩu?</td>
+<td class="center">I</td>
+<td class="center">Liên kết</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Canh phải; điều hướng sang màn Quên mật khẩu [FR-AU-030]</td>
+</tr>
+<tr>
+<td class="center">6</td>
+<td class="mono">btn_login</td>
+<td>Đăng nhập</td>
+<td class="center">I</td>
+<td class="center">Nút</td>
+<td class="center">-</td>
+<td class="validation">Disabled khi email/mật khẩu rỗng • Hiển thị spinner khi đang gọi API • Timeout 10s</td>
+<td>Nút primary full-width; POST /auth/email/login [FR-AU-010]</td>
+</tr>
+<tr>
+<td class="center">7</td>
+<td class="mono">divider</td>
+<td>Hoặc đăng nhập bằng</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Dải phân cách SSO</td>
+</tr>
+<tr>
+<td class="center">8</td>
+<td class="mono">btn_sso_google</td>
+<td>Google</td>
+<td class="center">I</td>
+<td class="center">Nút</td>
+<td class="center">-</td>
+<td class="validation">Disabled khi chưa đủ Google Client ID hoặc mạng offline • Hiển thị lỗi nếu PKCE challenge hỏng</td>
+<td>PKCE flow → POST /auth/google/login [FR-AU-011]</td>
+</tr>
+<tr>
+<td class="center">9</td>
+<td class="mono">btn_sso_facebook</td>
+<td>Facebook</td>
+<td class="center">I</td>
+<td class="center">Nút</td>
+<td class="center">-</td>
+<td class="validation">Disabled khi Facebook SDK chưa init</td>
+<td>Access token → POST /auth/facebook/login [FR-AU-013]</td>
+</tr>
+<tr>
+<td class="center">10</td>
+<td class="mono">link_to_register</td>
+<td>Đăng ký ngay</td>
+<td class="center">I</td>
+<td class="center">Liên kết</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Điều hướng sang màn Đăng ký [FR-AU-001]</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_002_01">
+<h3 class="screen-title">■ AU_002_01 — Đăng ký Bước 1 (Register Email)</h3>
+<h4 class="block-title">■ Thông tin cơ bản</h4>
+<table>
+<tbody>
+<tr><td class="label">Mã màn hình</td><td>AU_002_01</td></tr>
+<tr><td class="label">Tên màn hình</td><td>Đăng ký Bước 1 (Register Email)</td></tr>
+<tr><td class="label">Tổng quan màn hình</td><td>Bắt đầu đăng ký bằng email. Bước 1/3 của luồng: Email → OTP → Hoàn tất.</td></tr>
+<tr><td class="label">URL</td><td>/auth (RegisterForm)</td></tr>
+<tr><td class="label">Màn hình nguồn</td><td>AU_001_01 Màn hình Đăng nhập</td></tr>
+<tr><td class="label">Màn hình đích</td><td>AU_003_01 Màn hình OTP</td></tr>
+</tbody></table>
+<h4 class="block-title">■ Cấu trúc màn hình</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="page-title" data-stt="1">Đăng ký</div>
+    <div class="field" data-stt="2">
+      <label class="label">Mail</label>
+      <div class="input empty"><svg class="icon"><use href="#i-mail"/></svg><span class="input-value">Nhập email đăng ký</span></div>
+    </div>
+    <button class="btn" data-stt="3">Tiếp tục</button>
+    <div class="divider">Hoặc đăng ký bằng</div>
+    <div class="sso-row">
+      <button class="sso-btn" data-stt="4"><svg><use href="#i-google"/></svg>Google</button>
+      <button class="sso-btn" data-stt="5"><svg><use href="#i-facebook"/></svg>Facebook</button>
+    </div>
+    <div class="link-center" data-stt="6">Bạn đã có tài khoản?<a>Đăng nhập ngay</a></div>
+  </div>
+</div></div>
+<h4 class="block-title">■ Mục trên màn hình</h4>
+<table class="item-table">
+<thead><tr><th>STT</th><th>Mã mục</th><th>Tên mục</th><th>I/O</th><th>Kiểu nhập</th><th>Giá trị mặc định</th><th>Quy tắc kiểm tra (Validation)</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">page_title</td>
+<td>Đăng ký</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Tiêu đề màn hình (26px bold)</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">email</td>
+<td>Mail</td>
+<td class="center">I</td>
+<td class="center">Văn bản</td>
+<td class="center">(trống)</td>
+<td class="validation">Bắt buộc • Định dạng email RFC 5322 • ≤ 100 ký tự • Tự chuyển lowercase • Không trùng với User.email đã ACTIVE (409 Conflict)</td>
+<td>Placeholder &#x27;Nhập email đăng ký&#x27;; server tự lowercase</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">btn_continue</td>
+<td>Tiếp tục</td>
+<td class="center">I</td>
+<td class="center">Nút</td>
+<td class="center">-</td>
+<td class="validation">Disabled khi email rỗng hoặc format sai • POST /auth/email/register tạo OTP, chuyển AU_003_01</td>
+<td>POST /auth/email/register → tạo OTP [FR-AU-001]</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">btn_sso_google</td>
+<td>Google</td>
+<td class="center">I</td>
+<td class="center">Nút</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Đăng ký bằng SSO [FR-AU-011]</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">btn_sso_facebook</td>
+<td>Facebook</td>
+<td class="center">I</td>
+<td class="center">Nút</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Đăng ký bằng SSO [FR-AU-013]</td>
+</tr>
+<tr>
+<td class="center">6</td>
+<td class="mono">link_to_login</td>
+<td>Đăng nhập ngay</td>
+<td class="center">I</td>
+<td class="center">Liên kết</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Quay lại màn Đăng nhập</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_003_01">
+<h3 class="screen-title">■ AU_003_01 — Xác thực OTP (OTP Verify)</h3>
+<h4 class="block-title">■ Thông tin cơ bản</h4>
+<table>
+<tbody>
+<tr><td class="label">Mã màn hình</td><td>AU_003_01</td></tr>
+<tr><td class="label">Tên màn hình</td><td>Xác thực OTP (OTP Verify)</td></tr>
+<tr><td class="label">Tổng quan màn hình</td><td>Nhập mã OTP 6 số được gửi đến email. Bước 2 của đăng ký.</td></tr>
+<tr><td class="label">URL</td><td>/auth (OTPForm type=register)</td></tr>
+<tr><td class="label">Màn hình nguồn</td><td>AU_002_01 Đăng ký Bước 1</td></tr>
+<tr><td class="label">Màn hình đích</td><td>AU_004_01 Hoàn tất đăng ký</td></tr>
+</tbody></table>
+<h4 class="block-title">■ Cấu trúc màn hình</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="page-title" data-stt="1">Xác thực OTP</div>
+    <p class="page-sub" data-stt="2">Chúng tôi đã gửi mã OTP đến email <span class="hl">user@example.com</span>. Vui lòng kiểm tra hòm thư!</p>
+    <div class="otp-row" data-stt="3">
+      <div class="otp-box">1</div>
+      <div class="otp-box">2</div>
+      <div class="otp-box">3</div>
+      <div class="otp-box">4</div>
+      <div class="otp-box">5</div>
+      <div class="otp-box">6</div>
+    </div>
+    <div class="resend" data-stt="4" style="text-align:center;margin-top:24px"><span style="color:var(--primary);font-size:14px;font-weight:600">Gửi lại mã (58s)</span></div>
+    <div class="footer-sticky"><button class="btn" data-stt="5">Tiếp tục</button></div>
+  </div>
+</div></div>
+<h4 class="block-title">■ Mục trên màn hình</h4>
+<table class="item-table">
+<thead><tr><th>STT</th><th>Mã mục</th><th>Tên mục</th><th>I/O</th><th>Kiểu nhập</th><th>Giá trị mặc định</th><th>Quy tắc kiểm tra (Validation)</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">page_title</td>
+<td>Xác thực OTP</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Tiêu đề</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">desc</td>
+<td>Mô tả</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>&#x27;Vui lòng kiểm tra email của bạn&#x27;; hiển thị email được highlight</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">otp_input</td>
+<td>Ô nhập OTP 6 số</td>
+<td class="center">I</td>
+<td class="center">Văn bản (số)</td>
+<td class="center">(trống)</td>
+<td class="validation">Bắt buộc • Đúng 6 chữ số (0–9) • Chỉ nhận digit • Auto-focus sang ô kế • Auto-submit khi đủ 6 số • Sai OTP 5 lần → disable 30 phút</td>
+<td>6 ô riêng biệt, mỗi ô 1 ký tự; viền primary [FR-AU-002]</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">link_resend</td>
+<td>Gửi lại mã</td>
+<td class="center">I</td>
+<td class="center">Liên kết</td>
+<td class="center">(60s disabled)</td>
+<td class="validation">Disabled trong 60s đầu • Countdown hiển thị &quot;(XXs)&quot; • Chỉ active khi countdown = 0 • Tối đa 3 lần/giờ</td>
+<td>Kích hoạt sau countdown 60s; gửi lại OTP [FR-AU-001]</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">btn_continue</td>
+<td>Tiếp tục</td>
+<td class="center">I</td>
+<td class="center">Nút</td>
+<td class="center">-</td>
+<td class="validation">Disabled khi OTP chưa đủ 6 số • Hiển thị lỗi &quot;Mã OTP không đúng hoặc đã hết hạn&quot; khi 400/410</td>
+<td>Cố định đáy; POST /auth/email/check-otp [FR-AU-002]</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_004_01">
+<h3 class="screen-title">■ AU_004_01 — Hoàn tất đăng ký (Complete Registration)</h3>
+<h4 class="block-title">■ Thông tin cơ bản</h4>
+<table>
+<tbody>
+<tr><td class="label">Mã màn hình</td><td>AU_004_01</td></tr>
+<tr><td class="label">Tên màn hình</td><td>Hoàn tất đăng ký (Complete Registration)</td></tr>
+<tr><td class="label">Tổng quan màn hình</td><td>Nhập tên tài khoản, vai trò, mật khẩu, mã giới thiệu để hoàn tất đăng ký.</td></tr>
+<tr><td class="label">URL</td><td>/auth (CompleteRegisterForm)</td></tr>
+<tr><td class="label">Màn hình nguồn</td><td>AU_003_01 Xác thực OTP</td></tr>
+<tr><td class="label">Màn hình đích</td><td>AU_008_01 Đăng ký thành công</td></tr>
+</tbody></table>
+<h4 class="block-title">■ Cấu trúc màn hình</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="page-title" data-stt="1">Hoàn thành đăng ký</div>
+    <div class="field compact" data-stt="2">
+      <label class="label">Chọn vai trò</label>
+      <div class="dropdown"><svg class="icon"><use href="#i-briefcase"/></svg><span class="dropdown-value">Diễn viên</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+    </div>
+    <div class="field compact" data-stt="3">
+      <label class="label">Tên tài khoản</label>
+      <div class="input filled"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">john_doe</span></div>
+    </div>
+    <div class="field compact" data-stt="4">
+      <label class="label">Mật khẩu</label>
+      <div class="input empty"><svg class="icon"><use href="#i-lock"/></svg><span class="input-value">Nhập mật khẩu</span></div>
+    </div>
+    <div class="field compact" data-stt="5">
+      <label class="label">Xác nhận mật khẩu</label>
+      <div class="input empty"><svg class="icon"><use href="#i-lock"/></svg><span class="input-value">Nhập lại mật khẩu</span></div>
+    </div>
+    <div class="field compact" data-stt="6">
+      <label class="label">Mã giới thiệu (không bắt buộc)</label>
+      <div class="input empty"><svg class="icon"><use href="#i-tag"/></svg><span class="input-value">A7X3BK</span></div>
+    </div>
+    <button class="btn" data-stt="7" style="margin-top:8px">Hoàn thành</button>
+  </div>
+</div></div>
+<h4 class="block-title">■ Mục trên màn hình</h4>
+<table class="item-table">
+<thead><tr><th>STT</th><th>Mã mục</th><th>Tên mục</th><th>I/O</th><th>Kiểu nhập</th><th>Giá trị mặc định</th><th>Quy tắc kiểm tra (Validation)</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">page_title</td>
+<td>Hoàn thành đăng ký</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Tiêu đề</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">role_dropdown</td>
+<td>Chọn vai trò</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">-</td>
+<td class="validation">Bắt buộc • Chọn 1 trong 3: TALENT / RECRUITER / PRODUCER • Không được để mặc định trống</td>
+<td>3 lựa chọn: Diễn viên (TALENT), Nhà tuyển dụng (RECRUITER), Ekip &amp; Nhà sản xuất (PRODUCER) [FR-AU-014]</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">username</td>
+<td>Tên tài khoản</td>
+<td class="center">I</td>
+<td class="center">Văn bản</td>
+<td class="center">(trống)</td>
+<td class="validation">Bắt buộc • 4–30 ký tự • Chỉ chữ+số+dấu gạch dưới (a-z, 0-9, _) • Phải unique (check realtime debounce 500ms) • Không chứa từ cấm</td>
+<td>Kiểm tra unique realtime; debounce 500ms; POST /auth/email/check-username-unique [FR-AU-003]</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">password</td>
+<td>Mật khẩu</td>
+<td class="center">I</td>
+<td class="center">Văn bản (mật khẩu)</td>
+<td class="center">(trống)</td>
+<td class="validation">Bắt buộc • 8–64 ký tự • Tối thiểu: 1 chữ hoa + 1 chữ thường + 1 số • bcryptjs hash salt ≥ 10 [NFR-SEC-01]</td>
+<td>bcryptjs hash salt ≥ 10 [NFR-SEC-01]</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">password_confirm</td>
+<td>Xác nhận mật khẩu</td>
+<td class="center">I</td>
+<td class="center">Văn bản (mật khẩu)</td>
+<td class="center">(trống)</td>
+<td class="validation">Bắt buộc • Phải KHỚP 100% với trường &quot;Mật khẩu&quot; • So sánh realtime khi blur</td>
+<td>Phải khớp với mật khẩu</td>
+</tr>
+<tr>
+<td class="center">6</td>
+<td class="mono">referral_code</td>
+<td>Mã giới thiệu</td>
+<td class="center">I</td>
+<td class="center">Văn bản</td>
+<td class="center">(trống)</td>
+<td class="validation">Tùy chọn • Đúng 6 ký tự chữ+số IN HOA (A-Z, 0-9) • autoCapitalize=characters • Phải tồn tại trong AffiliateCode (nếu nhập) • Không thể tự refer chính mình</td>
+<td>Tùy chọn; 6 ký tự chữ+số; autoCapitalize=characters [FR-CP-021]</td>
+</tr>
+<tr>
+<td class="center">7</td>
+<td class="mono">btn_complete</td>
+<td>Hoàn thành</td>
+<td class="center">I</td>
+<td class="center">Nút</td>
+<td class="center">-</td>
+<td class="validation">Disabled khi bất kỳ field bắt buộc chưa hợp lệ</td>
+<td>POST /auth/email/complete-registration [FR-AU-004]</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_005_01">
+<h3 class="screen-title">■ AU_005_01 — Hoàn tất đăng ký SSO (SSO Complete)</h3>
+<h4 class="block-title">■ Thông tin cơ bản</h4>
+<table>
+<tbody>
+<tr><td class="label">Mã màn hình</td><td>AU_005_01</td></tr>
+<tr><td class="label">Tên màn hình</td><td>Hoàn tất đăng ký SSO (SSO Complete)</td></tr>
+<tr><td class="label">Tổng quan màn hình</td><td>Sau khi SSO Google/Facebook thành công, user chưa có vai trò (role=USER) bổ sung thông tin cần thiết.</td></tr>
+<tr><td class="label">URL</td><td>/auth (ChangeRegisterFormGoogle)</td></tr>
+<tr><td class="label">Màn hình nguồn</td><td>AU_001_01 Đăng nhập / AU_002_01 Đăng ký (sau khi bấm SSO)</td></tr>
+<tr><td class="label">Màn hình đích</td><td>AU_008_01 Đăng ký thành công</td></tr>
+</tbody></table>
+<h4 class="block-title">■ Cấu trúc màn hình</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="page-title" data-stt="1">Đăng ký bằng Google</div>
+    <div class="field compact" data-stt="2">
+      <label class="label">Chọn vai trò</label>
+      <div class="dropdown"><svg class="icon"><use href="#i-briefcase"/></svg><span class="dropdown-value">Nhà tuyển dụng</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+    </div>
+    <div class="field compact" data-stt="3">
+      <label class="label">Tên đơn vị/cá nhân</label>
+      <div class="input empty"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">Nhập tên đơn vị</span></div>
+    </div>
+    <div class="field compact" data-stt="4">
+      <label class="label">Số điện thoại</label>
+      <div class="input empty"><svg class="icon"><use href="#i-phone"/></svg><span class="input-value">Nhập số điện thoại</span></div>
+    </div>
+    <div class="field compact" data-stt="5">
+      <label class="label">Tên công ty/đơn vị (nếu có)</label>
+      <div class="input empty"><svg class="icon"><use href="#i-building"/></svg><span class="input-value">Studio ABC Co. Ltd</span></div>
+    </div>
+    <button class="btn" data-stt="6" style="margin-top:24px">Hoàn thành</button>
+  </div>
+</div></div>
+<h4 class="block-title">■ Mục trên màn hình</h4>
+<table class="item-table">
+<thead><tr><th>STT</th><th>Mã mục</th><th>Tên mục</th><th>I/O</th><th>Kiểu nhập</th><th>Giá trị mặc định</th><th>Quy tắc kiểm tra (Validation)</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">page_title</td>
+<td>Đăng ký bằng Google</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Tiêu đề (nếu Facebook thì đổi text)</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">role_dropdown</td>
+<td>Chọn vai trò</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">-</td>
+<td class="validation">Bắt buộc • 1/3 role</td>
+<td>3 lựa chọn (giống AU_004_01)</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">display_name</td>
+<td>Tên đơn vị/cá nhân</td>
+<td class="center">I</td>
+<td class="center">Văn bản</td>
+<td class="center">(trống)</td>
+<td class="validation">Bắt buộc • 2–100 ký tự • Cho phép Unicode (hỗ trợ tiếng Việt có dấu)</td>
+<td>TALENT: Tên tài khoản / RECRUITER, PRODUCER: Tên đơn vị</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">phone_number</td>
+<td>Số điện thoại</td>
+<td class="center">I</td>
+<td class="center">Văn bản (điện thoại)</td>
+<td class="center">(trống)</td>
+<td class="validation">Bắt buộc (RECRUITER/PRODUCER) • Định dạng E.164 (+84…) hoặc số Việt Nam 10 chữ số bắt đầu bằng 0 • Không chứa ký tự khác số</td>
+<td>Chỉ hiển thị cho RECRUITER, PRODUCER</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">company_name</td>
+<td>Tên công ty/đơn vị sở hữu</td>
+<td class="center">I</td>
+<td class="center">Văn bản</td>
+<td class="center">(trống)</td>
+<td class="validation">Tùy chọn (RECRUITER) • ≤ 200 ký tự</td>
+<td>Chỉ hiển thị cho RECRUITER; tùy chọn</td>
+</tr>
+<tr>
+<td class="center">6</td>
+<td class="mono">btn_complete</td>
+<td>Hoàn thành</td>
+<td class="center">I</td>
+<td class="center">Nút</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>POST /auth/sso/complete-registration [FR-AU-015]</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_006_01">
+<h3 class="screen-title">■ AU_006_01 — Quên mật khẩu (Forgot Password)</h3>
+<h4 class="block-title">■ Thông tin cơ bản</h4>
+<table>
+<tbody>
+<tr><td class="label">Mã màn hình</td><td>AU_006_01</td></tr>
+<tr><td class="label">Tên màn hình</td><td>Quên mật khẩu (Forgot Password)</td></tr>
+<tr><td class="label">Tổng quan màn hình</td><td>Nhập email đã đăng ký để gửi link đặt lại mật khẩu.</td></tr>
+<tr><td class="label">URL</td><td>/auth (ForgotForm)</td></tr>
+<tr><td class="label">Màn hình nguồn</td><td>AU_001_01 Đăng nhập</td></tr>
+<tr><td class="label">Màn hình đích</td><td>(Link trong email) → AU_007_01 Đổi mật khẩu</td></tr>
+</tbody></table>
+<h4 class="block-title">■ Cấu trúc màn hình</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="page-title" data-stt="1">Quên mật khẩu</div>
+    <div class="field" data-stt="2">
+      <label class="label">Mail đăng ký</label>
+      <div class="input empty"><svg class="icon"><use href="#i-mail"/></svg><span class="input-value">Nhập email đăng ký</span></div>
+    </div>
+    <button class="btn" data-stt="3">Tiếp tục</button>
+  </div>
+</div></div>
+<h4 class="block-title">■ Mục trên màn hình</h4>
+<table class="item-table">
+<thead><tr><th>STT</th><th>Mã mục</th><th>Tên mục</th><th>I/O</th><th>Kiểu nhập</th><th>Giá trị mặc định</th><th>Quy tắc kiểm tra (Validation)</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">page_title</td>
+<td>Quên mật khẩu</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Tiêu đề</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">email</td>
+<td>Mail đăng ký</td>
+<td class="center">I</td>
+<td class="center">Văn bản (email)</td>
+<td class="center">(trống)</td>
+<td class="validation">Bắt buộc • Định dạng email RFC 5322 • Tự lowercase • LUÔN trả 204 bất kể email tồn tại hay không [NFR-SEC-04]</td>
+<td>Placeholder &#x27;Nhập email đăng ký&#x27;</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">btn_continue</td>
+<td>Tiếp tục</td>
+<td class="center">I</td>
+<td class="center">Nút</td>
+<td class="center">-</td>
+<td class="validation">Disabled khi email rỗng/sai format • Hiển thị thông báo &quot;Nếu email tồn tại, link đặt lại đã được gửi&quot;</td>
+<td>POST /auth/forgot-password → luôn trả 204 [FR-AU-030, NFR-SEC-04]</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_007_01">
+<h3 class="screen-title">■ AU_007_01 — Đổi mật khẩu (Reset Password)</h3>
+<h4 class="block-title">■ Thông tin cơ bản</h4>
+<table>
+<tbody>
+<tr><td class="label">Mã màn hình</td><td>AU_007_01</td></tr>
+<tr><td class="label">Tên màn hình</td><td>Đổi mật khẩu (Reset Password)</td></tr>
+<tr><td class="label">Tổng quan màn hình</td><td>Điều hướng từ link trong email, đặt mật khẩu mới.</td></tr>
+<tr><td class="label">URL</td><td>/auth (ChangePasswordForm)</td></tr>
+<tr><td class="label">Màn hình nguồn</td><td>Link trong email (tham số hash)</td></tr>
+<tr><td class="label">Màn hình đích</td><td>AU_001_01 Đăng nhập</td></tr>
+</tbody></table>
+<h4 class="block-title">■ Cấu trúc màn hình</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="page-title center" data-stt="1">Đổi mật khẩu</div>
+    <p class="page-sub" data-stt="2" style="text-align:center">Vui lòng cài đặt lại mật khẩu của bạn</p>
+    <div class="field" data-stt="3">
+      <label class="label">Mật khẩu mới</label>
+      <div class="input empty"><svg class="icon"><use href="#i-lock"/></svg><span class="input-value">Nhập mật khẩu</span></div>
+    </div>
+    <div class="field" data-stt="4">
+      <label class="label">Xác nhận</label>
+      <div class="input empty"><svg class="icon"><use href="#i-lock"/></svg><span class="input-value">Nhập lại mật khẩu</span></div>
+    </div>
+    <button class="btn" data-stt="5">Tiếp tục</button>
+  </div>
+</div></div>
+<h4 class="block-title">■ Mục trên màn hình</h4>
+<table class="item-table">
+<thead><tr><th>STT</th><th>Mã mục</th><th>Tên mục</th><th>I/O</th><th>Kiểu nhập</th><th>Giá trị mặc định</th><th>Quy tắc kiểm tra (Validation)</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">page_title</td>
+<td>Đổi mật khẩu</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Tiêu đề canh giữa</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">page_sub</td>
+<td>Mô tả</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>&#x27;Vui lòng cài đặt lại mật khẩu của bạn&#x27; canh giữa</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">password_new</td>
+<td>Mật khẩu mới</td>
+<td class="center">I</td>
+<td class="center">Văn bản (mật khẩu)</td>
+<td class="center">(trống)</td>
+<td class="validation">Bắt buộc • 8–64 ký tự • Phải khác password cũ • Phải chứa 1 chữ hoa + 1 số</td>
+<td></td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">password_confirm</td>
+<td>Xác nhận</td>
+<td class="center">I</td>
+<td class="center">Văn bản (mật khẩu)</td>
+<td class="center">(trống)</td>
+<td class="validation">Bắt buộc • Khớp 100% với &quot;Mật khẩu mới&quot;</td>
+<td>Phải khớp với mật khẩu mới</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">btn_continue</td>
+<td>Tiếp tục</td>
+<td class="center">I</td>
+<td class="center">Nút</td>
+<td class="center">-</td>
+<td class="validation">Disabled đến khi đủ hợp lệ • Token hash trong URL phải còn hiệu lực (&lt;15 phút); nếu hết hạn hiện lỗi &quot;Link đã hết hạn&quot;</td>
+<td>POST /auth/reset/password → vô hiệu toàn bộ session [FR-AU-031]</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_008_01">
+<h3 class="screen-title">■ AU_008_01 — Đăng ký thành công (Register Success)</h3>
+<h4 class="block-title">■ Thông tin cơ bản</h4>
+<table>
+<tbody>
+<tr><td class="label">Mã màn hình</td><td>AU_008_01</td></tr>
+<tr><td class="label">Tên màn hình</td><td>Đăng ký thành công (Register Success)</td></tr>
+<tr><td class="label">Tổng quan màn hình</td><td>Phản hồi sau khi đăng ký thành công. Đếm ngược 5 giây rồi tự chuyển màn.</td></tr>
+<tr><td class="label">URL</td><td>/auth (RegisterSuccess)</td></tr>
+<tr><td class="label">Màn hình nguồn</td><td>AU_004_01 Hoàn tất đăng ký / AU_005_01 Hoàn tất SSO</td></tr>
+<tr><td class="label">Màn hình đích</td><td>/main/(tabs) Trang chủ (tự động sau 5s)</td></tr>
+</tbody></table>
+<h4 class="block-title">■ Cấu trúc màn hình</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="success-wrap">
+      <div class="success-check" data-stt="1"><svg><use href="#i-check"/></svg></div>
+      <div class="success-title" data-stt="2">Đăng ký thành công</div>
+      <button class="btn max-narrow" data-stt="3">Trang chủ (5s)</button>
+    </div>
+  </div>
+</div></div>
+<h4 class="block-title">■ Mục trên màn hình</h4>
+<table class="item-table">
+<thead><tr><th>STT</th><th>Mã mục</th><th>Tên mục</th><th>I/O</th><th>Kiểu nhập</th><th>Giá trị mặc định</th><th>Quy tắc kiểm tra (Validation)</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">success_icon</td>
+<td>Dấu tick</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Hình tròn primary (112px) + icon check</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">success_title</td>
+<td>Đăng ký thành công</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Tiêu đề canh giữa (26px bold)</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">btn_home</td>
+<td>Trang chủ (5s)</td>
+<td class="center">I</td>
+<td class="center">Nút</td>
+<td class="center">-</td>
+<td class="validation">Đếm ngược 5s • Auto-navigate khi countdown = 0 • Nhấn bất kỳ lúc nào → navigate ngay</td>
+<td>Đếm ngược 5 giây; 0 thì tự chuyển; nhấn bất kỳ lúc nào sẽ chuyển ngay</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_009_01">
+<h3 class="screen-title">■ AU_009_01 — Xem hồ sơ (Profile View)</h3>
+<h4 class="block-title">■ Thông tin cơ bản</h4>
+<table>
+<tbody>
+<tr><td class="label">Mã màn hình</td><td>AU_009_01</td></tr>
+<tr><td class="label">Tên màn hình</td><td>Xem hồ sơ (Profile View)</td></tr>
+<tr><td class="label">Tổng quan màn hình</td><td>Hiển thị hồ sơ người dùng: avatar, vai trò, bio, các tab Portfolio/Kinh nghiệm/Dự án.</td></tr>
+<tr><td class="label">URL</td><td>/main/profile</td></tr>
+<tr><td class="label">Màn hình nguồn</td><td>/main/(tabs) bottom nav / Link profile người khác</td></tr>
+<tr><td class="label">Màn hình đích</td><td>AU_010_01 Sửa Talent / AU_011_01 Sửa Recruiter / AU_012_01 Sửa Producer</td></tr>
+</tbody></table>
+<h4 class="block-title">■ Cấu trúc màn hình</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body no-padding">
+    <div class="profile-hero" data-stt="1">
+      <div class="top-nav">
+        <div class="icon-btn" data-stt="2"><svg><use href="#i-arrow-left"/></svg></div>
+        <div class="icon-group">
+          <div class="icon-btn" data-stt="3"><svg><use href="#i-share"/></svg></div>
+          <div class="icon-btn" data-stt="4"><svg><use href="#i-pen"/></svg></div>
+        </div>
+      </div>
+      <div class="meta">
+        <span class="role-badge" data-stt="5">DIỄN VIÊN</span>
+        <div class="profile-name" data-stt="6">Nguyễn Văn A<span class="status-badge" data-stt="7"><svg><use href="#i-check"/></svg>Xác minh</span></div>
+      </div>
+    </div>
+    <div class="profile-content">
+      <div class="profile-bio" data-stt="8">Diễn viên tự do, 5 năm kinh nghiệm với phim truyền hình và TVC. Ngoại hình trẻ trung, cao 1m78.</div>
+      <div class="info-row" data-stt="9"><svg><use href="#i-mail"/></svg>user@example.com</div>
+      <div class="info-row" data-stt="10"><svg><use href="#i-location"/></svg>Thảo Điền, Q.2, HCM</div>
+      <div class="info-row" data-stt="11"><svg><use href="#i-phone"/></svg>+84 912 345 678</div>
+      <a class="info-link" data-stt="12">Xem chi tiết <svg><use href="#i-chevron-right"/></svg></a>
+      <div class="tabs" data-stt="13">
+        <div class="tab">Portfolio</div>
+        <div class="tab active">Kinh nghiệm</div>
+        <div class="tab">Dự án</div>
+      </div>
+      <div class="tab-content">
+        <button class="btn outlined" data-stt="14"><svg style="width:14px;height:14px;margin-right:6px"><use href="#i-plus"/></svg>Thêm kinh nghiệm</button>
+        <div class="exp-item" data-stt="15" style="margin-top:14px">
+          <h4>Lead Actor · Phim ABC</h4>
+          <div class="date">2022 — 2023</div>
+          <p>Vai chính trong phim truyền hình 20 tập phát sóng VTV3.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<h4 class="block-title">■ Mục trên màn hình</h4>
+<table class="item-table">
+<thead><tr><th>STT</th><th>Mã mục</th><th>Tên mục</th><th>I/O</th><th>Kiểu nhập</th><th>Giá trị mặc định</th><th>Quy tắc kiểm tra (Validation)</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">hero_area</td>
+<td>Vùng hero</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Cao 280px; avatar nền gradient + chữ cái đầu in hoa</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">btn_back</td>
+<td class="level-2">Icon quay lại</td>
+<td class="center">I</td>
+<td class="center">Nút (icon)</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Nút tròn (38px) + blur backdrop; router.back()</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">btn_share</td>
+<td class="level-2">Icon chia sẻ</td>
+<td class="center">I</td>
+<td class="center">Nút (icon)</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Góc trên phải; Share Dialog</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">btn_edit</td>
+<td class="level-2">Icon chỉnh sửa</td>
+<td class="center">I</td>
+<td class="center">Nút (icon)</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Góc trên phải; điều hướng AU_010/11/12 theo vai trò</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">role_badge</td>
+<td class="level-2">Badge vai trò</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Xanh lá (TALENT) / Vàng (RECRUITER) / Xanh dương (PRODUCER)</td>
+</tr>
+<tr>
+<td class="center">6</td>
+<td class="mono">profile_name</td>
+<td class="level-2">Tên người dùng</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>24px bold màu trắng; Profile.name</td>
+</tr>
+<tr>
+<td class="center">7</td>
+<td class="mono">status_badge</td>
+<td class="level-2">Badge trạng thái</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Nháp / Đang xác minh / Đã xác minh ✓ / Đã từ chối</td>
+</tr>
+<tr>
+<td class="center">8</td>
+<td class="mono">profile_bio</td>
+<td>Giới thiệu hồ sơ</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Bio.description</td>
+</tr>
+<tr>
+<td class="center">9</td>
+<td class="mono">info_email</td>
+<td>Email</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>User.email</td>
+</tr>
+<tr>
+<td class="center">10</td>
+<td class="mono">info_location</td>
+<td>Vị trí</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Bio.province + ward</td>
+</tr>
+<tr>
+<td class="center">11</td>
+<td class="mono">info_phone</td>
+<td>Số điện thoại</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Bio.phoneNumber</td>
+</tr>
+<tr>
+<td class="center">12</td>
+<td class="mono">link_detail</td>
+<td>Xem chi tiết</td>
+<td class="center">I</td>
+<td class="center">Liên kết</td>
+<td class="center">-</td>
+<td class="validation">Luôn hiển thị • Mở BottomSheet bất đồng bộ (lazy load profile chi tiết)</td>
+<td>Mở DetailProfile BottomSheet</td>
+</tr>
+<tr>
+<td class="center">13</td>
+<td class="mono">tabs</td>
+<td>Tab điều hướng</td>
+<td class="center">I</td>
+<td class="center">Tab</td>
+<td class="center">Kinh nghiệm</td>
+<td class="validation">Mặc định active = &quot;Kinh nghiệm&quot; • Chỉ 1 tab active tại một thời điểm</td>
+<td>3 tab: Portfolio / Kinh nghiệm / Dự án</td>
+</tr>
+<tr>
+<td class="center">14</td>
+<td class="mono">btn_add_experience</td>
+<td>+ Thêm kinh nghiệm</td>
+<td class="center">I</td>
+<td class="center">Nút (viền)</td>
+<td class="center">-</td>
+<td class="validation">Hiển thị chỉ khi user là chủ profile • Disabled khi Profile.status = PENDING</td>
+<td>Mở AddExperience BottomSheet; POST /profile/update/experience [FR-AU-042]</td>
+</tr>
+<tr>
+<td class="center">15</td>
+<td class="mono">exp_list</td>
+<td>Danh sách kinh nghiệm</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Experience[] hiển thị; dot + vị trí + năm + mô tả</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_010_01">
+<h3 class="screen-title">■ AU_010_01 — Chỉnh sửa hồ sơ — Talent</h3>
+<h4 class="block-title">■ Thông tin cơ bản</h4>
+<table>
+<tbody>
+<tr><td class="label">Mã màn hình</td><td>AU_010_01</td></tr>
+<tr><td class="label">Tên màn hình</td><td>Chỉnh sửa hồ sơ — Talent</td></tr>
+<tr><td class="label">Tổng quan màn hình</td><td>Màn chỉnh sửa hồ sơ Talent: thông tin thể hình, vai trò, vị trí, ngôn ngữ.</td></tr>
+<tr><td class="label">URL</td><td>/main/profile-edit</td></tr>
+<tr><td class="label">Màn hình nguồn</td><td>AU_009_01 Xem hồ sơ</td></tr>
+<tr><td class="label">Màn hình đích</td><td>AU_009_01 Xem hồ sơ (sau khi lưu)</td></tr>
+</tbody></table>
+<h4 class="block-title">■ Cấu trúc màn hình</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="edit-header-wrap" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px"><div class="edit-header" data-stt="1" style="font-weight:700;font-size:17px">Chỉnh sửa thông tin</div><div class="edit-close" data-stt="2" style="width:36px;height:36px;border-radius:50%;background:var(--card-2);display:flex;align-items:center;justify-content:center;color:var(--text)"><svg style="width:18px;height:18px"><use href="#i-close"/></svg></div></div>
+    <div class="avatar-wrap" data-stt="3"><div class="avatar">N<div class="cam-badge"><svg><use href="#i-camera"/></svg></div></div></div>
+    <div class="field compact" data-stt="4">
+      <label class="label req">Họ và tên</label>
+      <div class="input filled"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">Nguyễn Văn A</span></div>
+    </div>
+    <div class="field compact" data-stt="5">
+      <label class="label req">Giới thiệu bản thân</label>
+      <div class="input textarea empty"><svg class="icon"><use href="#i-pen"/></svg><span class="input-value">Nhập mô tả ngắn...</span></div>
+    </div>
+    <div class="row-2">
+      <div class="field compact" data-stt="6">
+        <label class="label req">Vai trò</label>
+        <div class="dropdown"><svg class="icon"><use href="#i-film"/></svg><span class="dropdown-value">Actor</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+      </div>
+      <div class="field compact" data-stt="7">
+        <label class="label">Giới tính</label>
+        <div class="dropdown"><svg class="icon"><use href="#i-gender"/></svg><span class="dropdown-value">Nam</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="field compact" data-stt="8">
+        <label class="label req">Ngày sinh</label>
+        <div class="input filled"><svg class="icon"><use href="#i-calendar"/></svg><span class="input-value">15/06/1995</span></div>
+      </div>
+      <div class="field compact" data-stt="9">
+        <label class="label">Chiều cao (cm)</label>
+        <div class="input filled"><svg class="icon"><use href="#i-ruler"/></svg><span class="input-value">178</span></div>
+      </div>
+    </div>
+    <div class="scroll-hdr">↓ Tiếp tục cuộn xuống</div>
+<div class="field compact synth" data-stt="10"><label class="label">Cân nặng (kg)</label><div class="input filled"><svg class="icon"><use href="#i-ruler"/></svg><span class="input-value">60</span></div></div>
+<div class="field compact synth" data-stt="11"><label class="label">Số đo 3 vòng</label><div class="input filled"><svg class="icon"><use href="#i-ruler"/></svg><span class="input-value">84-62-90</span></div></div>
+<div class="field compact synth" data-stt="12"><label class="label">Số điện thoại</label><div class="input filled"><svg class="icon"><use href="#i-phone"/></svg><span class="input-value">+84 912 345 678</span></div></div>
+<div class="field compact synth" data-stt="13"><label class="label">Email</label><div class="input filled"><svg class="icon"><use href="#i-mail"/></svg><span class="input-value">user@example.com</span></div></div>
+<div class="field compact synth" data-stt="14"><label class="label">Tỉnh/Thành phố</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">TP. Hồ Chí Minh</span></div></div>
+<div class="field compact synth" data-stt="15"><label class="label">Phường/Xã</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">Phường Thảo Điền</span></div></div>
+<div class="field compact synth" data-stt="16"><label class="label">Địa chỉ chi tiết</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">123 Nguyễn Văn Hưởng</span></div></div>
+<div class="field compact synth" data-stt="17"><label class="label">Màu tóc</label><div class="input filled"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">Đen</span></div></div>
+<div class="field compact synth" data-stt="18"><label class="label">Màu mắt</label><div class="input filled"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">Nâu</span></div></div>
+<div class="field compact synth" data-stt="19"><label class="label">Khả năng di chuyển</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">Toàn quốc</span></div></div>
+<div class="field compact synth" data-stt="20"><label class="label">Phong cách cơ thể</label><div class="input filled"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">Mảnh mai</span></div></div>
+<div class="field compact synth" data-stt="21"><label class="label">Ngoại hình nổi bật</label><div class="input filled"><svg class="icon"><use href="#i-pen"/></svg><span class="input-value">Mắt to, mũi cao</span></div></div>
+<div class="field compact synth" data-stt="22"><label class="label">Thù lao mong muốn (đ/1h)</label><div class="input filled"><svg class="icon"><use href="#i-tag"/></svg><span class="input-value">500.000 ₫</span></div></div>
+<div class="field compact synth" data-stt="23"><label class="label">Ngôn ngữ</label><div class="input filled"><svg class="icon"><use href="#i-globe"/></svg><span class="input-value">Tiếng Việt, English</span></div></div>
+    <button class="btn" data-stt="24">Lưu thông tin</button>
+  </div>
+</div></div>
+<h4 class="block-title">■ Mục trên màn hình</h4>
+<table class="item-table">
+<thead><tr><th>STT</th><th>Mã mục</th><th>Tên mục</th><th>I/O</th><th>Kiểu nhập</th><th>Giá trị mặc định</th><th>Quy tắc kiểm tra (Validation)</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">page_header</td>
+<td>Chỉnh sửa thông tin</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Tiêu đề trên + nút ✕ đóng</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">btn_close</td>
+<td>✕ Đóng</td>
+<td class="center">I</td>
+<td class="center">Nút (icon)</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Hủy chỉnh sửa → quay về màn hồ sơ</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">avatar</td>
+<td>Avatar</td>
+<td class="center">O/I</td>
+<td class="center">Hình ảnh</td>
+<td class="center">-</td>
+<td class="validation">Tùy chọn • File ảnh ≤ 5MB • Định dạng: JPG/PNG/HEIC • Tự crop về 1:1 • Upload Cloudinary trước khi save</td>
+<td>Tròn 104px; nhấn để mở ChangeAvatar Sheet → POST /profile/update/avatar [FR-AU-040]</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">full_name</td>
+<td>Họ và tên</td>
+<td class="center">I</td>
+<td class="center">Văn bản</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • 2–100 ký tự • Unicode</td>
+<td>Bắt buộc</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">description</td>
+<td>Giới thiệu bản thân</td>
+<td class="center">I</td>
+<td class="center">Vùng văn bản</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • 20–500 ký tự • 4 dòng hiển thị</td>
+<td>Bắt buộc; 4 dòng</td>
+</tr>
+<tr>
+<td class="center">6</td>
+<td class="mono">role</td>
+<td>Vai trò</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • enum JobPosition</td>
+<td>Bắt buộc; enum JobPosition (ACTOR, v.v.)</td>
+</tr>
+<tr>
+<td class="center">7</td>
+<td class="mono">gender</td>
+<td>Giới tính</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">(đã có)</td>
+<td class="validation">Tùy chọn • enum Gender (MALE/FEMALE/OTHER)</td>
+<td>enum Gender (MALE/FEMALE/OTHER)</td>
+</tr>
+<tr>
+<td class="center">8</td>
+<td class="mono">dob</td>
+<td>Ngày sinh</td>
+<td class="center">I</td>
+<td class="center">Lịch</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • DD/MM/YYYY • Tuổi 16–80 (validate theo current date)</td>
+<td>Bắt buộc; DD/MM/YYYY</td>
+</tr>
+<tr>
+<td class="center">9</td>
+<td class="mono">height</td>
+<td>Chiều cao (cm)</td>
+<td class="center">I</td>
+<td class="center">Văn bản (số)</td>
+<td class="center">(đã có)</td>
+<td class="validation">Tùy chọn • Số nguyên • 50–250 cm</td>
+<td></td>
+</tr>
+<tr>
+<td class="center">10</td>
+<td class="mono">weight</td>
+<td>Cân nặng (kg)</td>
+<td class="center">I</td>
+<td class="center">Văn bản (số)</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • Số nguyên • 20–300 kg</td>
+<td>Bắt buộc</td>
+</tr>
+<tr>
+<td class="center">11</td>
+<td class="mono">body_stat</td>
+<td>Số đo 3 vòng</td>
+<td class="center">I</td>
+<td class="center">Văn bản</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • Regex &quot;^\d{2,3}-\d{2,3}-\d{2,3}$&quot; (vd 90-60-90)</td>
+<td>Bắt buộc; VD &#x27;90-60-90&#x27;</td>
+</tr>
+<tr>
+<td class="center">12</td>
+<td class="mono">phone_number</td>
+<td>Số điện thoại</td>
+<td class="center">I</td>
+<td class="center">Văn bản (điện thoại)</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • E.164 hoặc 10 chữ số Việt Nam bắt đầu bằng 0</td>
+<td>Bắt buộc</td>
+</tr>
+<tr>
+<td class="center">13</td>
+<td class="mono">email</td>
+<td>Email</td>
+<td class="center">O</td>
+<td class="center">Văn bản (chỉ đọc)</td>
+<td class="center">(User.email)</td>
+<td class="validation">Chỉ đọc • Copy từ User.email; muốn đổi qua màn &quot;Chỉnh sửa tài khoản&quot;</td>
+<td>Không chỉnh sửa được</td>
+</tr>
+<tr>
+<td class="center">14</td>
+<td class="mono">province</td>
+<td>Tỉnh/Thành phố</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • enum Province VN (63 tỉnh/tp)</td>
+<td>Bắt buộc</td>
+</tr>
+<tr>
+<td class="center">15</td>
+<td class="mono">ward</td>
+<td>Phường/Xã</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • Phải thuộc Province đã chọn • Lookup API theo provinceCode</td>
+<td>Bắt buộc</td>
+</tr>
+<tr>
+<td class="center">16</td>
+<td class="mono">detail_address</td>
+<td>Địa chỉ chi tiết</td>
+<td class="center">I</td>
+<td class="center">Văn bản</td>
+<td class="center">(đã có)</td>
+<td class="validation">Tùy chọn • ≤ 200 ký tự</td>
+<td>Tùy chọn</td>
+</tr>
+<tr>
+<td class="center">17</td>
+<td class="mono">hair_color</td>
+<td>Màu tóc</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • enum HairColor</td>
+<td>Bắt buộc; enum HairColor</td>
+</tr>
+<tr>
+<td class="center">18</td>
+<td class="mono">eye_color</td>
+<td>Màu mắt</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • enum EyeColor</td>
+<td>Bắt buộc; enum EyeColor</td>
+</tr>
+<tr>
+<td class="center">19</td>
+<td class="mono">mobility</td>
+<td>Khả năng di chuyển</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • enum Mobility</td>
+<td>Bắt buộc; enum Mobility</td>
+</tr>
+<tr>
+<td class="center">20</td>
+<td class="mono">body_type</td>
+<td>Phong cách cơ thể</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • enum BodyType</td>
+<td>Bắt buộc; enum BodyType</td>
+</tr>
+<tr>
+<td class="center">21</td>
+<td class="mono">appearance_highlights</td>
+<td>Ngoại hình nổi bật</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • enum AppearanceHighlights • Tối đa 5 lựa chọn</td>
+<td>Bắt buộc; enum AppearanceHighlights</td>
+</tr>
+<tr>
+<td class="center">22</td>
+<td class="mono">remuneration</td>
+<td>Thù lao mong muốn (đ/1h)</td>
+<td class="center">I</td>
+<td class="center">Văn bản (số)</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • Số dương • 50.000 ≤ x ≤ 100.000.000 VND/giờ • Format 3 số ngăn dấu chấm</td>
+<td>Bắt buộc; ngăn cách 3 chữ số</td>
+</tr>
+<tr>
+<td class="center">23</td>
+<td class="mono">lang</td>
+<td>Ngôn ngữ</td>
+<td class="center">I</td>
+<td class="center">Chọn nhiều</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • Ít nhất 1 • enum Language (vi/en/ja/ko/...)</td>
+<td>Bắt buộc; vi/en/ja/ko...</td>
+</tr>
+<tr>
+<td class="center">24</td>
+<td class="mono">btn_save</td>
+<td>Lưu thông tin</td>
+<td class="center">I</td>
+<td class="center">Nút</td>
+<td class="center">-</td>
+<td class="validation">Disabled khi: có field bắt buộc lỗi / đang upload avatar / Profile.status = PENDING</td>
+<td>POST /profile/update/bio (Talent polymorphic) [FR-AU-041]; disabled khi Profile.status=PENDING</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_011_01">
+<h3 class="screen-title">■ AU_011_01 — Chỉnh sửa hồ sơ — Recruiter</h3>
+<h4 class="block-title">■ Thông tin cơ bản</h4>
+<table>
+<tbody>
+<tr><td class="label">Mã màn hình</td><td>AU_011_01</td></tr>
+<tr><td class="label">Tên màn hình</td><td>Chỉnh sửa hồ sơ — Recruiter</td></tr>
+<tr><td class="label">Tổng quan màn hình</td><td>Màn chỉnh sửa hồ sơ Recruiter: thông tin doanh nghiệp, vai trò, loại dự án.</td></tr>
+<tr><td class="label">URL</td><td>/main/profile-edit/recruiter</td></tr>
+<tr><td class="label">Màn hình nguồn</td><td>AU_009_01 Xem hồ sơ</td></tr>
+<tr><td class="label">Màn hình đích</td><td>AU_009_01 Xem hồ sơ (sau khi lưu)</td></tr>
+</tbody></table>
+<h4 class="block-title">■ Cấu trúc màn hình</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="edit-header-wrap" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px"><div class="edit-header" data-stt="1" style="font-weight:700;font-size:17px">Chỉnh sửa thông tin</div><div class="edit-close" data-stt="2" style="width:36px;height:36px;border-radius:50%;background:var(--card-2);display:flex;align-items:center;justify-content:center;color:var(--text)"><svg style="width:18px;height:18px"><use href="#i-close"/></svg></div></div>
+    <div class="avatar-wrap" data-stt="3"><div class="avatar yellow">R<div class="cam-badge"><svg><use href="#i-camera"/></svg></div></div></div>
+    <div class="field compact" data-stt="4">
+      <label class="label req">Tên đơn vị/cá nhân</label>
+      <div class="input filled"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">Studio ABC</span></div>
+    </div>
+    <div class="field compact" data-stt="5">
+      <label class="label req">Mô tả ngắn gọn</label>
+      <div class="input textarea empty"><svg class="icon"><use href="#i-pen"/></svg><span class="input-value">Nhập mô tả công ty...</span></div>
+    </div>
+    <div class="field compact" data-stt="6">
+      <label class="label">Tên công ty/đơn vị sở hữu</label>
+      <div class="input filled"><svg class="icon"><use href="#i-building"/></svg><span class="input-value">ABC Production Co., Ltd</span></div>
+    </div>
+    <div class="row-2">
+      <div class="field compact" data-stt="7">
+        <label class="label req">Vai trò</label>
+        <div class="dropdown"><svg class="icon"><use href="#i-film"/></svg><span class="dropdown-value">Director</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+      </div>
+      <div class="field compact" data-stt="8">
+        <label class="label">Mã số thuế</label>
+        <div class="input filled"><svg class="icon"><use href="#i-receipt"/></svg><span class="input-value">0101234567</span></div>
+      </div>
+    </div>
+    <div class="scroll-hdr">↓ Tiếp tục cuộn xuống</div>
+<div class="field compact synth" data-stt="9"><label class="label">Số điện thoại</label><div class="input filled"><svg class="icon"><use href="#i-phone"/></svg><span class="input-value">+84 28 1234 5678</span></div></div>
+<div class="field compact synth" data-stt="10"><label class="label">Email</label><div class="input filled"><svg class="icon"><use href="#i-mail"/></svg><span class="input-value">contact@studio.abc</span></div></div>
+<div class="field compact synth" data-stt="11"><label class="label">Tỉnh/Thành phố</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">TP. Hồ Chí Minh</span></div></div>
+<div class="field compact synth" data-stt="12"><label class="label">Phường/Xã</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">Phường Bến Nghé</span></div></div>
+<div class="field compact synth" data-stt="13"><label class="label">Địa chỉ chi tiết</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">12 Lê Duẩn, Q.1</span></div></div>
+<div class="field compact synth" data-stt="14"><label class="label">Loại dự án thường tuyển</label><div class="input filled"><svg class="icon"><use href="#i-film"/></svg><span class="input-value">TVC, Phim ngắn</span></div></div>
+<div class="field compact synth" data-stt="15"><label class="label">Tần suất tuyển dụng</label><div class="input filled"><svg class="icon"><use href="#i-calendar"/></svg><span class="input-value">2-3 lần/tháng</span></div></div>
+<div class="field compact synth" data-stt="16"><label class="label">Ngôn ngữ</label><div class="input filled"><svg class="icon"><use href="#i-globe"/></svg><span class="input-value">Tiếng Việt</span></div></div>
+    <button class="btn" data-stt="17">Lưu thông tin</button>
+  </div>
+</div></div>
+<h4 class="block-title">■ Mục trên màn hình</h4>
+<table class="item-table">
+<thead><tr><th>STT</th><th>Mã mục</th><th>Tên mục</th><th>I/O</th><th>Kiểu nhập</th><th>Giá trị mặc định</th><th>Quy tắc kiểm tra (Validation)</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">page_header</td>
+<td>Chỉnh sửa thông tin</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Tiêu đề trên + ✕</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">btn_close</td>
+<td>✕ Đóng</td>
+<td class="center">I</td>
+<td class="center">Nút (icon)</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Hủy</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">avatar</td>
+<td>Avatar</td>
+<td class="center">O/I</td>
+<td class="center">Hình ảnh</td>
+<td class="center">-</td>
+<td class="validation">≤ 5MB • JPG/PNG/HEIC • Crop 1:1</td>
+<td>Gradient vàng; nhấn để mở ChangeAvatar [FR-AU-040]</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">unit_name</td>
+<td>Tên đơn vị/cá nhân</td>
+<td class="center">I</td>
+<td class="center">Văn bản</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • 2–200 ký tự</td>
+<td>Bắt buộc</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">description</td>
+<td>Mô tả ngắn gọn</td>
+<td class="center">I</td>
+<td class="center">Vùng văn bản</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • 20–500 ký tự</td>
+<td>Bắt buộc</td>
+</tr>
+<tr>
+<td class="center">6</td>
+<td class="mono">phone_number</td>
+<td>Số điện thoại</td>
+<td class="center">I</td>
+<td class="center">Văn bản (điện thoại)</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • E.164 hoặc 10 số VN</td>
+<td>Bắt buộc</td>
+</tr>
+<tr>
+<td class="center">7</td>
+<td class="mono">email</td>
+<td>Email</td>
+<td class="center">I</td>
+<td class="center">Văn bản (email)</td>
+<td class="center">(đã có)</td>
+<td class="validation">Tùy chọn • Format email hợp lệ</td>
+<td>Tùy chọn</td>
+</tr>
+<tr>
+<td class="center">8</td>
+<td class="mono">province</td>
+<td>Tỉnh/Thành phố</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc</td>
+<td>Bắt buộc</td>
+</tr>
+<tr>
+<td class="center">9</td>
+<td class="mono">ward</td>
+<td>Phường/Xã</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • Thuộc Province</td>
+<td>Bắt buộc</td>
+</tr>
+<tr>
+<td class="center">10</td>
+<td class="mono">detail_address</td>
+<td>Địa chỉ chi tiết</td>
+<td class="center">I</td>
+<td class="center">Văn bản</td>
+<td class="center">(đã có)</td>
+<td class="validation">Tùy chọn • ≤ 200 ký tự</td>
+<td>Tùy chọn</td>
+</tr>
+<tr>
+<td class="center">11</td>
+<td class="mono">company_name</td>
+<td>Tên công ty/đơn vị sở hữu</td>
+<td class="center">I</td>
+<td class="center">Văn bản</td>
+<td class="center">(đã có)</td>
+<td class="validation">Tùy chọn • ≤ 200 ký tự</td>
+<td>Tùy chọn</td>
+</tr>
+<tr>
+<td class="center">12</td>
+<td class="mono">recruitment_role</td>
+<td>Vai trò</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • enum RecruitmentRole</td>
+<td>Bắt buộc; enum RecruitmentRole (mặc định DIRECTOR)</td>
+</tr>
+<tr>
+<td class="center">13</td>
+<td class="mono">project_types</td>
+<td>Loại dự án thường tuyển</td>
+<td class="center">I</td>
+<td class="center">Chọn nhiều</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • ≥ 1 • enum JobType</td>
+<td>Bắt buộc; enum JobType</td>
+</tr>
+<tr>
+<td class="center">14</td>
+<td class="mono">recruitment_freq</td>
+<td>Tần suất tuyển dụng</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • enum RecruitmentFreq</td>
+<td>Bắt buộc; enum RecruitmentFreq</td>
+</tr>
+<tr>
+<td class="center">15</td>
+<td class="mono">taxcode</td>
+<td>Mã số thuế</td>
+<td class="center">I</td>
+<td class="center">Văn bản (số)</td>
+<td class="center">(đã có)</td>
+<td class="validation">Tùy chọn • Regex &quot;^\d{10}(\d{3})?$&quot; (10 hoặc 13 chữ số) • PII [NFR-SEC-02]</td>
+<td>Tùy chọn; 10 hoặc 13 chữ số; PII [NFR-SEC-02]</td>
+</tr>
+<tr>
+<td class="center">16</td>
+<td class="mono">lang</td>
+<td>Ngôn ngữ</td>
+<td class="center">I</td>
+<td class="center">Chọn nhiều</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • ≥ 1</td>
+<td>Bắt buộc</td>
+</tr>
+<tr>
+<td class="center">17</td>
+<td class="mono">btn_save</td>
+<td>Lưu thông tin</td>
+<td class="center">I</td>
+<td class="center">Nút</td>
+<td class="center">-</td>
+<td class="validation">Disabled khi field bắt buộc lỗi</td>
+<td>POST /profile/update/bio (Recruiter polymorphic) [FR-AU-041]</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_012_01">
+<h3 class="screen-title">■ AU_012_01 — Chỉnh sửa hồ sơ — Producer</h3>
+<h4 class="block-title">■ Thông tin cơ bản</h4>
+<table>
+<tbody>
+<tr><td class="label">Mã màn hình</td><td>AU_012_01</td></tr>
+<tr><td class="label">Tên màn hình</td><td>Chỉnh sửa hồ sơ — Producer</td></tr>
+<tr><td class="label">Tổng quan màn hình</td><td>Màn chỉnh sửa hồ sơ Producer: vai trò, kỹ năng, kinh nghiệm, giá, tình trạng sẵn sàng.</td></tr>
+<tr><td class="label">URL</td><td>/main/profile-edit/producer</td></tr>
+<tr><td class="label">Màn hình nguồn</td><td>AU_009_01 Xem hồ sơ</td></tr>
+<tr><td class="label">Màn hình đích</td><td>AU_009_01 Xem hồ sơ (sau khi lưu)</td></tr>
+</tbody></table>
+<h4 class="block-title">■ Cấu trúc màn hình</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="edit-header-wrap" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px"><div class="edit-header" data-stt="1" style="font-weight:700;font-size:17px">Chỉnh sửa thông tin</div><div class="edit-close" data-stt="2" style="width:36px;height:36px;border-radius:50%;background:var(--card-2);display:flex;align-items:center;justify-content:center;color:var(--text)"><svg style="width:18px;height:18px"><use href="#i-close"/></svg></div></div>
+    <div class="avatar-wrap" data-stt="3"><div class="avatar blue">P<div class="cam-badge"><svg><use href="#i-camera"/></svg></div></div></div>
+    <div class="field compact" data-stt="4">
+      <label class="label req">Họ và tên</label>
+      <div class="input filled"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">Trần Văn B</span></div>
+    </div>
+    <div class="field compact" data-stt="5">
+      <label class="label req">Tiểu sử</label>
+      <div class="input textarea empty"><svg class="icon"><use href="#i-pen"/></svg><span class="input-value">Nhập tiểu sử...</span></div>
+    </div>
+    <div class="row-2">
+      <div class="field compact" data-stt="6">
+        <label class="label req">Vai trò</label>
+        <div class="dropdown"><svg class="icon"><use href="#i-film"/></svg><span class="dropdown-value">Cameraman</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+      </div>
+      <div class="field compact" data-stt="7">
+        <label class="label">YoE</label>
+        <div class="input filled"><svg class="icon"><use href="#i-calendar"/></svg><span class="input-value">5</span></div>
+      </div>
+    </div>
+    <div class="field compact" data-stt="8">
+      <label class="label req">Kỹ năng</label>
+      <div class="dropdown"><svg class="icon"><use href="#i-settings"/></svg><span class="dropdown-value">Premiere, DaVinci</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+    </div>
+    <div class="field compact" data-stt="9">
+      <label class="label">Mức giá mong muốn</label>
+      <div class="input filled"><svg class="icon"><use href="#i-tag"/></svg><span class="input-value">8.000.000 ₫/ngày</span></div>
+    </div>
+    <div class="scroll-hdr">↓ Tiếp tục cuộn xuống</div>
+<div class="field compact synth" data-stt="10"><label class="label">Ngày sinh</label><div class="input filled"><svg class="icon"><use href="#i-calendar"/></svg><span class="input-value">15/06/1990</span></div></div>
+<div class="field compact synth" data-stt="11"><label class="label">Giới tính</label><div class="input filled"><svg class="icon"><use href="#i-gender"/></svg><span class="input-value">Nam</span></div></div>
+<div class="field compact synth" data-stt="12"><label class="label">Số điện thoại</label><div class="input filled"><svg class="icon"><use href="#i-phone"/></svg><span class="input-value">+84 912 345 678</span></div></div>
+<div class="field compact synth" data-stt="13"><label class="label">Email</label><div class="input filled"><svg class="icon"><use href="#i-mail"/></svg><span class="input-value">producer@abc.com</span></div></div>
+<div class="field compact synth" data-stt="14"><label class="label">Tỉnh/Thành phố</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">TP. Hồ Chí Minh</span></div></div>
+<div class="field compact synth" data-stt="15"><label class="label">Phường/Xã</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">Phường 12</span></div></div>
+<div class="field compact synth" data-stt="16"><label class="label">Kinh nghiệm dự án</label><div class="input filled"><svg class="icon"><use href="#i-film"/></svg><span class="input-value">TVC Samsung, MV Sơn Tùng</span></div></div>
+<div class="field compact synth" data-stt="17"><label class="label">Link portfolio</label><div class="input filled"><svg class="icon"><use href="#i-link"/></svg><span class="input-value">https://producer.abc</span></div></div>
+<div class="field compact synth" data-stt="18"><label class="label">Tình trạng sẵn sàng</label><div class="input filled"><svg class="icon"><use href="#i-check"/></svg><span class="input-value">Sẵn sàng nhận dự án</span></div></div>
+<div class="field compact synth" data-stt="19"><label class="label">Vùng làm việc</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">Miền Nam</span></div></div>
+<div class="field compact synth" data-stt="20"><label class="label">Ngôn ngữ</label><div class="input filled"><svg class="icon"><use href="#i-globe"/></svg><span class="input-value">Tiếng Việt, English</span></div></div>
+    <button class="btn" data-stt="21">Lưu thông tin</button>
+  </div>
+</div></div>
+<h4 class="block-title">■ Mục trên màn hình</h4>
+<table class="item-table">
+<thead><tr><th>STT</th><th>Mã mục</th><th>Tên mục</th><th>I/O</th><th>Kiểu nhập</th><th>Giá trị mặc định</th><th>Quy tắc kiểm tra (Validation)</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">page_header</td>
+<td>Chỉnh sửa thông tin</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td></td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">btn_close</td>
+<td>✕ Đóng</td>
+<td class="center">I</td>
+<td class="center">Nút (icon)</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td></td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">avatar</td>
+<td>Avatar</td>
+<td class="center">O/I</td>
+<td class="center">Hình ảnh</td>
+<td class="center">-</td>
+<td class="validation">≤ 5MB • JPG/PNG/HEIC</td>
+<td>Gradient xanh dương [FR-AU-040]</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">full_name</td>
+<td>Họ và tên</td>
+<td class="center">I</td>
+<td class="center">Văn bản</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • 2–100 ký tự</td>
+<td>Bắt buộc</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">dob</td>
+<td>Ngày sinh</td>
+<td class="center">I</td>
+<td class="center">Lịch</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • Tuổi ≥ 18</td>
+<td>Bắt buộc</td>
+</tr>
+<tr>
+<td class="center">6</td>
+<td class="mono">gender</td>
+<td>Giới tính</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">(đã có)</td>
+<td class="validation">Tùy chọn</td>
+<td></td>
+</tr>
+<tr>
+<td class="center">7</td>
+<td class="mono">description</td>
+<td>Tiểu sử</td>
+<td class="center">I</td>
+<td class="center">Vùng văn bản</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • 20–1000 ký tự</td>
+<td>Bắt buộc</td>
+</tr>
+<tr>
+<td class="center">8</td>
+<td class="mono">phone_number</td>
+<td>Số điện thoại</td>
+<td class="center">I</td>
+<td class="center">Văn bản (điện thoại)</td>
+<td class="center">(đã có)</td>
+<td class="validation">Tùy chọn • E.164 hoặc 10 số VN</td>
+<td>Tùy chọn</td>
+</tr>
+<tr>
+<td class="center">9</td>
+<td class="mono">email</td>
+<td>Email</td>
+<td class="center">I</td>
+<td class="center">Văn bản (email)</td>
+<td class="center">(đã có)</td>
+<td class="validation">Tùy chọn • Format email hợp lệ</td>
+<td>Tùy chọn</td>
+</tr>
+<tr>
+<td class="center">10</td>
+<td class="mono">province</td>
+<td>Tỉnh/Thành phố</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc</td>
+<td>Bắt buộc</td>
+</tr>
+<tr>
+<td class="center">11</td>
+<td class="mono">ward</td>
+<td>Phường/Xã</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • Thuộc Province</td>
+<td>Bắt buộc</td>
+</tr>
+<tr>
+<td class="center">12</td>
+<td class="mono">roles</td>
+<td>Vai trò</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • enum ProductionPosType</td>
+<td>Bắt buộc; enum ProductionPosType (mặc định CAMERAMAN)</td>
+</tr>
+<tr>
+<td class="center">13</td>
+<td class="mono">skill</td>
+<td>Kỹ năng</td>
+<td class="center">I</td>
+<td class="center">Chọn nhiều</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • ≥ 1 • enum ProducerSkill</td>
+<td>Bắt buộc; enum ProducerSkill (PREMIERE, DAVINCI, CANON, SONY_A7S)</td>
+</tr>
+<tr>
+<td class="center">14</td>
+<td class="mono">project_exp</td>
+<td>Kinh nghiệm dự án</td>
+<td class="center">I</td>
+<td class="center">Chọn nhiều</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • ≥ 1 • enum JobType</td>
+<td>Bắt buộc; enum JobType</td>
+</tr>
+<tr>
+<td class="center">15</td>
+<td class="mono">yoe</td>
+<td>Năm kinh nghiệm</td>
+<td class="center">I</td>
+<td class="center">Văn bản (số)</td>
+<td class="center">(đã có)</td>
+<td class="validation">Tùy chọn • Số nguyên • 0–60</td>
+<td>Tùy chọn</td>
+</tr>
+<tr>
+<td class="center">16</td>
+<td class="mono">portfolio_link</td>
+<td>Link portfolio</td>
+<td class="center">I</td>
+<td class="center">Văn bản (URL)</td>
+<td class="center">(đã có)</td>
+<td class="validation">Tùy chọn • URL hợp lệ (http/https) • ≤ 500 ký tự</td>
+<td>Tùy chọn</td>
+</tr>
+<tr>
+<td class="center">17</td>
+<td class="mono">payment_amount</td>
+<td>Mức giá mong muốn</td>
+<td class="center">I</td>
+<td class="center">Văn bản (số)</td>
+<td class="center">(đã có)</td>
+<td class="validation">Tùy chọn • Số dương • ≥ 100.000 VND</td>
+<td>Tùy chọn</td>
+</tr>
+<tr>
+<td class="center">18</td>
+<td class="mono">available</td>
+<td>Tình trạng sẵn sàng</td>
+<td class="center">I</td>
+<td class="center">Dropdown</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • enum AvailableType</td>
+<td>enum AvailableType</td>
+</tr>
+<tr>
+<td class="center">19</td>
+<td class="mono">working_region</td>
+<td>Vùng làm việc</td>
+<td class="center">I</td>
+<td class="center">Chọn nhiều</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • ≥ 1 • enum WorkingRegion</td>
+<td>enum WorkingRegion</td>
+</tr>
+<tr>
+<td class="center">20</td>
+<td class="mono">lang</td>
+<td>Ngôn ngữ</td>
+<td class="center">I</td>
+<td class="center">Chọn nhiều</td>
+<td class="center">(đã có)</td>
+<td class="validation">Bắt buộc • ≥ 1</td>
+<td>Bắt buộc</td>
+</tr>
+<tr>
+<td class="center">21</td>
+<td class="mono">btn_save</td>
+<td>Lưu thông tin</td>
+<td class="center">I</td>
+<td class="center">Nút</td>
+<td class="center">-</td>
+<td class="validation">Disabled khi field bắt buộc lỗi</td>
+<td>POST /profile/update/bio (Producer polymorphic) [FR-AU-041]</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_013_01">
+<h3 class="screen-title">■ AU_013_01 — Cài đặt (Setting)</h3>
+<h4 class="block-title">■ Thông tin cơ bản</h4>
+<table>
+<tbody>
+<tr><td class="label">Mã màn hình</td><td>AU_013_01</td></tr>
+<tr><td class="label">Tên màn hình</td><td>Cài đặt (Setting)</td></tr>
+<tr><td class="label">Tổng quan màn hình</td><td>Các thiết lập: ngôn ngữ, thông báo, đổi mật khẩu, chỉnh sửa tài khoản, đăng xuất, xóa tài khoản.</td></tr>
+<tr><td class="label">URL</td><td>/main/setting</td></tr>
+<tr><td class="label">Màn hình nguồn</td><td>/main/(tabs) bên trong Profile Tab</td></tr>
+<tr><td class="label">Màn hình đích</td><td>Các màn cài đặt con / AU_001_01 Đăng nhập (sau khi đăng xuất)</td></tr>
+</tbody></table>
+<h4 class="block-title">■ Cấu trúc màn hình</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="setting-header">
+      <div class="back" data-stt="1"><svg><use href="#i-arrow-left"/></svg></div>
+      <div class="title" data-stt="2">Cài đặt</div>
+    </div>
+    <div class="setting-list">
+      <div class="setting-item" data-stt="3">
+        <div class="left"><svg><use href="#i-globe"/></svg>Ngôn ngữ</div>
+        <div class="right">Tiếng Việt <svg><use href="#i-chevron-right"/></svg></div>
+      </div>
+      <div class="setting-item" data-stt="4">
+        <div class="left"><svg><use href="#i-bell"/></svg>Thông báo</div>
+        <div class="right"><svg><use href="#i-chevron-right"/></svg></div>
+      </div>
+      <div class="setting-item" data-stt="5">
+        <div class="left"><svg><use href="#i-lock"/></svg>Đổi mật khẩu</div>
+        <div class="right"><svg><use href="#i-chevron-right"/></svg></div>
+      </div>
+      <div class="setting-item" data-stt="6">
+        <div class="left"><svg><use href="#i-pen"/></svg>Chỉnh sửa tài khoản</div>
+        <div class="right"><svg><use href="#i-chevron-right"/></svg></div>
+      </div>
+      <div class="setting-item orange" data-stt="7">
+        <div class="left"><svg><use href="#i-logout"/></svg>Đăng xuất</div>
+      </div>
+      <div class="setting-item red" data-stt="8">
+        <div class="left"><svg><use href="#i-trash"/></svg>Xoá tài khoản</div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<h4 class="block-title">■ Mục trên màn hình</h4>
+<table class="item-table">
+<thead><tr><th>STT</th><th>Mã mục</th><th>Tên mục</th><th>I/O</th><th>Kiểu nhập</th><th>Giá trị mặc định</th><th>Quy tắc kiểm tra (Validation)</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">back_btn</td>
+<td>Nút quay lại</td>
+<td class="center">I</td>
+<td class="center">Nút (icon)</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Quay lại</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">title</td>
+<td>Cài đặt</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Tiêu đề</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">setting_language</td>
+<td>Ngôn ngữ</td>
+<td class="center">I</td>
+<td class="center">Mục danh sách</td>
+<td class="center">Tiếng Việt</td>
+<td class="validation">-</td>
+<td>Điều hướng sang màn chọn ngôn ngữ</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">setting_notification</td>
+<td>Thông báo</td>
+<td class="center">I</td>
+<td class="center">Mục danh sách</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Điều hướng sang màn cài đặt thông báo</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">setting_change_password</td>
+<td>Đổi mật khẩu</td>
+<td class="center">I</td>
+<td class="center">Mục danh sách</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>PATCH /auth/me (password) [FR-AU-051]</td>
+</tr>
+<tr>
+<td class="center">6</td>
+<td class="mono">setting_edit_account</td>
+<td>Chỉnh sửa tài khoản</td>
+<td class="center">I</td>
+<td class="center">Mục danh sách</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>PATCH /auth/me (email, fullName) [FR-AU-051]</td>
+</tr>
+<tr>
+<td class="center">7</td>
+<td class="mono">btn_logout</td>
+<td>Đăng xuất</td>
+<td class="center">I</td>
+<td class="center">Mục danh sách (cam)</td>
+<td class="center">-</td>
+<td class="validation">Bắt buộc xác nhận qua dialog &quot;Bạn có chắc muốn đăng xuất?&quot; • Xóa AsyncStorage + vô hiệu Session [FR-AU-022]</td>
+<td>Hộp xác nhận → POST /auth/logout → xóa AsyncStorage → màn Đăng nhập [FR-AU-022]</td>
+</tr>
+<tr>
+<td class="center">8</td>
+<td class="mono">btn_delete_account</td>
+<td>Xoá tài khoản</td>
+<td class="center">I</td>
+<td class="center">Mục danh sách (đỏ)</td>
+<td class="center">-</td>
+<td class="validation">Bắt buộc xác nhận 2 bước: (1) nhập &quot;XOÁ&quot; để xác nhận, (2) Dialog &quot;Không thể khôi phục&quot; • Soft delete (User.deleted=true) [FR-AU-052]</td>
+<td>Hộp xác nhận → DELETE /auth → soft delete (User.deleted=true) [FR-AU-052]</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+</section>
+<section id="processing">
+<h2 class="sheet-title">Nội dung xử lý</h2>
+<h3 class="screen-title">■ AU_001_01 — Màn hình Đăng nhập (Login)</h3>
+<table class="proc-table">
+<thead><tr><th>Tên hành động</th><th>Nội dung xử lý</th></tr></thead>
+<tbody>
+<tr>
+<td>Hiển thị ban đầu</td>
+<td><span class="proc-name">Hiện màn hình</span><ul><li>Chỉ hiển thị khi user chưa đăng nhập</li><li>Nếu đã đăng nhập, redirect sang Trang chủ</li></ul></td>
+</tr>
+<tr>
+<td>Bấm Đăng nhập</td>
+<td><span class="proc-name">Kiểm tra dữ liệu</span><ul><li>Bắt buộc nhập Email hoặc Username</li><li>Bắt buộc nhập Mật khẩu</li></ul></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="proc-name">Gọi API đăng nhập</span><ul><li>POST /auth/email/login</li><li>Payload: { email, username, password, onlyAllowAdmin }</li></ul></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="proc-name">Xử lý response</span><ul><li>Thành công: lưu token, refreshToken vào AsyncStorage</li><li>Thành công: điều hướng /main/(tabs)</li><li>Lỗi 401: Toast &#x27;Sai email hoặc mật khẩu&#x27;</li><li>Lỗi 422 loginViaProvider: Toast &#x27;Tài khoản đã đăng ký bằng Google/Facebook&#x27;</li><li>Lỗi 422 inactiveAccount: Toast &#x27;Tài khoản chưa kích hoạt&#x27;</li></ul></td>
+</tr>
+<tr>
+<td>Bấm Google</td>
+<td><span class="proc-name">Google OAuth2</span><ul><li>expo-auth-session PKCE flow để lấy code</li><li>POST /auth/google/login { code, codeVerifier }</li><li>Thành công (role=USER): sang AU_005_01 SSO Complete</li><li>Thành công (role≠USER): sang /main/(tabs)</li></ul></td>
+</tr>
+<tr>
+<td>Bấm Facebook</td>
+<td><span class="proc-name">Facebook Login</span><ul><li>Facebook SDK lấy accessToken</li><li>POST /auth/facebook/login { accessToken }</li><li>Nhánh xử lý giống Google</li></ul></td>
+</tr>
+<tr>
+<td>Bấm Quên mật khẩu?</td>
+<td><span class="proc-name">Chuyển màn</span><ul><li>Sang AU_006_01 Quên mật khẩu</li></ul></td>
+</tr>
+<tr>
+<td>Bấm Đăng ký ngay</td>
+<td><span class="proc-name">Chuyển màn</span><ul><li>Sang AU_002_01 Đăng ký</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_002_01 — Đăng ký Bước 1 (Register Email)</h3>
+<table class="proc-table">
+<thead><tr><th>Tên hành động</th><th>Nội dung xử lý</th></tr></thead>
+<tbody>
+<tr>
+<td>Bấm Tiếp tục</td>
+<td><span class="proc-name">Kiểm tra dữ liệu</span><ul><li>Kiểm tra định dạng email (RFC 5322)</li></ul></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="proc-name">Gọi API gửi OTP</span><ul><li>POST /auth/email/register { email, password: &#x27;&#x27; }</li><li>Thành công 204: lưu email + otp vào state</li><li>Lỗi 422 emailAlreadyExists: Toast &#x27;Email đã được sử dụng&#x27;</li></ul></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="proc-name">Chuyển màn</span><ul><li>Sang AU_003_01 OTP (truyền email qua props)</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_003_01 — Xác thực OTP (OTP Verify)</h3>
+<table class="proc-table">
+<thead><tr><th>Tên hành động</th><th>Nội dung xử lý</th></tr></thead>
+<tbody>
+<tr>
+<td>Nhập đủ 6 số OTP</td>
+<td><span class="proc-name">Kiểm tra OTP</span><ul><li>POST /auth/email/check-otp { email, otp }</li><li>Thành công { valid: true }: sang AU_004_01</li><li>Thất bại { valid: false }: đổi viền ô OTP sang đỏ</li><li>Thất bại: Toast &#x27;Mã OTP không chính xác&#x27;</li></ul></td>
+</tr>
+<tr>
+<td>Bấm Gửi lại mã</td>
+<td><span class="proc-name">Gửi lại OTP</span><ul><li>Chỉ active khi countdown = 0</li><li>Gọi lại POST /auth/email/register</li><li>BE ghi đè otp của User(INACTIVE) hiện có</li><li>Reset countdown về 60s</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_004_01 — Hoàn tất đăng ký (Complete Registration)</h3>
+<table class="proc-table">
+<thead><tr><th>Tên hành động</th><th>Nội dung xử lý</th></tr></thead>
+<tbody>
+<tr>
+<td>Bấm Hoàn thành</td>
+<td><span class="proc-name">Kiểm tra dữ liệu</span><ul><li>Username bắt buộc + đã kiểm tra unique</li><li>password == password_confirm</li><li>Bắt buộc chọn role</li></ul></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="proc-name">Gọi API hoàn tất đăng ký</span><ul><li>POST /auth/email/complete-registration</li><li>Payload: { email, otp, username, role, fullName, password }</li><li>Thành công: lưu token/refreshToken vào AsyncStorage</li><li>Thành công + có referralCode: gọi thêm POST /referral/enter-affilate-code [FR-CP-021]</li></ul></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="proc-name">Chuyển màn</span><ul><li>Sang AU_008_01 thành công</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_005_01 — Hoàn tất đăng ký SSO (SSO Complete)</h3>
+<table class="proc-table">
+<thead><tr><th>Tên hành động</th><th>Nội dung xử lý</th></tr></thead>
+<tbody>
+<tr>
+<td>Bấm Hoàn thành</td>
+<td><span class="proc-name">Gọi API hoàn tất SSO</span><ul><li>POST /auth/sso/complete-registration (JwtGuard)</li><li>Payload: { username, role, displayName, phoneNumber?, companyName? }</li><li>Thành công: cập nhật User.role, tạo Profile</li><li>Sang AU_008_01</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_006_01 — Quên mật khẩu (Forgot Password)</h3>
+<table class="proc-table">
+<thead><tr><th>Tên hành động</th><th>Nội dung xử lý</th></tr></thead>
+<tbody>
+<tr>
+<td>Bấm Tiếp tục</td>
+<td><span class="proc-name">API yêu cầu reset</span><ul><li>POST /auth/forgot-password { email }</li><li>Luôn trả 204 (không lộ email có tồn tại hay không [NFR-SEC-04])</li><li>Toast &#x27;Đã gửi link đặt lại mật khẩu. Vui lòng kiểm tra email&#x27;</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_007_01 — Đổi mật khẩu (Reset Password)</h3>
+<table class="proc-table">
+<thead><tr><th>Tên hành động</th><th>Nội dung xử lý</th></tr></thead>
+<tbody>
+<tr>
+<td>Bấm Tiếp tục</td>
+<td><span class="proc-name">API reset mật khẩu</span><ul><li>POST /auth/reset/password { email, hash, password }</li><li>Thành công: vô hiệu toàn bộ session + sang AU_001_01</li><li>Lỗi invalidHash: Toast &#x27;Link đã hết hạn&#x27;</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_008_01 — Đăng ký thành công (Register Success)</h3>
+<table class="proc-table">
+<thead><tr><th>Tên hành động</th><th>Nội dung xử lý</th></tr></thead>
+<tbody>
+<tr>
+<td>Bắt đầu timer</td>
+<td><span class="proc-name">Đếm ngược</span><ul><li>Hiển thị đếm ngược 5 giây</li></ul></td>
+</tr>
+<tr>
+<td>Bấm Trang chủ / timer về 0</td>
+<td><span class="proc-name">Chuyển màn</span><ul><li>Sang /main/(tabs)</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_009_01 — Xem hồ sơ (Profile View)</h3>
+<table class="proc-table">
+<thead><tr><th>Tên hành động</th><th>Nội dung xử lý</th></tr></thead>
+<tbody>
+<tr>
+<td>Hiển thị ban đầu</td>
+<td><span class="proc-name">Lấy thông tin hồ sơ</span><ul><li>GET /auth/me lấy thông tin user hiện tại</li><li>GET /profile/:userId lấy chi tiết hồ sơ [FR-AU-050]</li><li>Theo role hiển thị Bio / RecruiterBio / ProducerBio</li></ul></td>
+</tr>
+<tr>
+<td>Bấm ✏️ Chỉnh sửa</td>
+<td><span class="proc-name">Chuyển màn</span><ul><li>role=TALENT: sang AU_010_01</li><li>role=RECRUITER: sang AU_011_01</li><li>role=PRODUCER: sang AU_012_01</li></ul></td>
+</tr>
+<tr>
+<td>Bấm + Thêm kinh nghiệm</td>
+<td><span class="proc-name">Thêm kinh nghiệm</span><ul><li>Mở AddExperience BottomSheet</li><li>Lưu: POST /profile/update/experience [FR-AU-042]</li><li>Refresh danh sách sau khi hoàn tất</li></ul></td>
+</tr>
+<tr>
+<td>Giữ lâu kinh nghiệm</td>
+<td><span class="proc-name">Menu hành động</span><ul><li>Hiển thị Sửa / Xóa</li><li>Xóa: gửi POST /profile/update/experience loại bỏ item</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_010_01 — Chỉnh sửa hồ sơ — Talent</h3>
+<table class="proc-table">
+<thead><tr><th>Tên hành động</th><th>Nội dung xử lý</th></tr></thead>
+<tbody>
+<tr>
+<td>Bấm Lưu thông tin</td>
+<td><span class="proc-name">Kiểm tra dữ liệu</span><ul><li>Kiểm tra các trường bắt buộc đã điền</li><li>Disabled khi Profile.status=PENDING</li></ul></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="proc-name">API lưu Bio</span><ul><li>POST /profile/update/bio</li><li>Payload: { userId, bio: {...fields Talent} }</li><li>Thành công: Toast &#x27;Chỉnh sửa thông tin thành công&#x27; + quay về màn trước [FR-AU-041]</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_011_01 — Chỉnh sửa hồ sơ — Recruiter</h3>
+<table class="proc-table">
+<thead><tr><th>Tên hành động</th><th>Nội dung xử lý</th></tr></thead>
+<tbody>
+<tr>
+<td>Bấm Lưu thông tin</td>
+<td><span class="proc-name">Lưu Recruiter Bio</span><ul><li>POST /profile/update/bio</li><li>Payload: { userId, recruiterBio: {...fields Recruiter} }</li><li>DB: collection RecruiterBio</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_012_01 — Chỉnh sửa hồ sơ — Producer</h3>
+<table class="proc-table">
+<thead><tr><th>Tên hành động</th><th>Nội dung xử lý</th></tr></thead>
+<tbody>
+<tr>
+<td>Bấm Lưu thông tin</td>
+<td><span class="proc-name">Lưu Producer Bio</span><ul><li>POST /profile/update/bio</li><li>Payload: { userId, producerBio: {...fields Producer} }</li><li>DB: collection ProducerBio</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_013_01 — Cài đặt (Setting)</h3>
+<table class="proc-table">
+<thead><tr><th>Tên hành động</th><th>Nội dung xử lý</th></tr></thead>
+<tbody>
+<tr>
+<td>Bấm Đăng xuất</td>
+<td><span class="proc-name">Hộp xác nhận</span><ul><li>&#x27;Bạn có chắc muốn đăng xuất?&#x27;</li></ul></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="proc-name">API đăng xuất</span><ul><li>OK: POST /auth/logout (JwtGuard)</li><li>Xóa AsyncStorage (token, refreshToken, user)</li><li>Sang AU_001_01 Đăng nhập [FR-AU-022]</li></ul></td>
+</tr>
+<tr>
+<td>Bấm Xoá tài khoản</td>
+<td><span class="proc-name">Hộp xác nhận</span><ul><li>&#x27;Hành động này không thể hoàn tác&#x27;</li></ul></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="proc-name">API xóa</span><ul><li>OK: DELETE /auth (JwtGuard)</li><li>User.deleted=true (soft delete)</li><li>Xóa AsyncStorage → sang AU_001_01 [FR-AU-052]</li></ul></td>
+</tr>
+</tbody></table>
+</section>
+<section id="supp">
+<h2 class="sheet-title">Tài liệu bổ sung</h2>
+<h4 class="block-title">■ Yêu cầu phi chức năng (NFR)</h4>
+<table class="nfr-table"><tbody>
+<tr><td>NFR-SEC-01</td><td>Mật khẩu hash bằng bcryptjs với salt ≥ 10 rounds</td></tr>
+<tr><td>NFR-SEC-02</td><td>Refresh token lưu vào Session dạng SHA256(hash) để chống tái sử dụng</td></tr>
+<tr><td>NFR-SEC-03</td><td>OTP 6 số, TTL ≤ 10 phút (⚠️ hiện chưa hiện thực)</td></tr>
+<tr><td>NFR-SEC-04</td><td>/forgot-password không tiết lộ email có tồn tại hay không, luôn trả 204</td></tr>
+<tr><td>NFR-SEC-05</td><td>Chặn user email-register login qua SSO (ngăn chiếm đoạt tài khoản)</td></tr>
+<tr><td>NFR-SEC-06</td><td>JWT secret tách biệt giữa access và refresh</td></tr>
+<tr><td>NFR-SEC-07</td><td>⚠️ Gap: /login, /register, /forgot-password chưa có rate limit</td></tr>
+<tr><td>NFR-SEC-08</td><td>⚠️ Mobile đang lưu token plain trong AsyncStorage — khuyến nghị chuyển expo-secure-store</td></tr>
+<tr><td>NFR-SEC-09</td><td>Bắt buộc HTTPS trên production</td></tr>
+<tr><td>NFR-PERF-01</td><td>POST /auth/email/login p95 ≤ 500ms</td></tr>
+<tr><td>NFR-PERF-02</td><td>POST /auth/refresh p95 ≤ 200ms</td></tr>
+<tr><td>NFR-PERF-03</td><td>GET /profile pagination p95 ≤ 800ms</td></tr>
+<tr><td>NFR-UX-01</td><td>Mobile tự động retry refresh token khi gặp 401</td></tr>
+<tr><td>NFR-UX-02</td><td>Khi app cold start, rehydrate auth state từ AsyncStorage</td></tr>
+</tbody></table>
+<h4 class="block-title">■ Gap đã biết / Đề xuất cải thiện</h4>
+<table class="gap-table"><tbody>
+<tr><td>GAP-01</td><td>User.email / username thiếu unique index ở DB — có nguy cơ race condition</td></tr>
+<tr><td>GAP-02</td><td>User.otp không có trường TTL — không tự hết hạn</td></tr>
+<tr><td>GAP-03</td><td>Token mobile lưu plain AsyncStorage — nên chuyển sang expo-secure-store</td></tr>
+<tr><td>GAP-04</td><td>Khi ADMIN soft-delete user, Session chưa tự động xóa</td></tr>
+<tr><td>GAP-05</td><td>Chưa tích hợp rate limiter (@nestjs/throttler) — dễ bị brute force</td></tr>
+<tr><td>GAP-06</td><td>Chưa có logic chuyển Profile.status=PENDING → APPROVED</td></tr>
+</tbody></table>
+</section>
+<section id="enums">
+<h2 class="sheet-title">Danh sách — Tham chiếu Enum</h2>
+<table class="enum-table">
+<thead><tr><th>Tên Enum</th><th>Giá trị</th><th>Ý nghĩa / Ghi chú</th></tr></thead>
+<tbody>
+<tr><td>AuthProvider</td><td>EMAIL</td><td>Xác thực bằng Email + mật khẩu</td></tr>
+<tr><td>AuthProvider</td><td>GOOGLE</td><td>Google OAuth2 (PKCE + ID Token)</td></tr>
+<tr><td>AuthProvider</td><td>FACEBOOK</td><td>Facebook Access Token</td></tr>
+<tr><td>Role</td><td>TALENT</td><td>Diễn viên / người mẫu</td></tr>
+<tr><td>Role</td><td>RECRUITER</td><td>Nhà tuyển dụng</td></tr>
+<tr><td>Role</td><td>PRODUCER</td><td>Nhà sản xuất / ekip</td></tr>
+<tr><td>Role</td><td>ADMIN</td><td>Quản trị viên</td></tr>
+<tr><td>Role</td><td>SUPER_ADMIN</td><td>Quản trị cao cấp</td></tr>
+<tr><td>Role</td><td>USER</td><td>Mặc định (sau SSO chưa chọn vai trò)</td></tr>
+<tr><td>AccountStatus</td><td>ACTIVE</td><td>Tài khoản đang hoạt động</td></tr>
+<tr><td>AccountStatus</td><td>INACTIVE</td><td>Chưa kích hoạt (chưa xác thực OTP hoặc bị admin ban)</td></tr>
+<tr><td>ProfileStatus</td><td>DRAFT</td><td>Nháp (ngay sau khi tạo hoặc chỉnh sửa)</td></tr>
+<tr><td>ProfileStatus</td><td>APPROVED</td><td>Đã được duyệt (sau khi admin thẩm định)</td></tr>
+<tr><td>Gender</td><td>MALE</td><td>Nam</td></tr>
+<tr><td>Gender</td><td>FEMALE</td><td>Nữ</td></tr>
+<tr><td>Gender</td><td>OTHER</td><td>Khác</td></tr>
+<tr><td>JobPosition</td><td>ACTOR</td><td>Diễn viên</td></tr>
+<tr><td>JobPosition</td><td>PRODUCER</td><td>Nhà sản xuất</td></tr>
+<tr><td>JobPosition</td><td>PRODUCTION</td><td>Sản xuất</td></tr>
+<tr><td>JobPosition</td><td>DIRECTOR</td><td>Đạo diễn</td></tr>
+<tr><td>JobPosition</td><td>PHOTOGRAPHY</td><td>Nhiếp ảnh</td></tr>
+<tr><td>JobPosition</td><td>CAMERAMAN</td><td>Quay phim</td></tr>
+<tr><td>JobPosition</td><td>RECRUITER</td><td>Tuyển dụng</td></tr>
+<tr><td>ProducerSkill</td><td>PREMIERE</td><td>Adobe Premiere</td></tr>
+<tr><td>ProducerSkill</td><td>DAVINCI</td><td>DaVinci Resolve</td></tr>
+<tr><td>ProducerSkill</td><td>CANON</td><td>Máy ảnh Canon</td></tr>
+<tr><td>ProducerSkill</td><td>SONY_A7S</td><td>Dòng Sony A7S</td></tr>
+<tr><td>HairColor</td><td>BLACK/BROWN/BLONDE/RED/GRAY/WHITE</td><td>Màu tóc</td></tr>
+<tr><td>EyeColor</td><td>BROWN/BLUE/GREEN/HAZEL/GRAY/BLACK</td><td>Màu mắt</td></tr>
+<tr><td>LocationPrivacy</td><td>EXACT / APPROX / HIDDEN</td><td>Mức riêng tư vị trí</td></tr>
+</tbody></table>
+</section>
+</div>
+</body></html>

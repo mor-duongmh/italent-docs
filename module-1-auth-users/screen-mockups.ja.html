@@ -1,0 +1,3111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>画面設計書 — モジュール1 認証＆ユーザー</title>
+<style>
+:root {
+  --navy: #305496;
+  --label: #D9E1F2;
+  --section: #FFF2CC;
+  --group: #F2F2F2;
+  --border: #B0B0B0;
+  --gap: #FFEB9C;
+  --ink: #1a1a1a;
+  --muted: #666;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  margin: 0;
+  padding: 32px 24px;
+  background: #f7f7f7;
+}
+.doc {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: #fff;
+  padding: 48px 56px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  border-radius: 4px;
+}
+h1.cover-title {
+  text-align: center;
+  font-size: 32px;
+  font-weight: 700;
+  margin: 48px 0 12px;
+  letter-spacing: .02em;
+}
+.cover-sub { text-align: center; font-size: 16px; color: var(--muted); margin: 0 0 8px; }
+.cover-meta { text-align: center; font-size: 14px; color: var(--muted); margin: 32px 0 64px; }
+h2.sheet-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 48px 0 16px;
+  padding: 10px 14px;
+  background: var(--navy);
+  color: #fff;
+  border-radius: 3px;
+}
+h3.screen-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 36px 0 16px;
+  padding: 10px 14px;
+  background: var(--section);
+  border-left: 4px solid var(--navy);
+  border-radius: 2px;
+}
+h4.block-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 20px 0 8px;
+  color: var(--navy);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin: 6px 0 20px;
+}
+th, td {
+  border: 1px solid var(--border);
+  padding: 7px 10px;
+  vertical-align: top;
+  text-align: left;
+}
+th {
+  background: var(--navy);
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+td.label {
+  background: var(--label);
+  font-weight: 700;
+  width: 180px;
+  white-space: nowrap;
+}
+td.center { text-align: center; }
+td.mono  { font-family: Consolas, "SF Mono", Menlo, monospace; font-size: 12px; }
+.level-2 { padding-left: 20px; }
+.level-3 { padding-left: 40px; }
+.composition {
+  text-align: center;
+  margin: 10px 0 20px;
+}
+.composition img {
+  width: 320px;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.08);
+}
+.item-table th:nth-child(1),
+.item-table td:nth-child(1) { width: 42px; text-align: center; }
+.item-table th:nth-child(2),
+.item-table td:nth-child(2) { width: 150px; }
+.item-table th:nth-child(3),
+.item-table td:nth-child(3) { width: 180px; }
+.item-table th:nth-child(4),
+.item-table td:nth-child(4) { width: 50px; text-align: center; }
+.item-table th:nth-child(5),
+.item-table td:nth-child(5) { width: 110px; text-align: center; }
+.item-table th:nth-child(6),
+.item-table td:nth-child(6) { width: 110px; text-align: center; }
+.item-table th:nth-child(7),
+.item-table td:nth-child(7) { min-width: 260px; }
+.item-table td.validation {
+  font-size: 12px;
+  line-height: 1.55;
+  background: #FFF9E6;
+  color: #5a4b00;
+}
+.proc-table th:nth-child(1) { width: 200px; }
+.proc-table td:nth-child(1) { width: 200px; background: var(--group); font-weight: 600; }
+.proc-table td ul { margin: 4px 0 0 16px; padding: 0; }
+.proc-table td ul li { margin-bottom: 3px; }
+.proc-table td .proc-name { font-weight: 700; color: var(--navy); }
+.nfr-table td:first-child, .gap-table td:first-child {
+  width: 120px; background: var(--label); font-weight: 700; text-align: center;
+}
+.gap-table td:first-child { background: var(--gap); }
+.enum-table td:first-child {
+  width: 180px; background: var(--group); font-weight: 700;
+}
+.enum-table td:nth-child(2) { font-family: Consolas, monospace; font-size: 12px; }
+.toc {
+  background: #fafafa;
+  border: 1px solid #e5e5e5;
+  border-radius: 4px;
+  padding: 16px 24px;
+  margin: 24px 0 40px;
+}
+.toc h4 { margin: 0 0 10px; color: var(--navy); }
+.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+.toc li { margin: 3px 0; break-inside: avoid; }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc a:hover { text-decoration: underline; color: var(--navy); }
+hr.page-break {
+  border: none;
+  border-top: 2px dashed #ccc;
+  margin: 48px 0;
+}
+@media print {
+  body { background: #fff; padding: 0; }
+  .doc { box-shadow: none; padding: 0; max-width: none; }
+  h3.screen-title { page-break-before: always; }
+  .toc { page-break-after: always; }
+}
+</style>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card: #16161d;
+    --card-2: #1f1f2a;
+    --card-3: #2a2a38;
+    --primary: #1ec0c6;
+    --primary-dim: #158b8f;
+    --text: #f5f5f7;
+    --text-2: #c8c8d0;
+    --text-muted: #6e6e7e;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.16);
+    --input-bg: rgba(255,255,255,0.03);
+    --error: #ff5e5e;
+    --yellow: #ffc634;
+    --green: #4ade80;
+    --green-badge: #a6ffad;
+    --blue: #518ef8;
+  }
+  .mockup-wrap * { box-sizing: border-box; margin: 0; padding: 0; }
+
+
+
+  .mockup-wrap .phone {
+    width: 380px;
+    height: 780px;
+    background: var(--card);
+    border-radius: 44px;
+    border: 1px solid #33333f;
+    box-shadow:
+      0 0 0 6px #0f0f14,
+      0 0 0 7px #2a2a35,
+      0 24px 80px rgba(0,0,0,0.45),
+      0 8px 24px rgba(0,0,0,0.3);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    margin: 40px auto 100px;
+    color: var(--text);
+    position: relative;
+  }
+
+  .mockup-wrap /* Status bar */
+  .status-bar {
+    height: 48px;
+    padding: 18px 30px 6px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 15px; font-weight: 600;
+    background: var(--card);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .mockup-wrap .status-bar::before {
+    content: "";
+    position: absolute;
+    top: 14px; left: 50%;
+    transform: translateX(-50%);
+    width: 120px; height: 28px;
+    background: #050508;
+    border-radius: 18px;
+    z-index: 1;
+  }
+  .mockup-wrap .status-bar span { position: relative; z-index: 2; }
+  .mockup-wrap .status-bar .right { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+  .mockup-wrap .signal-icon { width: 16px; height: 11px; display: inline-block; }
+  .mockup-wrap .battery { display: inline-block; width: 26px; height: 12px; border: 1.5px solid var(--text); border-radius: 3px; position: relative; padding: 1px; }
+  .mockup-wrap .battery::after { content: ""; position: absolute; right: -4px; top: 3px; width: 2px; height: 4px; background: var(--text); border-radius: 0 1px 1px 0; }
+  .mockup-wrap .battery-fill { display: block; width: 100%; height: 100%; background: var(--text); border-radius: 1px; }
+
+  .mockup-wrap /* Body */
+  .screen-
+  .screen-body.no-padding { padding: 0; }
+
+  .mockup-wrap /* Typography */
+  .logo {
+    text-align: center;
+    font-size: 32px; font-weight: 800;
+    color: var(--primary);
+    letter-spacing: -0.5px;
+    margin: 36px 0 12px;
+  }
+  .mockup-wrap .tagline {
+    text-align: center;
+    font-size: 13px; color: var(--text-muted);
+    line-height: 1.5;
+    padding: 0 28px;
+    margin-bottom: 36px;
+  }
+  .mockup-wrap .page-title {
+    font-size: 26px; font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 24px;
+    line-height: 1.2;
+  }
+  .mockup-wrap .page-title.center { text-align: center; }
+  .mockup-wrap .page-sub {
+    font-size: 14px; color: var(--text-muted);
+    line-height: 1.55;
+    margin: -16px 0 24px;
+  }
+  .mockup-wrap .page-sub .hl { color: var(--primary); font-weight: 600; }
+
+  .mockup-wrap /* Labels & Fields */
+  .label {
+    display: block;
+    font-size: 13px; font-weight: 500;
+    color: var(--text-2);
+    margin-bottom: 8px;
+  }
+  .mockup-wrap .label.req::after { content: " *"; color: var(--error); }
+
+  .mockup-wrap .field {
+    position: relative;
+    margin-bottom: 18px;
+  }
+  .mockup-wrap .field.compact { margin-bottom: 14px; }
+
+  .mockup-wrap .input {
+    width: 100%; height: 52px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 0 16px 0 48px;
+    color: var(--text);
+    font-size: 14px; font-weight: 500;
+    font-family: inherit;
+    display: flex; align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .mockup-wrap .input.textarea { height: 84px; padding-top: 14px; align-items: flex-start; }
+  .mockup-wrap .input.filled { color: var(--text); }
+  .mockup-wrap .input.empty { color: var(--text-muted); }
+  .mockup-wrap .input svg.icon {
+    position: absolute; left: 16px; top: 50%;
+    transform: translateY(-50%);
+    width: 20px; height: 20px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .mockup-wrap .input.textarea svg.icon { top: 18px; transform: none; }
+  .mockup-wrap .input-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  .mockup-wrap /* Dropdown */
+  .dropdown {
+    position: relative;
+    width: 100%; height: 52px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 0 44px 0 48px;
+    display: flex; align-items: center;
+    font-size: 14px; font-weight: 500;
+    color: var(--text);
+    overflow: hidden;
+  }
+  .mockup-wrap .dropdown svg.icon {
+    position: absolute; left: 16px; top: 50%;
+    transform: translateY(-50%);
+    width: 20px; height: 20px;
+    color: var(--text-muted);
+  }
+  .mockup-wrap .dropdown svg.caret {
+    position: absolute; right: 16px; top: 50%;
+    transform: translateY(-50%);
+    width: 16px; height: 16px;
+    color: var(--text-muted);
+  }
+  .mockup-wrap .dropdown-value { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .mockup-wrap /* Button */
+  .btn {
+    width: 100%; height: 52px;
+    border-radius: 14px; border: none;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700; font-size: 15px;
+    font-family: inherit;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .mockup-wrap .btn.outlined {
+    background: transparent;
+    border: 1.5px solid var(--primary);
+    color: var(--primary);
+    height: 44px; font-size: 14px;
+  }
+  .mockup-wrap .btn.sm { height: 44px; font-size: 14px; }
+  .mockup-wrap .btn.max-narrow { max-width: 220px; }
+
+  .mockup-wrap /* Links */
+  .link {
+    display: block;
+    color: var(--primary);
+    font-size: 13px; font-weight: 500;
+    text-align: right;
+    margin-top: -10px;
+    margin-bottom: 20px;
+  }
+  .mockup-wrap .link-center {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 28px;
+  }
+  .mockup-wrap .link-center a { color: var(--primary); font-weight: 600; margin-left: 4px; }
+
+  .mockup-wrap .divider {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px; font-weight: 500;
+    margin: 24px 0;
+    position: relative;
+    display: flex; align-items: center;
+    gap: 12px;
+  }
+  .mockup-wrap .divider::before, .mockup-wrap .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .mockup-wrap /* SSO */
+  .sso-row { display: flex; gap: 10px; }
+  .mockup-wrap .sso-btn {
+    flex: 1; height: 48px;
+    border-radius: 24px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px;
+  }
+  .mockup-wrap .sso-btn svg { width: 18px; height: 18px; }
+
+  .mockup-wrap /* OTP */
+  .otp-row { display: flex; gap: 10px; justify-content: center; margin: 28px 0; }
+  .mockup-wrap .otp-box {
+    width: 46px; height: 54px;
+    border: 1.5px solid var(--primary);
+    border-radius: 12px;
+    background: rgba(30,192,198,0.06);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700;
+    color: var(--text);
+  }
+
+  .mockup-wrap /* 2-column row */
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .mockup-wrap .row-2 > .field { margin-bottom: 14px; }
+
+  .mockup-wrap /* Avatar */
+  .avatar-wrap {
+    display: flex; justify-content: center;
+    margin-bottom: 24px;
+  }
+  .mockup-wrap .avatar {
+    width: 104px; height: 104px;
+    border-radius: 50%;
+    background: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 42px; font-weight: 700;
+    color: #fff;
+    position: relative;
+    box-shadow: 0 4px 20px rgba(30,192,198,0.3);
+  }
+  .mockup-wrap .avatar.yellow { background: var(--yellow); color: #4a3a00; box-shadow: 0 4px 20px rgba(255,198,52,0.3); }
+  .mockup-wrap .avatar.blue { background: var(--blue); color: #fff; box-shadow: 0 4px 20px rgba(81,142,248,0.3); }
+  .mockup-wrap .avatar .cam-badge {
+    position: absolute; bottom: -2px; right: -2px;
+    width: 32px; height: 32px;
+    background: var(--card-3);
+    border: 2.5px solid var(--card);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .mockup-wrap .avatar .cam-badge svg { width: 14px; height: 14px; color: var(--text); }
+
+  .mockup-wrap /* Profile hero */
+  .profile-hero {
+    height: 280px;
+    background: linear-gradient(160deg, #1ec0c6 0%, #0d6266 50%, #0a2e30 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .mockup-wrap .profile-hero::before {
+    content: "N";
+    position: absolute;
+    inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 180px; font-weight: 900;
+    color: rgba(255,255,255,0.12);
+    letter-spacing: -4px;
+  }
+  .mockup-wrap .profile-hero::after {
+    content: "";
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 100px;
+    background: linear-gradient(to top, rgba(22,22,29,0.9), transparent);
+  }
+  .mockup-wrap .profile-hero .top-nav {
+    position: absolute;
+    top: 16px; left: 16px; right: 16px;
+    display: flex; justify-content: space-between;
+    z-index: 3;
+  }
+  .mockup-wrap .profile-hero .icon-btn {
+    width: 38px; height: 38px;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(12px);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+  }
+  .mockup-wrap .profile-hero .icon-btn svg { width: 18px; height: 18px; }
+  .mockup-wrap .profile-hero .icon-group { display: flex; gap: 8px; }
+  .mockup-wrap .profile-hero .meta {
+    position: absolute;
+    bottom: 20px; left: 22px; right: 22px;
+    z-index: 3;
+  }
+  .mockup-wrap .role-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 6px;
+    background: var(--green-badge);
+    color: #0a3a0e;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.4px;
+    margin-bottom: 10px;
+  }
+  .mockup-wrap .profile-name {
+    font-size: 24px; font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.3px;
+    display: flex; align-items: center;
+    gap: 10px;
+  }
+  .mockup-wrap .status-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px;
+    border-radius: 5px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px; font-weight: 600;
+  }
+  .mockup-wrap .status-badge svg { width: 11px; height: 11px; }
+
+  .mockup-wrap /* Profile content */
+  .profile-content { padding: 18px 24px; }
+  .mockup-wrap .profile-bio {
+    font-size: 13.5px;
+    color: var(--text-2);
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+  .mockup-wrap .info-row {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; color: var(--text-2);
+    margin: 8px 0;
+  }
+  .mockup-wrap .info-row svg { width: 16px; height: 16px; color: var(--text-muted); flex-shrink: 0; }
+  .mockup-wrap .info-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    color: var(--primary);
+    font-size: 13px; font-weight: 500;
+    margin-top: 12px;
+  }
+  .mockup-wrap .info-link svg { width: 14px; height: 14px; }
+
+  .mockup-wrap .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    margin-top: 18px;
+  }
+  .mockup-wrap .tab {
+    flex: 1;
+    padding: 14px 8px;
+    text-align: center;
+    font-size: 13px; font-weight: 500;
+    color: var(--text-muted);
+  }
+  .mockup-wrap .tab.active {
+    color: var(--primary);
+    border-bottom: 2px solid var(--primary);
+    font-weight: 700;
+  }
+  .mockup-wrap .tab-content { padding: 14px 0; }
+
+  .mockup-wrap .exp-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .mockup-wrap .exp-item:last-child { border-bottom: none; }
+  .mockup-wrap .exp-item h4 {
+    font-size: 14px; font-weight: 600;
+    margin-bottom: 4px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .mockup-wrap .exp-item h4::before {
+    content: "";
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--primary);
+    flex-shrink: 0;
+  }
+  .mockup-wrap .exp-item .date { color: var(--yellow); font-size: 12px; font-weight: 500; margin-bottom: 4px; }
+  .mockup-wrap .exp-item p { color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
+
+  .mockup-wrap /* Setting */
+  .setting-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 28px;
+  }
+  .mockup-wrap .setting-header .back {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--card-2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text);
+  }
+  .mockup-wrap .setting-header .back svg { width: 20px; height: 20px; }
+  .mockup-wrap .setting-header .title { font-size: 20px; font-weight: 700; }
+
+  .mockup-wrap .setting-list { display: flex; flex-direction: column; gap: 10px; }
+  .mockup-wrap .setting-item {
+    padding: 16px 18px;
+    background: var(--card-2);
+    border-radius: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px; font-weight: 500;
+    color: var(--text);
+  }
+  .mockup-wrap .setting-item .left {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .mockup-wrap .setting-item .left svg { width: 20px; height: 20px; color: var(--text-2); }
+  .mockup-wrap .setting-item .right {
+    display: flex; align-items: center; gap: 8px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  .mockup-wrap .setting-item .right svg { width: 14px; height: 14px; }
+  .mockup-wrap .setting-item.orange { color: #ff9f43; }
+  .mockup-wrap .setting-item.orange .left svg { color: #ff9f43; }
+  .mockup-wrap .setting-item.red { color: var(--error); }
+  .mockup-wrap .setting-item.red .left svg { color: var(--error); }
+
+  .mockup-wrap /* Success screen */
+  .success-wrap {
+    height: 100%;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    padding: 0 32px;
+  }
+  .mockup-wrap .success-check {
+    width: 112px; height: 112px;
+    border-radius: 50%;
+    border: 5px solid var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 32px;
+    background: rgba(30,192,198,0.05);
+  }
+  .mockup-wrap .success-check svg { width: 52px; height: 52px; color: var(--primary); stroke-width: 3; }
+  .mockup-wrap .success-title {
+    font-size: 26px; font-weight: 700;
+    margin-bottom: 28px;
+    letter-spacing: -0.5px;
+  }
+
+  .mockup-wrap /* Footer actions sticky */
+  .footer-sticky {
+    position: absolute;
+    bottom: 24px;
+    left: 24px;
+    right: 24px;
+  }
+
+.mockup-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0 32px;
+  overflow: visible;
+}
+.mockup-wrap .phone {
+  margin: 0;
+  flex-shrink: 0;
+}
+/* italent-devコードベースに合わせる */
+.mockup-wrap .input { border-radius: 12px; position: relative; }
+.mockup-wrap .dropdown { border-radius: 12px; position: relative; }
+.mockup-wrap .btn { border-radius: 16px; }
+.mockup-wrap .sso-btn { border-radius: 12px; }
+/* input内のアイコンが縦方向にずれる問題の修正: .fieldではなく.inputを基準にする */
+.mockup-wrap .input > svg.icon,
+.mockup-wrap .dropdown > svg.icon {
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+}
+.mockup-wrap .input.textarea > svg.icon {
+  top: 16px !important;
+  transform: none !important;
+}
+/* コードベースと一致するページパディング: px-[16px] */
+.mockup-wrap .screen-body { padding: 20px 16px 24px; }
+.mockup-wrap .status-bar { padding: 18px 20px 6px; }
+/* 実機アプリと同じく電話は固定高さを保ち、内部でコンテンツをスクロールする */
+.mockup-wrap .phone { height: 780px !important; }
+.mockup-wrap .screen-body {
+  overflow-y: auto !important;
+  overflow-x: visible !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.25) transparent;
+}
+.mockup-wrap .screen-body::-webkit-scrollbar { width: 6px; }
+.mockup-wrap .screen-body::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,.22);
+  border-radius: 3px;
+}
+.mockup-wrap .screen-body::-webkit-scrollbar-track { background: transparent; }
+/* 合成フィールド — 元のDOMと区別するため軽くマーク(破線ボーダー) */
+.mockup-wrap .synth .input,
+.mockup-wrap .synth .dropdown { border-style: dashed; opacity: .92; }
+.mockup-wrap .scroll-hdr {
+  margin: 20px -16px 16px;
+  padding: 10px 16px;
+  background: rgba(30, 192, 198, 0.12);
+  color: var(--primary, #1EC0C6);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  border-top: 1px dashed rgba(30,192,198,.4);
+  border-bottom: 1px dashed rgba(30,192,198,.4);
+}
+
+/* ===== モックアップ上のNo.バッジオーバーレイ =====
+   - 小さな円形バッジ(14×14)、要素の完全に内側に配置
+   - デフォルト位置: 右上の内側(電話の外にはみ出さない)
+   - 対象のテキストを隠さないよう要素種別ごとにオーバーライド
+   - Absolute + pointer-events:none → レイアウトに影響なし
+*/
+.mockup-wrap .screen-body { position: relative; }
+.mockup-wrap [data-stt] { position: relative; }
+.mockup-wrap [data-stt]::before {
+  content: attr(data-stt);
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 14px;
+  height: 14px;
+  background: #E53935;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  box-shadow: 0 1px 2px rgba(0,0,0,.35);
+  z-index: 100;
+  pointer-events: none;
+  box-sizing: content-box;
+}
+/* 短いテキストを中央/左寄せ → バッジは右端の内側(隠さない) */
+.mockup-wrap .logo[data-stt]::before { top: 50%; right: 6px; transform: translateY(-50%); }
+.mockup-wrap .tagline[data-stt]::before { top: 4px; right: 4px; }
+.mockup-wrap .page-title[data-stt]::before,
+.mockup-wrap .page-sub[data-stt]::before,
+.mockup-wrap .section-title[data-stt]::before,
+.mockup-wrap .divider[data-stt]::before { top: 50%; right: 6px; transform: translateY(-50%); }
+/* Link / link-center: 短いテキスト、バッジは右側の内側 */
+.mockup-wrap .link[data-stt]::before,
+.mockup-wrap .link-center[data-stt]::before { top: 50%; right: 4px; transform: translateY(-50%); }
+/* 全幅ボタン: テキスト中央、バッジは右上の内側 */
+.mockup-wrap .btn[data-stt]::before { top: 4px; right: 8px; }
+/* Fieldラッパー: ラベル左上 + input下、バッジは右上の内側(ラベルの隣、隠さない) */
+.mockup-wrap .field[data-stt]::before { top: 2px; right: 4px; }
+/* SSOボタン(½幅、アイコン+文字中央): バッジは右上の内側 */
+.mockup-wrap .sso-btn[data-stt]::before { top: 3px; right: 4px; }
+/* OTPボックス(数字マス): 非常に小さいバッジを右上の内側に。中央の数字を隠さない */
+.mockup-wrap .otp-box[data-stt]::before { top: 2px; right: 2px; width: 12px; height: 12px; font-size: 8px; line-height: 12px; }
+/* .sso-rowは子のsso-btnが付与された場合のみ非表示(子セレクタで上書きされる) */
+.mockup-wrap .sso-row[data-stt]::before { display: none; }
+/* .otp-rowはバッジを表示(otp_inputアイテムの代表) — 左上の内側 */
+.mockup-wrap .otp-row[data-stt]::before {
+  top: -8px;
+  right: auto;
+  left: -4px;
+}
+/* OTP画面(AU_003_01) — footer-stickyのabsoluteを解除し、ボタンが下に貼り付かないようにする。
+   代わりにflow + margin-topで十分なスペースを確保、2つのアイテムのバッジを明確に分離する。 */
+.mockup-wrap .footer-sticky {
+  position: static !important;
+  margin-top: 32px !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+}
+/* .resendのバッジは左側に配置、下のボタンのバッジと混同しないようにする */
+.mockup-wrap .resend { position: relative; padding: 6px 24px; }
+.mockup-wrap .resend[data-stt]::before {
+  top: 50%;
+  right: auto;
+  left: 4px;
+  transform: translateY(-50%);
+}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+    </symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/>
+    </symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>
+    </symbol>
+    <symbol id="i-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>
+    </symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2 22 12l-10 10-10-10V4a2 2 0 0 1 2-2h8z"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/>
+    </symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 15 15 2l7 7-13 13z"/><path d="m10 7 2 2m-4 0 2 2m-4 0 2 2"/>
+    </symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 3a2.85 2.85 0 1 1 4 4L8 20l-5 1 1-5z"/>
+    </symbol>
+    <symbol id="i-gender" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="10" cy="14" r="5"/><path d="m14 10 5-5m-4 0h4v4"/>
+    </symbol>
+    <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="7" y1="3" x2="7" y2="21"/><line x1="17" y1="3" x2="17" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="7.5" x2="7" y2="7.5"/><line x1="3" y1="16.5" x2="7" y2="16.5"/><line x1="17" y1="7.5" x2="21" y2="7.5"/><line x1="17" y1="16.5" x2="21" y2="16.5"/>
+    </symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 2h16v20l-3-2-3 2-3-2-3 2-3-2zm4 5h8M8 11h8M8 15h5"/>
+    </symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 7h3l2-2h8l2 2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+    </symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5m7 7-7-7 7-7"/>
+    </symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m9 18 6-6-6-6"/>
+    </symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18M6 6l12 12"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m5 12 5 5L20 7"/>
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5v14m-7-7h14"/>
+    </symbol>
+    <symbol id="i-location" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>
+    </symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/>
+    </symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5M21 12H9"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+    </symbol>
+    <symbol id="i-google" viewBox="0 0 24 24">
+      <path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.3h5.9c-.3 1.4-1 2.5-2.1 3.3v2.7h3.4c2-1.8 3.3-4.6 3.3-8.1z"/>
+      <path fill="#34A853" d="M12 23c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.7v2.7C4.4 20.7 7.9 23 12 23z"/>
+      <path fill="#FBBC04" d="M6.2 14.6c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.9H2.7C1.9 9.4 1.5 11.1 1.5 12.6c0 1.5.4 3.2 1.2 4.7z"/>
+      <path fill="#EA4335" d="M12 6.3c1.5 0 2.9.5 4 1.5l3-3C17.1 3.1 14.7 2 12 2 7.9 2 4.4 4.3 2.7 7.9l3.5 2.7c.8-2.5 3.1-4.3 5.8-4.3z"/>
+    </symbol>
+    <symbol id="i-facebook" viewBox="0 0 24 24">
+      <path fill="#1877F2" d="M24 12c0-6.6-5.4-12-12-12S0 5.4 0 12c0 6 4.4 11 10.1 11.9V15.5H7.1V12h3.1V9.4c0-3.1 1.8-4.8 4.7-4.8 1.3 0 2.7.2 2.7.2V8h-1.6c-1.5 0-2 1-2 2v2.4h3.4l-.5 3.5h-2.9V24c5.7-.9 10.1-5.9 10.1-12z"/>
+    </symbol>
+  </defs>
+</svg>
+<div class="doc">
+<section id="cover">
+<h1 class="cover-title">画面設計書</h1>
+<p class="cover-sub">iTalent Mobile システム</p>
+<p class="cover-sub"><strong>モジュール1 — 認証＆ユーザー</strong></p>
+<div class="cover-meta">バージョン 1.0 &nbsp;·&nbsp; 2026-04-14</div>
+</section>
+<div class="toc">
+<h4>目次</h4>
+<ol>
+<li><a href="#history">更新履歴</a></li>
+<li><a href="#screens">画面定義</a>
+<ol>
+<li><a href="#AU_001_01">AU_001_01 — ログイン画面 (Login)</a></li>
+<li><a href="#AU_002_01">AU_002_01 — 登録ステップ1 (Register Email)</a></li>
+<li><a href="#AU_003_01">AU_003_01 — OTP認証 (OTP Verify)</a></li>
+<li><a href="#AU_004_01">AU_004_01 — 登録完了 (Complete Registration)</a></li>
+<li><a href="#AU_005_01">AU_005_01 — SSO登録完了 (SSO Complete)</a></li>
+<li><a href="#AU_006_01">AU_006_01 — パスワード忘れ (Forgot Password)</a></li>
+<li><a href="#AU_007_01">AU_007_01 — パスワード変更 (Reset Password)</a></li>
+<li><a href="#AU_008_01">AU_008_01 — 登録成功 (Register Success)</a></li>
+<li><a href="#AU_009_01">AU_009_01 — プロフィール閲覧 (Profile View)</a></li>
+<li><a href="#AU_010_01">AU_010_01 — プロフィール編集 — Talent</a></li>
+<li><a href="#AU_011_01">AU_011_01 — プロフィール編集 — Recruiter</a></li>
+<li><a href="#AU_012_01">AU_012_01 — プロフィール編集 — Producer</a></li>
+<li><a href="#AU_013_01">AU_013_01 — 設定 (Setting)</a></li>
+</ol></li>
+<li><a href="#processing">処理内容</a></li>
+<li><a href="#supp">補足資料</a></li>
+<li><a href="#enums">Enum一覧</a></li>
+</ol>
+</div>
+<section id="history">
+<h2 class="sheet-title">更新履歴</h2>
+<table>
+<thead><tr><th>バージョン</th><th>更新日</th><th>更新者</th><th>更新シート</th><th>内容</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1.0</td>
+<td class="center">2026-04-14</td>
+<td class="center">—</td>
+<td class="center">全て</td>
+<td>italent-be + italent-devのソースコードから新規作成。<br>- 表紙、更新履歴<br>- 画面定義(13画面)<br>- 処理内容(13画面のイベントハンドラ)<br>- 補足資料(非機能要件 / Gap一覧)<br>- 一覧(enum参照: Role, AuthProvider, ProfileStatus...)</td>
+</tr>
+</tbody></table>
+</section>
+<section id="screens">
+<h2 class="sheet-title">画面定義</h2>
+<div id="AU_001_01">
+<h3 class="screen-title">■ AU_001_01 — ログイン画面 (Login)</h3>
+<h4 class="block-title">■ 基本情報</h4>
+<table>
+<tbody>
+<tr><td class="label">画面コード</td><td>AU_001_01</td></tr>
+<tr><td class="label">画面名</td><td>ログイン画面 (Login)</td></tr>
+<tr><td class="label">画面概要</td><td>ユーザーがEmail/Usernameとパスワードを入力してログインする。Google/Facebook SSOも提供。</td></tr>
+<tr><td class="label">URL</td><td>/auth (LoginForm)</td></tr>
+<tr><td class="label">遷移元画面</td><td>(アプリ起動) / ログアウト後</td></tr>
+<tr><td class="label">遷移先画面</td><td>AU_002_01 登録 / AU_006_01 パスワード忘れ / ホーム /main/(tabs)</td></tr>
+</tbody></table>
+<h4 class="block-title">■ 画面構成</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="logo" data-stt="1">iTalent</div>
+    <div class="tagline" data-stt="2">ベトナムを代表する俳優と映画制作者をつなぐプラットフォーム</div>
+    <div class="field" data-stt="3">
+      <label class="label">メール/電話番号</label>
+      <div class="input empty"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">入力</span></div>
+    </div>
+    <div class="field" data-stt="4">
+      <label class="label">パスワード</label>
+      <div class="input empty"><svg class="icon"><use href="#i-lock"/></svg><span class="input-value">入力</span></div>
+    </div>
+    <a class="link" data-stt="5">パスワードをお忘れですか？</a>
+    <button class="btn" data-stt="6">ログイン</button>
+    <div class="divider" data-stt="7">または以下でログイン</div>
+    <div class="sso-row">
+      <button class="sso-btn" data-stt="8"><svg><use href="#i-google"/></svg>Google</button>
+      <button class="sso-btn" data-stt="9"><svg><use href="#i-facebook"/></svg>Facebook</button>
+    </div>
+    <div class="link-center" data-stt="10">アカウントをお持ちでない方は<a>今すぐ登録</a></div>
+  </div>
+</div></div>
+<h4 class="block-title">■ 画面項目</h4>
+<table class="item-table">
+<thead><tr><th>No.</th><th>項目コード</th><th>項目名</th><th>I/O</th><th>入力形式</th><th>初期値</th><th>検証ルール (Validation)</th><th>備考</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">logo</td>
+<td>iTalentロゴ</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>ヘッダー中央に表示</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">tagline</td>
+<td>タグライン</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>ベトナムを代表する俳優と映画制作者をつなぐプラットフォーム</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">email_or_username</td>
+<td>メール/電話番号</td>
+<td class="center">I</td>
+<td class="center">テキスト</td>
+<td class="center">(空)</td>
+<td class="validation">必須 • 空不可 • 空白トリム • 3〜100文字 • RFC 5322形式のEmailまたは英数字+アンダースコアのusername</td>
+<td>プレースホルダー &#x27;入力&#x27;; RFC 5322のEmailまたはusernameを受け付ける</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">password</td>
+<td>パスワード</td>
+<td class="center">I</td>
+<td class="center">テキスト (パスワード)</td>
+<td class="center">(空)</td>
+<td class="validation">必須 • 8〜64文字 • 制御文字不可 • 401時は「Email/Usernameまたはパスワードが正しくありません」と表示 [NFR-SEC-07: レート制限未実装]</td>
+<td>プレースホルダー &#x27;入力&#x27;</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">link_forgot_password</td>
+<td>パスワードをお忘れですか？</td>
+<td class="center">I</td>
+<td class="center">リンク</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>右寄せ; パスワード忘れ画面へ遷移 [FR-AU-030]</td>
+</tr>
+<tr>
+<td class="center">6</td>
+<td class="mono">btn_login</td>
+<td>ログイン</td>
+<td class="center">I</td>
+<td class="center">ボタン</td>
+<td class="center">-</td>
+<td class="validation">Email/パスワードが空の場合は無効 • API呼び出し中はスピナー表示 • タイムアウト10秒</td>
+<td>プライマリ全幅ボタン; POST /auth/email/login [FR-AU-010]</td>
+</tr>
+<tr>
+<td class="center">7</td>
+<td class="mono">divider</td>
+<td>または以下でログイン</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>SSOの区切り線</td>
+</tr>
+<tr>
+<td class="center">8</td>
+<td class="mono">btn_sso_google</td>
+<td>Google</td>
+<td class="center">I</td>
+<td class="center">ボタン</td>
+<td class="center">-</td>
+<td class="validation">Google Client IDが不足またはネットワークがオフラインの場合は無効 • PKCE challengeが失敗した場合はエラー表示</td>
+<td>PKCE flow → POST /auth/google/login [FR-AU-011]</td>
+</tr>
+<tr>
+<td class="center">9</td>
+<td class="mono">btn_sso_facebook</td>
+<td>Facebook</td>
+<td class="center">I</td>
+<td class="center">ボタン</td>
+<td class="center">-</td>
+<td class="validation">Facebook SDK未初期化の場合は無効</td>
+<td>Access token → POST /auth/facebook/login [FR-AU-013]</td>
+</tr>
+<tr>
+<td class="center">10</td>
+<td class="mono">link_to_register</td>
+<td>今すぐ登録</td>
+<td class="center">I</td>
+<td class="center">リンク</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>登録画面へ遷移 [FR-AU-001]</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_002_01">
+<h3 class="screen-title">■ AU_002_01 — 登録ステップ1 (Register Email)</h3>
+<h4 class="block-title">■ 基本情報</h4>
+<table>
+<tbody>
+<tr><td class="label">画面コード</td><td>AU_002_01</td></tr>
+<tr><td class="label">画面名</td><td>登録ステップ1 (Register Email)</td></tr>
+<tr><td class="label">画面概要</td><td>Emailで登録を開始する。フローのステップ1/3: Email → OTP → 完了。</td></tr>
+<tr><td class="label">URL</td><td>/auth (RegisterForm)</td></tr>
+<tr><td class="label">遷移元画面</td><td>AU_001_01 ログイン画面</td></tr>
+<tr><td class="label">遷移先画面</td><td>AU_003_01 OTP画面</td></tr>
+</tbody></table>
+<h4 class="block-title">■ 画面構成</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="page-title" data-stt="1">登録</div>
+    <div class="field" data-stt="2">
+      <label class="label">メール</label>
+      <div class="input empty"><svg class="icon"><use href="#i-mail"/></svg><span class="input-value">登録用Emailを入力</span></div>
+    </div>
+    <button class="btn" data-stt="3">続ける</button>
+    <div class="divider">または以下で登録</div>
+    <div class="sso-row">
+      <button class="sso-btn" data-stt="4"><svg><use href="#i-google"/></svg>Google</button>
+      <button class="sso-btn" data-stt="5"><svg><use href="#i-facebook"/></svg>Facebook</button>
+    </div>
+    <div class="link-center" data-stt="6">すでにアカウントをお持ちの方は<a>今すぐログイン</a></div>
+  </div>
+</div></div>
+<h4 class="block-title">■ 画面項目</h4>
+<table class="item-table">
+<thead><tr><th>No.</th><th>項目コード</th><th>項目名</th><th>I/O</th><th>入力形式</th><th>初期値</th><th>検証ルール (Validation)</th><th>備考</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">page_title</td>
+<td>登録</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>画面タイトル (26px bold)</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">email</td>
+<td>メール</td>
+<td class="center">I</td>
+<td class="center">テキスト</td>
+<td class="center">(空)</td>
+<td class="validation">必須 • RFC 5322形式のEmail • 100文字以下 • 自動的に小文字へ変換 • ACTIVE状態のUser.emailと重複不可 (409 Conflict)</td>
+<td>プレースホルダー &#x27;登録用Emailを入力&#x27;; サーバー側で自動的に小文字化</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">btn_continue</td>
+<td>続ける</td>
+<td class="center">I</td>
+<td class="center">ボタン</td>
+<td class="center">-</td>
+<td class="validation">Emailが空または形式不正の場合は無効 • POST /auth/email/registerでOTP発行、AU_003_01へ遷移</td>
+<td>POST /auth/email/register → OTP発行 [FR-AU-001]</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">btn_sso_google</td>
+<td>Google</td>
+<td class="center">I</td>
+<td class="center">ボタン</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>SSOで登録 [FR-AU-011]</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">btn_sso_facebook</td>
+<td>Facebook</td>
+<td class="center">I</td>
+<td class="center">ボタン</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>SSOで登録 [FR-AU-013]</td>
+</tr>
+<tr>
+<td class="center">6</td>
+<td class="mono">link_to_login</td>
+<td>今すぐログイン</td>
+<td class="center">I</td>
+<td class="center">リンク</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>ログイン画面へ戻る</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_003_01">
+<h3 class="screen-title">■ AU_003_01 — OTP認証 (OTP Verify)</h3>
+<h4 class="block-title">■ 基本情報</h4>
+<table>
+<tbody>
+<tr><td class="label">画面コード</td><td>AU_003_01</td></tr>
+<tr><td class="label">画面名</td><td>OTP認証 (OTP Verify)</td></tr>
+<tr><td class="label">画面概要</td><td>Emailに送信された6桁のOTPコードを入力する。登録のステップ2。</td></tr>
+<tr><td class="label">URL</td><td>/auth (OTPForm type=register)</td></tr>
+<tr><td class="label">遷移元画面</td><td>AU_002_01 登録ステップ1</td></tr>
+<tr><td class="label">遷移先画面</td><td>AU_004_01 登録完了</td></tr>
+</tbody></table>
+<h4 class="block-title">■ 画面構成</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="page-title" data-stt="1">OTP認証</div>
+    <p class="page-sub" data-stt="2"><span class="hl">user@example.com</span> にOTPコードを送信しました。メールボックスをご確認ください！</p>
+    <div class="otp-row" data-stt="3">
+      <div class="otp-box">1</div>
+      <div class="otp-box">2</div>
+      <div class="otp-box">3</div>
+      <div class="otp-box">4</div>
+      <div class="otp-box">5</div>
+      <div class="otp-box">6</div>
+    </div>
+    <div class="resend" data-stt="4" style="text-align:center;margin-top:24px"><span style="color:var(--primary);font-size:14px;font-weight:600">コード再送 (58s)</span></div>
+    <div class="footer-sticky"><button class="btn" data-stt="5">続ける</button></div>
+  </div>
+</div></div>
+<h4 class="block-title">■ 画面項目</h4>
+<table class="item-table">
+<thead><tr><th>No.</th><th>項目コード</th><th>項目名</th><th>I/O</th><th>入力形式</th><th>初期値</th><th>検証ルール (Validation)</th><th>備考</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">page_title</td>
+<td>OTP認証</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>タイトル</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">desc</td>
+<td>説明</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>&#x27;メールを確認してください&#x27;; Emailをハイライト表示</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">otp_input</td>
+<td>OTP 6桁入力欄</td>
+<td class="center">I</td>
+<td class="center">テキスト (数字)</td>
+<td class="center">(空)</td>
+<td class="validation">必須 • 正確に6桁の数字 (0〜9) • 数字のみ受付 • 次のマスへオートフォーカス • 6桁揃ったら自動送信 • OTP誤入力5回 → 30分無効化</td>
+<td>6つの独立したマス、各1文字; プライマリ枠 [FR-AU-002]</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">link_resend</td>
+<td>コード再送</td>
+<td class="center">I</td>
+<td class="center">リンク</td>
+<td class="center">(60s無効)</td>
+<td class="validation">最初の60秒は無効 • カウントダウンを &quot;(XXs)&quot; で表示 • カウントダウン = 0 のときのみ有効 • 1時間あたり最大3回</td>
+<td>60秒カウントダウン後に有効化; OTPを再送 [FR-AU-001]</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">btn_continue</td>
+<td>続ける</td>
+<td class="center">I</td>
+<td class="center">ボタン</td>
+<td class="center">-</td>
+<td class="validation">OTPが6桁未満の場合は無効 • 400/410時は「OTPコードが正しくないか有効期限が切れています」と表示</td>
+<td>下部固定; POST /auth/email/check-otp [FR-AU-002]</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_004_01">
+<h3 class="screen-title">■ AU_004_01 — 登録完了 (Complete Registration)</h3>
+<h4 class="block-title">■ 基本情報</h4>
+<table>
+<tbody>
+<tr><td class="label">画面コード</td><td>AU_004_01</td></tr>
+<tr><td class="label">画面名</td><td>登録完了 (Complete Registration)</td></tr>
+<tr><td class="label">画面概要</td><td>アカウント名、ロール、パスワード、紹介コードを入力して登録を完了する。</td></tr>
+<tr><td class="label">URL</td><td>/auth (CompleteRegisterForm)</td></tr>
+<tr><td class="label">遷移元画面</td><td>AU_003_01 OTP認証</td></tr>
+<tr><td class="label">遷移先画面</td><td>AU_008_01 登録成功</td></tr>
+</tbody></table>
+<h4 class="block-title">■ 画面構成</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="page-title" data-stt="1">登録を完了する</div>
+    <div class="field compact" data-stt="2">
+      <label class="label">ロールを選択</label>
+      <div class="dropdown"><svg class="icon"><use href="#i-briefcase"/></svg><span class="dropdown-value">俳優</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+    </div>
+    <div class="field compact" data-stt="3">
+      <label class="label">アカウント名</label>
+      <div class="input filled"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">john_doe</span></div>
+    </div>
+    <div class="field compact" data-stt="4">
+      <label class="label">パスワード</label>
+      <div class="input empty"><svg class="icon"><use href="#i-lock"/></svg><span class="input-value">パスワードを入力</span></div>
+    </div>
+    <div class="field compact" data-stt="5">
+      <label class="label">パスワード確認</label>
+      <div class="input empty"><svg class="icon"><use href="#i-lock"/></svg><span class="input-value">パスワードを再入力</span></div>
+    </div>
+    <div class="field compact" data-stt="6">
+      <label class="label">紹介コード (任意)</label>
+      <div class="input empty"><svg class="icon"><use href="#i-tag"/></svg><span class="input-value">A7X3BK</span></div>
+    </div>
+    <button class="btn" data-stt="7" style="margin-top:8px">完了</button>
+  </div>
+</div></div>
+<h4 class="block-title">■ 画面項目</h4>
+<table class="item-table">
+<thead><tr><th>No.</th><th>項目コード</th><th>項目名</th><th>I/O</th><th>入力形式</th><th>初期値</th><th>検証ルール (Validation)</th><th>備考</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">page_title</td>
+<td>登録を完了する</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>タイトル</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">role_dropdown</td>
+<td>ロールを選択</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">-</td>
+<td class="validation">必須 • TALENT / RECRUITER / PRODUCER の3つから1つを選択 • デフォルト空不可</td>
+<td>3つの選択肢: 俳優 (TALENT)、リクルーター (RECRUITER)、Ekip＆プロデューサー (PRODUCER) [FR-AU-014]</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">username</td>
+<td>アカウント名</td>
+<td class="center">I</td>
+<td class="center">テキスト</td>
+<td class="center">(空)</td>
+<td class="validation">必須 • 4〜30文字 • 英数字+アンダースコア (a-z, 0-9, _) のみ • ユニーク必須 (リアルタイムチェックdebounce 500ms) • 禁止語を含まない</td>
+<td>リアルタイムでユニーク性チェック; debounce 500ms; POST /auth/email/check-username-unique [FR-AU-003]</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">password</td>
+<td>パスワード</td>
+<td class="center">I</td>
+<td class="center">テキスト (パスワード)</td>
+<td class="center">(空)</td>
+<td class="validation">必須 • 8〜64文字 • 最低: 大文字1 + 小文字1 + 数字1 • bcryptjs hash salt ≥ 10 [NFR-SEC-01]</td>
+<td>bcryptjs hash salt ≥ 10 [NFR-SEC-01]</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">password_confirm</td>
+<td>パスワード確認</td>
+<td class="center">I</td>
+<td class="center">テキスト (パスワード)</td>
+<td class="center">(空)</td>
+<td class="validation">必須 • 「パスワード」フィールドと100%完全一致 • blur時にリアルタイム比較</td>
+<td>パスワードと一致する必要あり</td>
+</tr>
+<tr>
+<td class="center">6</td>
+<td class="mono">referral_code</td>
+<td>紹介コード</td>
+<td class="center">I</td>
+<td class="center">テキスト</td>
+<td class="center">(空)</td>
+<td class="validation">任意 • 英数字大文字で正確に6文字 (A-Z, 0-9) • autoCapitalize=characters • AffiliateCodeに存在する必要あり (入力した場合) • 自己紹介不可</td>
+<td>任意; 英数字6文字; autoCapitalize=characters [FR-CP-021]</td>
+</tr>
+<tr>
+<td class="center">7</td>
+<td class="mono">btn_complete</td>
+<td>完了</td>
+<td class="center">I</td>
+<td class="center">ボタン</td>
+<td class="center">-</td>
+<td class="validation">必須フィールドのいずれかが不正な場合は無効</td>
+<td>POST /auth/email/complete-registration [FR-AU-004]</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_005_01">
+<h3 class="screen-title">■ AU_005_01 — SSO登録完了 (SSO Complete)</h3>
+<h4 class="block-title">■ 基本情報</h4>
+<table>
+<tbody>
+<tr><td class="label">画面コード</td><td>AU_005_01</td></tr>
+<tr><td class="label">画面名</td><td>SSO登録完了 (SSO Complete)</td></tr>
+<tr><td class="label">画面概要</td><td>Google/Facebook SSO成功後、ロール未設定 (role=USER) のユーザーが必要情報を追加する。</td></tr>
+<tr><td class="label">URL</td><td>/auth (ChangeRegisterFormGoogle)</td></tr>
+<tr><td class="label">遷移元画面</td><td>AU_001_01 ログイン / AU_002_01 登録 (SSOボタン押下後)</td></tr>
+<tr><td class="label">遷移先画面</td><td>AU_008_01 登録成功</td></tr>
+</tbody></table>
+<h4 class="block-title">■ 画面構成</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="page-title" data-stt="1">Googleで登録</div>
+    <div class="field compact" data-stt="2">
+      <label class="label">ロールを選択</label>
+      <div class="dropdown"><svg class="icon"><use href="#i-briefcase"/></svg><span class="dropdown-value">リクルーター</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+    </div>
+    <div class="field compact" data-stt="3">
+      <label class="label">組織名/個人名</label>
+      <div class="input empty"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">組織名を入力</span></div>
+    </div>
+    <div class="field compact" data-stt="4">
+      <label class="label">電話番号</label>
+      <div class="input empty"><svg class="icon"><use href="#i-phone"/></svg><span class="input-value">電話番号を入力</span></div>
+    </div>
+    <div class="field compact" data-stt="5">
+      <label class="label">会社/組織名 (任意)</label>
+      <div class="input empty"><svg class="icon"><use href="#i-building"/></svg><span class="input-value">Studio ABC Co. Ltd</span></div>
+    </div>
+    <button class="btn" data-stt="6" style="margin-top:24px">完了</button>
+  </div>
+</div></div>
+<h4 class="block-title">■ 画面項目</h4>
+<table class="item-table">
+<thead><tr><th>No.</th><th>項目コード</th><th>項目名</th><th>I/O</th><th>入力形式</th><th>初期値</th><th>検証ルール (Validation)</th><th>備考</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">page_title</td>
+<td>Googleで登録</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>タイトル (Facebookの場合はテキスト変更)</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">role_dropdown</td>
+<td>ロールを選択</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">-</td>
+<td class="validation">必須 • 3ロールから1つ</td>
+<td>3つの選択肢 (AU_004_01と同じ)</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">display_name</td>
+<td>組織名/個人名</td>
+<td class="center">I</td>
+<td class="center">テキスト</td>
+<td class="center">(空)</td>
+<td class="validation">必須 • 2〜100文字 • Unicode許可 (ベトナム語ダイアクリティカル対応)</td>
+<td>TALENT: アカウント名 / RECRUITER, PRODUCER: 組織名</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">phone_number</td>
+<td>電話番号</td>
+<td class="center">I</td>
+<td class="center">テキスト (電話)</td>
+<td class="center">(空)</td>
+<td class="validation">必須 (RECRUITER/PRODUCER) • E.164形式 (+84…) または0から始まる10桁のベトナム電話番号 • 数字以外を含まない</td>
+<td>RECRUITER, PRODUCERの場合のみ表示</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">company_name</td>
+<td>所属会社/組織名</td>
+<td class="center">I</td>
+<td class="center">テキスト</td>
+<td class="center">(空)</td>
+<td class="validation">任意 (RECRUITER) • 200文字以下</td>
+<td>RECRUITERの場合のみ表示; 任意</td>
+</tr>
+<tr>
+<td class="center">6</td>
+<td class="mono">btn_complete</td>
+<td>完了</td>
+<td class="center">I</td>
+<td class="center">ボタン</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>POST /auth/sso/complete-registration [FR-AU-015]</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_006_01">
+<h3 class="screen-title">■ AU_006_01 — パスワード忘れ (Forgot Password)</h3>
+<h4 class="block-title">■ 基本情報</h4>
+<table>
+<tbody>
+<tr><td class="label">画面コード</td><td>AU_006_01</td></tr>
+<tr><td class="label">画面名</td><td>パスワード忘れ (Forgot Password)</td></tr>
+<tr><td class="label">画面概要</td><td>登録済みEmailを入力してパスワードリセットリンクを送信する。</td></tr>
+<tr><td class="label">URL</td><td>/auth (ForgotForm)</td></tr>
+<tr><td class="label">遷移元画面</td><td>AU_001_01 ログイン</td></tr>
+<tr><td class="label">遷移先画面</td><td>(メール内のリンク) → AU_007_01 パスワード変更</td></tr>
+</tbody></table>
+<h4 class="block-title">■ 画面構成</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="page-title" data-stt="1">パスワード忘れ</div>
+    <div class="field" data-stt="2">
+      <label class="label">登録メール</label>
+      <div class="input empty"><svg class="icon"><use href="#i-mail"/></svg><span class="input-value">登録用Emailを入力</span></div>
+    </div>
+    <button class="btn" data-stt="3">続ける</button>
+  </div>
+</div></div>
+<h4 class="block-title">■ 画面項目</h4>
+<table class="item-table">
+<thead><tr><th>No.</th><th>項目コード</th><th>項目名</th><th>I/O</th><th>入力形式</th><th>初期値</th><th>検証ルール (Validation)</th><th>備考</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">page_title</td>
+<td>パスワード忘れ</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>タイトル</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">email</td>
+<td>登録メール</td>
+<td class="center">I</td>
+<td class="center">テキスト (email)</td>
+<td class="center">(空)</td>
+<td class="validation">必須 • RFC 5322形式のEmail • 自動的に小文字化 • Emailの存在有無に関わらず常に204を返す [NFR-SEC-04]</td>
+<td>プレースホルダー &#x27;登録用Emailを入力&#x27;</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">btn_continue</td>
+<td>続ける</td>
+<td class="center">I</td>
+<td class="center">ボタン</td>
+<td class="center">-</td>
+<td class="validation">Emailが空/形式不正の場合は無効 • 「Emailが存在する場合、リセットリンクを送信しました」と通知表示</td>
+<td>POST /auth/forgot-password → 常に204を返す [FR-AU-030, NFR-SEC-04]</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_007_01">
+<h3 class="screen-title">■ AU_007_01 — パスワード変更 (Reset Password)</h3>
+<h4 class="block-title">■ 基本情報</h4>
+<table>
+<tbody>
+<tr><td class="label">画面コード</td><td>AU_007_01</td></tr>
+<tr><td class="label">画面名</td><td>パスワード変更 (Reset Password)</td></tr>
+<tr><td class="label">画面概要</td><td>メール内のリンクから遷移し、新しいパスワードを設定する。</td></tr>
+<tr><td class="label">URL</td><td>/auth (ChangePasswordForm)</td></tr>
+<tr><td class="label">遷移元画面</td><td>メール内のリンク (hashパラメータ)</td></tr>
+<tr><td class="label">遷移先画面</td><td>AU_001_01 ログイン</td></tr>
+</tbody></table>
+<h4 class="block-title">■ 画面構成</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="page-title center" data-stt="1">パスワード変更</div>
+    <p class="page-sub" data-stt="2" style="text-align:center">パスワードを再設定してください</p>
+    <div class="field" data-stt="3">
+      <label class="label">新しいパスワード</label>
+      <div class="input empty"><svg class="icon"><use href="#i-lock"/></svg><span class="input-value">パスワードを入力</span></div>
+    </div>
+    <div class="field" data-stt="4">
+      <label class="label">確認</label>
+      <div class="input empty"><svg class="icon"><use href="#i-lock"/></svg><span class="input-value">パスワードを再入力</span></div>
+    </div>
+    <button class="btn" data-stt="5">続ける</button>
+  </div>
+</div></div>
+<h4 class="block-title">■ 画面項目</h4>
+<table class="item-table">
+<thead><tr><th>No.</th><th>項目コード</th><th>項目名</th><th>I/O</th><th>入力形式</th><th>初期値</th><th>検証ルール (Validation)</th><th>備考</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">page_title</td>
+<td>パスワード変更</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>中央寄せのタイトル</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">page_sub</td>
+<td>説明</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>&#x27;パスワードを再設定してください&#x27; 中央寄せ</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">password_new</td>
+<td>新しいパスワード</td>
+<td class="center">I</td>
+<td class="center">テキスト (パスワード)</td>
+<td class="center">(空)</td>
+<td class="validation">必須 • 8〜64文字 • 旧パスワードと異なる必要あり • 大文字1 + 数字1を含む</td>
+<td></td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">password_confirm</td>
+<td>確認</td>
+<td class="center">I</td>
+<td class="center">テキスト (パスワード)</td>
+<td class="center">(空)</td>
+<td class="validation">必須 • 「新しいパスワード」と100%完全一致</td>
+<td>新しいパスワードと一致する必要あり</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">btn_continue</td>
+<td>続ける</td>
+<td class="center">I</td>
+<td class="center">ボタン</td>
+<td class="center">-</td>
+<td class="validation">有効になるまで無効 • URL内のtoken hashが有効期限内 (&lt;15分) である必要あり; 期限切れの場合は「リンクの有効期限が切れました」と表示</td>
+<td>POST /auth/reset/password → すべてのセッションを無効化 [FR-AU-031]</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_008_01">
+<h3 class="screen-title">■ AU_008_01 — 登録成功 (Register Success)</h3>
+<h4 class="block-title">■ 基本情報</h4>
+<table>
+<tbody>
+<tr><td class="label">画面コード</td><td>AU_008_01</td></tr>
+<tr><td class="label">画面名</td><td>登録成功 (Register Success)</td></tr>
+<tr><td class="label">画面概要</td><td>登録成功後のフィードバック。5秒カウントダウン後に自動遷移する。</td></tr>
+<tr><td class="label">URL</td><td>/auth (RegisterSuccess)</td></tr>
+<tr><td class="label">遷移元画面</td><td>AU_004_01 登録完了 / AU_005_01 SSO完了</td></tr>
+<tr><td class="label">遷移先画面</td><td>/main/(tabs) ホーム (5秒後に自動)</td></tr>
+</tbody></table>
+<h4 class="block-title">■ 画面構成</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="success-wrap">
+      <div class="success-check" data-stt="1"><svg><use href="#i-check"/></svg></div>
+      <div class="success-title" data-stt="2">登録成功</div>
+      <button class="btn max-narrow" data-stt="3">ホーム (5s)</button>
+    </div>
+  </div>
+</div></div>
+<h4 class="block-title">■ 画面項目</h4>
+<table class="item-table">
+<thead><tr><th>No.</th><th>項目コード</th><th>項目名</th><th>I/O</th><th>入力形式</th><th>初期値</th><th>検証ルール (Validation)</th><th>備考</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">success_icon</td>
+<td>チェックマーク</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>プライマリ色の円 (112px) + checkアイコン</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">success_title</td>
+<td>登録成功</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>中央寄せのタイトル (26px bold)</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">btn_home</td>
+<td>ホーム (5s)</td>
+<td class="center">I</td>
+<td class="center">ボタン</td>
+<td class="center">-</td>
+<td class="validation">5秒カウントダウン • カウントダウン = 0 で自動遷移 • 任意のタイミングで押下 → 即時遷移</td>
+<td>5秒カウントダウン; 0で自動遷移; 任意のタイミングで押下すると即時遷移</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_009_01">
+<h3 class="screen-title">■ AU_009_01 — プロフィール閲覧 (Profile View)</h3>
+<h4 class="block-title">■ 基本情報</h4>
+<table>
+<tbody>
+<tr><td class="label">画面コード</td><td>AU_009_01</td></tr>
+<tr><td class="label">画面名</td><td>プロフィール閲覧 (Profile View)</td></tr>
+<tr><td class="label">画面概要</td><td>ユーザーのプロフィールを表示: アバター、ロール、bio、Portfolio/経験/プロジェクト タブ。</td></tr>
+<tr><td class="label">URL</td><td>/main/profile</td></tr>
+<tr><td class="label">遷移元画面</td><td>/main/(tabs) ボトムナビ / 他人のプロフィールリンク</td></tr>
+<tr><td class="label">遷移先画面</td><td>AU_010_01 Talent編集 / AU_011_01 Recruiter編集 / AU_012_01 Producer編集</td></tr>
+</tbody></table>
+<h4 class="block-title">■ 画面構成</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body no-padding">
+    <div class="profile-hero" data-stt="1">
+      <div class="top-nav">
+        <div class="icon-btn" data-stt="2"><svg><use href="#i-arrow-left"/></svg></div>
+        <div class="icon-group">
+          <div class="icon-btn" data-stt="3"><svg><use href="#i-share"/></svg></div>
+          <div class="icon-btn" data-stt="4"><svg><use href="#i-pen"/></svg></div>
+        </div>
+      </div>
+      <div class="meta">
+        <span class="role-badge" data-stt="5">俳優</span>
+        <div class="profile-name" data-stt="6">Nguyễn Văn A<span class="status-badge" data-stt="7"><svg><use href="#i-check"/></svg>認証済み</span></div>
+      </div>
+    </div>
+    <div class="profile-content">
+      <div class="profile-bio" data-stt="8">フリーランス俳優、TVドラマとTVCで5年の経験。若々しい外見、身長1m78。</div>
+      <div class="info-row" data-stt="9"><svg><use href="#i-mail"/></svg>user@example.com</div>
+      <div class="info-row" data-stt="10"><svg><use href="#i-location"/></svg>Thảo Điền, Q.2, HCM</div>
+      <div class="info-row" data-stt="11"><svg><use href="#i-phone"/></svg>+84 912 345 678</div>
+      <a class="info-link" data-stt="12">詳細を見る <svg><use href="#i-chevron-right"/></svg></a>
+      <div class="tabs" data-stt="13">
+        <div class="tab">Portfolio</div>
+        <div class="tab active">経験</div>
+        <div class="tab">プロジェクト</div>
+      </div>
+      <div class="tab-content">
+        <button class="btn outlined" data-stt="14"><svg style="width:14px;height:14px;margin-right:6px"><use href="#i-plus"/></svg>経験を追加</button>
+        <div class="exp-item" data-stt="15" style="margin-top:14px">
+          <h4>Lead Actor · Phim ABC</h4>
+          <div class="date">2022 — 2023</div>
+          <p>VTV3で放送された20話のTVドラマで主演。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<h4 class="block-title">■ 画面項目</h4>
+<table class="item-table">
+<thead><tr><th>No.</th><th>項目コード</th><th>項目名</th><th>I/O</th><th>入力形式</th><th>初期値</th><th>検証ルール (Validation)</th><th>備考</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">hero_area</td>
+<td>ヒーロー領域</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>高さ280px; グラデーション背景 + 頭文字大文字のアバター</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">btn_back</td>
+<td class="level-2">戻るアイコン</td>
+<td class="center">I</td>
+<td class="center">ボタン (icon)</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>円形ボタン (38px) + blur backdrop; router.back()</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">btn_share</td>
+<td class="level-2">共有アイコン</td>
+<td class="center">I</td>
+<td class="center">ボタン (icon)</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>右上; Share Dialog</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">btn_edit</td>
+<td class="level-2">編集アイコン</td>
+<td class="center">I</td>
+<td class="center">ボタン (icon)</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>右上; ロールに応じてAU_010/11/12へ遷移</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">role_badge</td>
+<td class="level-2">ロールバッジ</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>緑 (TALENT) / 黄 (RECRUITER) / 青 (PRODUCER)</td>
+</tr>
+<tr>
+<td class="center">6</td>
+<td class="mono">profile_name</td>
+<td class="level-2">ユーザー名</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>24px bold 白文字; Profile.name</td>
+</tr>
+<tr>
+<td class="center">7</td>
+<td class="mono">status_badge</td>
+<td class="level-2">ステータスバッジ</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>ドラフト / 審査中 / 認証済み ✓ / 却下済み</td>
+</tr>
+<tr>
+<td class="center">8</td>
+<td class="mono">profile_bio</td>
+<td>プロフィール紹介</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Bio.description</td>
+</tr>
+<tr>
+<td class="center">9</td>
+<td class="mono">info_email</td>
+<td>Email</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>User.email</td>
+</tr>
+<tr>
+<td class="center">10</td>
+<td class="mono">info_location</td>
+<td>位置情報</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Bio.province + ward</td>
+</tr>
+<tr>
+<td class="center">11</td>
+<td class="mono">info_phone</td>
+<td>電話番号</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Bio.phoneNumber</td>
+</tr>
+<tr>
+<td class="center">12</td>
+<td class="mono">link_detail</td>
+<td>詳細を見る</td>
+<td class="center">I</td>
+<td class="center">リンク</td>
+<td class="center">-</td>
+<td class="validation">常に表示 • BottomSheetを非同期で開く (プロフィール詳細を遅延ロード)</td>
+<td>DetailProfile BottomSheetを開く</td>
+</tr>
+<tr>
+<td class="center">13</td>
+<td class="mono">tabs</td>
+<td>タブナビゲーション</td>
+<td class="center">I</td>
+<td class="center">タブ</td>
+<td class="center">経験</td>
+<td class="validation">デフォルトactive = 「経験」 • 同時にactiveになるタブは1つのみ</td>
+<td>3タブ: Portfolio / 経験 / プロジェクト</td>
+</tr>
+<tr>
+<td class="center">14</td>
+<td class="mono">btn_add_experience</td>
+<td>+ 経験を追加</td>
+<td class="center">I</td>
+<td class="center">ボタン (アウトライン)</td>
+<td class="center">-</td>
+<td class="validation">プロフィール所有者の場合のみ表示 • Profile.status = PENDING の場合は無効</td>
+<td>AddExperience BottomSheetを開く; POST /profile/update/experience [FR-AU-042]</td>
+</tr>
+<tr>
+<td class="center">15</td>
+<td class="mono">exp_list</td>
+<td>経験一覧</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>Experience[] を表示; ドット + 役職 + 年 + 説明</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_010_01">
+<h3 class="screen-title">■ AU_010_01 — プロフィール編集 — Talent</h3>
+<h4 class="block-title">■ 基本情報</h4>
+<table>
+<tbody>
+<tr><td class="label">画面コード</td><td>AU_010_01</td></tr>
+<tr><td class="label">画面名</td><td>プロフィール編集 — Talent</td></tr>
+<tr><td class="label">画面概要</td><td>Talent用プロフィール編集画面: 身体情報、ロール、位置、言語。</td></tr>
+<tr><td class="label">URL</td><td>/main/profile-edit</td></tr>
+<tr><td class="label">遷移元画面</td><td>AU_009_01 プロフィール閲覧</td></tr>
+<tr><td class="label">遷移先画面</td><td>AU_009_01 プロフィール閲覧 (保存後)</td></tr>
+</tbody></table>
+<h4 class="block-title">■ 画面構成</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="edit-header-wrap" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px"><div class="edit-header" data-stt="1" style="font-weight:700;font-size:17px">情報を編集</div><div class="edit-close" data-stt="2" style="width:36px;height:36px;border-radius:50%;background:var(--card-2);display:flex;align-items:center;justify-content:center;color:var(--text)"><svg style="width:18px;height:18px"><use href="#i-close"/></svg></div></div>
+    <div class="avatar-wrap" data-stt="3"><div class="avatar">N<div class="cam-badge"><svg><use href="#i-camera"/></svg></div></div></div>
+    <div class="field compact" data-stt="4">
+      <label class="label req">氏名</label>
+      <div class="input filled"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">Nguyễn Văn A</span></div>
+    </div>
+    <div class="field compact" data-stt="5">
+      <label class="label req">自己紹介</label>
+      <div class="input textarea empty"><svg class="icon"><use href="#i-pen"/></svg><span class="input-value">簡単な説明を入力...</span></div>
+    </div>
+    <div class="row-2">
+      <div class="field compact" data-stt="6">
+        <label class="label req">ロール</label>
+        <div class="dropdown"><svg class="icon"><use href="#i-film"/></svg><span class="dropdown-value">Actor</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+      </div>
+      <div class="field compact" data-stt="7">
+        <label class="label">性別</label>
+        <div class="dropdown"><svg class="icon"><use href="#i-gender"/></svg><span class="dropdown-value">男性</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="field compact" data-stt="8">
+        <label class="label req">生年月日</label>
+        <div class="input filled"><svg class="icon"><use href="#i-calendar"/></svg><span class="input-value">15/06/1995</span></div>
+      </div>
+      <div class="field compact" data-stt="9">
+        <label class="label">身長 (cm)</label>
+        <div class="input filled"><svg class="icon"><use href="#i-ruler"/></svg><span class="input-value">178</span></div>
+      </div>
+    </div>
+    <div class="scroll-hdr">↓ 下にスクロール</div>
+<div class="field compact synth" data-stt="10"><label class="label">体重 (kg)</label><div class="input filled"><svg class="icon"><use href="#i-ruler"/></svg><span class="input-value">60</span></div></div>
+<div class="field compact synth" data-stt="11"><label class="label">スリーサイズ</label><div class="input filled"><svg class="icon"><use href="#i-ruler"/></svg><span class="input-value">84-62-90</span></div></div>
+<div class="field compact synth" data-stt="12"><label class="label">電話番号</label><div class="input filled"><svg class="icon"><use href="#i-phone"/></svg><span class="input-value">+84 912 345 678</span></div></div>
+<div class="field compact synth" data-stt="13"><label class="label">Email</label><div class="input filled"><svg class="icon"><use href="#i-mail"/></svg><span class="input-value">user@example.com</span></div></div>
+<div class="field compact synth" data-stt="14"><label class="label">省/市</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">TP. Hồ Chí Minh</span></div></div>
+<div class="field compact synth" data-stt="15"><label class="label">区/町</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">Phường Thảo Điền</span></div></div>
+<div class="field compact synth" data-stt="16"><label class="label">詳細住所</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">123 Nguyễn Văn Hưởng</span></div></div>
+<div class="field compact synth" data-stt="17"><label class="label">髪の色</label><div class="input filled"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">黒</span></div></div>
+<div class="field compact synth" data-stt="18"><label class="label">目の色</label><div class="input filled"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">茶</span></div></div>
+<div class="field compact synth" data-stt="19"><label class="label">移動可能範囲</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">全国</span></div></div>
+<div class="field compact synth" data-stt="20"><label class="label">体型</label><div class="input filled"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">スレンダー</span></div></div>
+<div class="field compact synth" data-stt="21"><label class="label">外見の特徴</label><div class="input filled"><svg class="icon"><use href="#i-pen"/></svg><span class="input-value">大きな目、高い鼻</span></div></div>
+<div class="field compact synth" data-stt="22"><label class="label">希望報酬 (đ/1h)</label><div class="input filled"><svg class="icon"><use href="#i-tag"/></svg><span class="input-value">500.000 ₫</span></div></div>
+<div class="field compact synth" data-stt="23"><label class="label">言語</label><div class="input filled"><svg class="icon"><use href="#i-globe"/></svg><span class="input-value">ベトナム語、英語</span></div></div>
+    <button class="btn" data-stt="24">情報を保存</button>
+  </div>
+</div></div>
+<h4 class="block-title">■ 画面項目</h4>
+<table class="item-table">
+<thead><tr><th>No.</th><th>項目コード</th><th>項目名</th><th>I/O</th><th>入力形式</th><th>初期値</th><th>検証ルール (Validation)</th><th>備考</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">page_header</td>
+<td>情報を編集</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>上部タイトル + ✕閉じるボタン</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">btn_close</td>
+<td>✕ 閉じる</td>
+<td class="center">I</td>
+<td class="center">ボタン (icon)</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>編集をキャンセル → プロフィール画面へ戻る</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">avatar</td>
+<td>アバター</td>
+<td class="center">O/I</td>
+<td class="center">画像</td>
+<td class="center">-</td>
+<td class="validation">任意 • 画像ファイル 5MB以下 • 形式: JPG/PNG/HEIC • 自動で1:1にクロップ • 保存前にCloudinaryへアップロード</td>
+<td>円形104px; 押下でChangeAvatar Sheetを開く → POST /profile/update/avatar [FR-AU-040]</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">full_name</td>
+<td>氏名</td>
+<td class="center">I</td>
+<td class="center">テキスト</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • 2〜100文字 • Unicode</td>
+<td>必須</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">description</td>
+<td>自己紹介</td>
+<td class="center">I</td>
+<td class="center">テキストエリア</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • 20〜500文字 • 4行表示</td>
+<td>必須; 4行</td>
+</tr>
+<tr>
+<td class="center">6</td>
+<td class="mono">role</td>
+<td>ロール</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • enum JobPosition</td>
+<td>必須; enum JobPosition (ACTORなど)</td>
+</tr>
+<tr>
+<td class="center">7</td>
+<td class="mono">gender</td>
+<td>性別</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">(既存値)</td>
+<td class="validation">任意 • enum Gender (MALE/FEMALE/OTHER)</td>
+<td>enum Gender (MALE/FEMALE/OTHER)</td>
+</tr>
+<tr>
+<td class="center">8</td>
+<td class="mono">dob</td>
+<td>生年月日</td>
+<td class="center">I</td>
+<td class="center">カレンダー</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • DD/MM/YYYY • 年齢16〜80歳 (現在日付で検証)</td>
+<td>必須; DD/MM/YYYY</td>
+</tr>
+<tr>
+<td class="center">9</td>
+<td class="mono">height</td>
+<td>身長 (cm)</td>
+<td class="center">I</td>
+<td class="center">テキスト (数字)</td>
+<td class="center">(既存値)</td>
+<td class="validation">任意 • 整数 • 50〜250 cm</td>
+<td></td>
+</tr>
+<tr>
+<td class="center">10</td>
+<td class="mono">weight</td>
+<td>体重 (kg)</td>
+<td class="center">I</td>
+<td class="center">テキスト (数字)</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • 整数 • 20〜300 kg</td>
+<td>必須</td>
+</tr>
+<tr>
+<td class="center">11</td>
+<td class="mono">body_stat</td>
+<td>スリーサイズ</td>
+<td class="center">I</td>
+<td class="center">テキスト</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • Regex &quot;^\d{2,3}-\d{2,3}-\d{2,3}$&quot; (例 90-60-90)</td>
+<td>必須; 例 &#x27;90-60-90&#x27;</td>
+</tr>
+<tr>
+<td class="center">12</td>
+<td class="mono">phone_number</td>
+<td>電話番号</td>
+<td class="center">I</td>
+<td class="center">テキスト (電話)</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • E.164または0から始まる10桁のベトナム電話番号</td>
+<td>必須</td>
+</tr>
+<tr>
+<td class="center">13</td>
+<td class="mono">email</td>
+<td>Email</td>
+<td class="center">O</td>
+<td class="center">テキスト (読取専用)</td>
+<td class="center">(User.email)</td>
+<td class="validation">読取専用 • User.emailからコピー; 変更する場合は「アカウント編集」画面から</td>
+<td>編集不可</td>
+</tr>
+<tr>
+<td class="center">14</td>
+<td class="mono">province</td>
+<td>省/市</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • enum Province VN (63省/市)</td>
+<td>必須</td>
+</tr>
+<tr>
+<td class="center">15</td>
+<td class="mono">ward</td>
+<td>区/町</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • 選択したProvinceに属する必要あり • provinceCodeによるLookup API</td>
+<td>必須</td>
+</tr>
+<tr>
+<td class="center">16</td>
+<td class="mono">detail_address</td>
+<td>詳細住所</td>
+<td class="center">I</td>
+<td class="center">テキスト</td>
+<td class="center">(既存値)</td>
+<td class="validation">任意 • 200文字以下</td>
+<td>任意</td>
+</tr>
+<tr>
+<td class="center">17</td>
+<td class="mono">hair_color</td>
+<td>髪の色</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • enum HairColor</td>
+<td>必須; enum HairColor</td>
+</tr>
+<tr>
+<td class="center">18</td>
+<td class="mono">eye_color</td>
+<td>目の色</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • enum EyeColor</td>
+<td>必須; enum EyeColor</td>
+</tr>
+<tr>
+<td class="center">19</td>
+<td class="mono">mobility</td>
+<td>移動可能範囲</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • enum Mobility</td>
+<td>必須; enum Mobility</td>
+</tr>
+<tr>
+<td class="center">20</td>
+<td class="mono">body_type</td>
+<td>体型</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • enum BodyType</td>
+<td>必須; enum BodyType</td>
+</tr>
+<tr>
+<td class="center">21</td>
+<td class="mono">appearance_highlights</td>
+<td>外見の特徴</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • enum AppearanceHighlights • 最大5つまで選択</td>
+<td>必須; enum AppearanceHighlights</td>
+</tr>
+<tr>
+<td class="center">22</td>
+<td class="mono">remuneration</td>
+<td>希望報酬 (đ/1h)</td>
+<td class="center">I</td>
+<td class="center">テキスト (数字)</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • 正の数 • 50.000 ≤ x ≤ 100.000.000 VND/時 • 3桁ごとにドット区切り</td>
+<td>必須; 3桁区切り</td>
+</tr>
+<tr>
+<td class="center">23</td>
+<td class="mono">lang</td>
+<td>言語</td>
+<td class="center">I</td>
+<td class="center">複数選択</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • 1つ以上 • enum Language (vi/en/ja/ko/...)</td>
+<td>必須; vi/en/ja/ko...</td>
+</tr>
+<tr>
+<td class="center">24</td>
+<td class="mono">btn_save</td>
+<td>情報を保存</td>
+<td class="center">I</td>
+<td class="center">ボタン</td>
+<td class="center">-</td>
+<td class="validation">無効化条件: 必須フィールドにエラーあり / アバターアップロード中 / Profile.status = PENDING</td>
+<td>POST /profile/update/bio (Talent polymorphic) [FR-AU-041]; Profile.status=PENDINGの場合は無効</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_011_01">
+<h3 class="screen-title">■ AU_011_01 — プロフィール編集 — Recruiter</h3>
+<h4 class="block-title">■ 基本情報</h4>
+<table>
+<tbody>
+<tr><td class="label">画面コード</td><td>AU_011_01</td></tr>
+<tr><td class="label">画面名</td><td>プロフィール編集 — Recruiter</td></tr>
+<tr><td class="label">画面概要</td><td>Recruiter用プロフィール編集画面: 企業情報、ロール、プロジェクトタイプ。</td></tr>
+<tr><td class="label">URL</td><td>/main/profile-edit/recruiter</td></tr>
+<tr><td class="label">遷移元画面</td><td>AU_009_01 プロフィール閲覧</td></tr>
+<tr><td class="label">遷移先画面</td><td>AU_009_01 プロフィール閲覧 (保存後)</td></tr>
+</tbody></table>
+<h4 class="block-title">■ 画面構成</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="edit-header-wrap" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px"><div class="edit-header" data-stt="1" style="font-weight:700;font-size:17px">情報を編集</div><div class="edit-close" data-stt="2" style="width:36px;height:36px;border-radius:50%;background:var(--card-2);display:flex;align-items:center;justify-content:center;color:var(--text)"><svg style="width:18px;height:18px"><use href="#i-close"/></svg></div></div>
+    <div class="avatar-wrap" data-stt="3"><div class="avatar yellow">R<div class="cam-badge"><svg><use href="#i-camera"/></svg></div></div></div>
+    <div class="field compact" data-stt="4">
+      <label class="label req">組織名/個人名</label>
+      <div class="input filled"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">Studio ABC</span></div>
+    </div>
+    <div class="field compact" data-stt="5">
+      <label class="label req">簡単な説明</label>
+      <div class="input textarea empty"><svg class="icon"><use href="#i-pen"/></svg><span class="input-value">会社の説明を入力...</span></div>
+    </div>
+    <div class="field compact" data-stt="6">
+      <label class="label">所属会社/組織名</label>
+      <div class="input filled"><svg class="icon"><use href="#i-building"/></svg><span class="input-value">ABC Production Co., Ltd</span></div>
+    </div>
+    <div class="row-2">
+      <div class="field compact" data-stt="7">
+        <label class="label req">ロール</label>
+        <div class="dropdown"><svg class="icon"><use href="#i-film"/></svg><span class="dropdown-value">Director</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+      </div>
+      <div class="field compact" data-stt="8">
+        <label class="label">税番号</label>
+        <div class="input filled"><svg class="icon"><use href="#i-receipt"/></svg><span class="input-value">0101234567</span></div>
+      </div>
+    </div>
+    <div class="scroll-hdr">↓ 下にスクロール</div>
+<div class="field compact synth" data-stt="9"><label class="label">電話番号</label><div class="input filled"><svg class="icon"><use href="#i-phone"/></svg><span class="input-value">+84 28 1234 5678</span></div></div>
+<div class="field compact synth" data-stt="10"><label class="label">Email</label><div class="input filled"><svg class="icon"><use href="#i-mail"/></svg><span class="input-value">contact@studio.abc</span></div></div>
+<div class="field compact synth" data-stt="11"><label class="label">省/市</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">TP. Hồ Chí Minh</span></div></div>
+<div class="field compact synth" data-stt="12"><label class="label">区/町</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">Phường Bến Nghé</span></div></div>
+<div class="field compact synth" data-stt="13"><label class="label">詳細住所</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">12 Lê Duẩn, Q.1</span></div></div>
+<div class="field compact synth" data-stt="14"><label class="label">通常採用するプロジェクトタイプ</label><div class="input filled"><svg class="icon"><use href="#i-film"/></svg><span class="input-value">TVC、短編映画</span></div></div>
+<div class="field compact synth" data-stt="15"><label class="label">採用頻度</label><div class="input filled"><svg class="icon"><use href="#i-calendar"/></svg><span class="input-value">月2〜3回</span></div></div>
+<div class="field compact synth" data-stt="16"><label class="label">言語</label><div class="input filled"><svg class="icon"><use href="#i-globe"/></svg><span class="input-value">ベトナム語</span></div></div>
+    <button class="btn" data-stt="17">情報を保存</button>
+  </div>
+</div></div>
+<h4 class="block-title">■ 画面項目</h4>
+<table class="item-table">
+<thead><tr><th>No.</th><th>項目コード</th><th>項目名</th><th>I/O</th><th>入力形式</th><th>初期値</th><th>検証ルール (Validation)</th><th>備考</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">page_header</td>
+<td>情報を編集</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>上部タイトル + ✕</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">btn_close</td>
+<td>✕ 閉じる</td>
+<td class="center">I</td>
+<td class="center">ボタン (icon)</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>キャンセル</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">avatar</td>
+<td>アバター</td>
+<td class="center">O/I</td>
+<td class="center">画像</td>
+<td class="center">-</td>
+<td class="validation">5MB以下 • JPG/PNG/HEIC • 1:1にクロップ</td>
+<td>黄色グラデーション; 押下でChangeAvatarを開く [FR-AU-040]</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">unit_name</td>
+<td>組織名/個人名</td>
+<td class="center">I</td>
+<td class="center">テキスト</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • 2〜200文字</td>
+<td>必須</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">description</td>
+<td>簡単な説明</td>
+<td class="center">I</td>
+<td class="center">テキストエリア</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • 20〜500文字</td>
+<td>必須</td>
+</tr>
+<tr>
+<td class="center">6</td>
+<td class="mono">phone_number</td>
+<td>電話番号</td>
+<td class="center">I</td>
+<td class="center">テキスト (電話)</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • E.164または10桁VN</td>
+<td>必須</td>
+</tr>
+<tr>
+<td class="center">7</td>
+<td class="mono">email</td>
+<td>Email</td>
+<td class="center">I</td>
+<td class="center">テキスト (email)</td>
+<td class="center">(既存値)</td>
+<td class="validation">任意 • 有効なEmail形式</td>
+<td>任意</td>
+</tr>
+<tr>
+<td class="center">8</td>
+<td class="mono">province</td>
+<td>省/市</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須</td>
+<td>必須</td>
+</tr>
+<tr>
+<td class="center">9</td>
+<td class="mono">ward</td>
+<td>区/町</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • Provinceに属する</td>
+<td>必須</td>
+</tr>
+<tr>
+<td class="center">10</td>
+<td class="mono">detail_address</td>
+<td>詳細住所</td>
+<td class="center">I</td>
+<td class="center">テキスト</td>
+<td class="center">(既存値)</td>
+<td class="validation">任意 • 200文字以下</td>
+<td>任意</td>
+</tr>
+<tr>
+<td class="center">11</td>
+<td class="mono">company_name</td>
+<td>所属会社/組織名</td>
+<td class="center">I</td>
+<td class="center">テキスト</td>
+<td class="center">(既存値)</td>
+<td class="validation">任意 • 200文字以下</td>
+<td>任意</td>
+</tr>
+<tr>
+<td class="center">12</td>
+<td class="mono">recruitment_role</td>
+<td>ロール</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • enum RecruitmentRole</td>
+<td>必須; enum RecruitmentRole (デフォルトDIRECTOR)</td>
+</tr>
+<tr>
+<td class="center">13</td>
+<td class="mono">project_types</td>
+<td>通常採用するプロジェクトタイプ</td>
+<td class="center">I</td>
+<td class="center">複数選択</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • ≥ 1 • enum JobType</td>
+<td>必須; enum JobType</td>
+</tr>
+<tr>
+<td class="center">14</td>
+<td class="mono">recruitment_freq</td>
+<td>採用頻度</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • enum RecruitmentFreq</td>
+<td>必須; enum RecruitmentFreq</td>
+</tr>
+<tr>
+<td class="center">15</td>
+<td class="mono">taxcode</td>
+<td>税番号</td>
+<td class="center">I</td>
+<td class="center">テキスト (数字)</td>
+<td class="center">(既存値)</td>
+<td class="validation">任意 • Regex &quot;^\d{10}(\d{3})?$&quot; (10桁または13桁) • PII [NFR-SEC-02]</td>
+<td>任意; 10桁または13桁; PII [NFR-SEC-02]</td>
+</tr>
+<tr>
+<td class="center">16</td>
+<td class="mono">lang</td>
+<td>言語</td>
+<td class="center">I</td>
+<td class="center">複数選択</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • ≥ 1</td>
+<td>必須</td>
+</tr>
+<tr>
+<td class="center">17</td>
+<td class="mono">btn_save</td>
+<td>情報を保存</td>
+<td class="center">I</td>
+<td class="center">ボタン</td>
+<td class="center">-</td>
+<td class="validation">必須フィールドにエラーがある場合は無効</td>
+<td>POST /profile/update/bio (Recruiter polymorphic) [FR-AU-041]</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_012_01">
+<h3 class="screen-title">■ AU_012_01 — プロフィール編集 — Producer</h3>
+<h4 class="block-title">■ 基本情報</h4>
+<table>
+<tbody>
+<tr><td class="label">画面コード</td><td>AU_012_01</td></tr>
+<tr><td class="label">画面名</td><td>プロフィール編集 — Producer</td></tr>
+<tr><td class="label">画面概要</td><td>Producer用プロフィール編集画面: ロール、スキル、経験、料金、稼働状況。</td></tr>
+<tr><td class="label">URL</td><td>/main/profile-edit/producer</td></tr>
+<tr><td class="label">遷移元画面</td><td>AU_009_01 プロフィール閲覧</td></tr>
+<tr><td class="label">遷移先画面</td><td>AU_009_01 プロフィール閲覧 (保存後)</td></tr>
+</tbody></table>
+<h4 class="block-title">■ 画面構成</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="edit-header-wrap" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px"><div class="edit-header" data-stt="1" style="font-weight:700;font-size:17px">情報を編集</div><div class="edit-close" data-stt="2" style="width:36px;height:36px;border-radius:50%;background:var(--card-2);display:flex;align-items:center;justify-content:center;color:var(--text)"><svg style="width:18px;height:18px"><use href="#i-close"/></svg></div></div>
+    <div class="avatar-wrap" data-stt="3"><div class="avatar blue">P<div class="cam-badge"><svg><use href="#i-camera"/></svg></div></div></div>
+    <div class="field compact" data-stt="4">
+      <label class="label req">氏名</label>
+      <div class="input filled"><svg class="icon"><use href="#i-user"/></svg><span class="input-value">Trần Văn B</span></div>
+    </div>
+    <div class="field compact" data-stt="5">
+      <label class="label req">経歴</label>
+      <div class="input textarea empty"><svg class="icon"><use href="#i-pen"/></svg><span class="input-value">経歴を入力...</span></div>
+    </div>
+    <div class="row-2">
+      <div class="field compact" data-stt="6">
+        <label class="label req">ロール</label>
+        <div class="dropdown"><svg class="icon"><use href="#i-film"/></svg><span class="dropdown-value">Cameraman</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+      </div>
+      <div class="field compact" data-stt="7">
+        <label class="label">YoE</label>
+        <div class="input filled"><svg class="icon"><use href="#i-calendar"/></svg><span class="input-value">5</span></div>
+      </div>
+    </div>
+    <div class="field compact" data-stt="8">
+      <label class="label req">スキル</label>
+      <div class="dropdown"><svg class="icon"><use href="#i-settings"/></svg><span class="dropdown-value">Premiere, DaVinci</span><svg class="caret"><use href="#i-chevron-down"/></svg></div>
+    </div>
+    <div class="field compact" data-stt="9">
+      <label class="label">希望料金</label>
+      <div class="input filled"><svg class="icon"><use href="#i-tag"/></svg><span class="input-value">8.000.000 ₫/日</span></div>
+    </div>
+    <div class="scroll-hdr">↓ 下にスクロール</div>
+<div class="field compact synth" data-stt="10"><label class="label">生年月日</label><div class="input filled"><svg class="icon"><use href="#i-calendar"/></svg><span class="input-value">15/06/1990</span></div></div>
+<div class="field compact synth" data-stt="11"><label class="label">性別</label><div class="input filled"><svg class="icon"><use href="#i-gender"/></svg><span class="input-value">男性</span></div></div>
+<div class="field compact synth" data-stt="12"><label class="label">電話番号</label><div class="input filled"><svg class="icon"><use href="#i-phone"/></svg><span class="input-value">+84 912 345 678</span></div></div>
+<div class="field compact synth" data-stt="13"><label class="label">Email</label><div class="input filled"><svg class="icon"><use href="#i-mail"/></svg><span class="input-value">producer@abc.com</span></div></div>
+<div class="field compact synth" data-stt="14"><label class="label">省/市</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">TP. Hồ Chí Minh</span></div></div>
+<div class="field compact synth" data-stt="15"><label class="label">区/町</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">Phường 12</span></div></div>
+<div class="field compact synth" data-stt="16"><label class="label">プロジェクト経験</label><div class="input filled"><svg class="icon"><use href="#i-film"/></svg><span class="input-value">TVC Samsung, MV Sơn Tùng</span></div></div>
+<div class="field compact synth" data-stt="17"><label class="label">ポートフォリオリンク</label><div class="input filled"><svg class="icon"><use href="#i-link"/></svg><span class="input-value">https://producer.abc</span></div></div>
+<div class="field compact synth" data-stt="18"><label class="label">稼働状況</label><div class="input filled"><svg class="icon"><use href="#i-check"/></svg><span class="input-value">プロジェクト受付中</span></div></div>
+<div class="field compact synth" data-stt="19"><label class="label">対応エリア</label><div class="input filled"><svg class="icon"><use href="#i-location"/></svg><span class="input-value">南部</span></div></div>
+<div class="field compact synth" data-stt="20"><label class="label">言語</label><div class="input filled"><svg class="icon"><use href="#i-globe"/></svg><span class="input-value">ベトナム語、英語</span></div></div>
+    <button class="btn" data-stt="21">情報を保存</button>
+  </div>
+</div></div>
+<h4 class="block-title">■ 画面項目</h4>
+<table class="item-table">
+<thead><tr><th>No.</th><th>項目コード</th><th>項目名</th><th>I/O</th><th>入力形式</th><th>初期値</th><th>検証ルール (Validation)</th><th>備考</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">page_header</td>
+<td>情報を編集</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td></td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">btn_close</td>
+<td>✕ 閉じる</td>
+<td class="center">I</td>
+<td class="center">ボタン (icon)</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td></td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">avatar</td>
+<td>アバター</td>
+<td class="center">O/I</td>
+<td class="center">画像</td>
+<td class="center">-</td>
+<td class="validation">5MB以下 • JPG/PNG/HEIC</td>
+<td>青色グラデーション [FR-AU-040]</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">full_name</td>
+<td>氏名</td>
+<td class="center">I</td>
+<td class="center">テキスト</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • 2〜100文字</td>
+<td>必須</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">dob</td>
+<td>生年月日</td>
+<td class="center">I</td>
+<td class="center">カレンダー</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • 年齢18歳以上</td>
+<td>必須</td>
+</tr>
+<tr>
+<td class="center">6</td>
+<td class="mono">gender</td>
+<td>性別</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">(既存値)</td>
+<td class="validation">任意</td>
+<td></td>
+</tr>
+<tr>
+<td class="center">7</td>
+<td class="mono">description</td>
+<td>経歴</td>
+<td class="center">I</td>
+<td class="center">テキストエリア</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • 20〜1000文字</td>
+<td>必須</td>
+</tr>
+<tr>
+<td class="center">8</td>
+<td class="mono">phone_number</td>
+<td>電話番号</td>
+<td class="center">I</td>
+<td class="center">テキスト (電話)</td>
+<td class="center">(既存値)</td>
+<td class="validation">任意 • E.164または10桁VN</td>
+<td>任意</td>
+</tr>
+<tr>
+<td class="center">9</td>
+<td class="mono">email</td>
+<td>Email</td>
+<td class="center">I</td>
+<td class="center">テキスト (email)</td>
+<td class="center">(既存値)</td>
+<td class="validation">任意 • 有効なEmail形式</td>
+<td>任意</td>
+</tr>
+<tr>
+<td class="center">10</td>
+<td class="mono">province</td>
+<td>省/市</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須</td>
+<td>必須</td>
+</tr>
+<tr>
+<td class="center">11</td>
+<td class="mono">ward</td>
+<td>区/町</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • Provinceに属する</td>
+<td>必須</td>
+</tr>
+<tr>
+<td class="center">12</td>
+<td class="mono">roles</td>
+<td>ロール</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • enum ProductionPosType</td>
+<td>必須; enum ProductionPosType (デフォルトCAMERAMAN)</td>
+</tr>
+<tr>
+<td class="center">13</td>
+<td class="mono">skill</td>
+<td>スキル</td>
+<td class="center">I</td>
+<td class="center">複数選択</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • ≥ 1 • enum ProducerSkill</td>
+<td>必須; enum ProducerSkill (PREMIERE, DAVINCI, CANON, SONY_A7S)</td>
+</tr>
+<tr>
+<td class="center">14</td>
+<td class="mono">project_exp</td>
+<td>プロジェクト経験</td>
+<td class="center">I</td>
+<td class="center">複数選択</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • ≥ 1 • enum JobType</td>
+<td>必須; enum JobType</td>
+</tr>
+<tr>
+<td class="center">15</td>
+<td class="mono">yoe</td>
+<td>経験年数</td>
+<td class="center">I</td>
+<td class="center">テキスト (数字)</td>
+<td class="center">(既存値)</td>
+<td class="validation">任意 • 整数 • 0〜60</td>
+<td>任意</td>
+</tr>
+<tr>
+<td class="center">16</td>
+<td class="mono">portfolio_link</td>
+<td>ポートフォリオリンク</td>
+<td class="center">I</td>
+<td class="center">テキスト (URL)</td>
+<td class="center">(既存値)</td>
+<td class="validation">任意 • 有効なURL (http/https) • 500文字以下</td>
+<td>任意</td>
+</tr>
+<tr>
+<td class="center">17</td>
+<td class="mono">payment_amount</td>
+<td>希望料金</td>
+<td class="center">I</td>
+<td class="center">テキスト (数字)</td>
+<td class="center">(既存値)</td>
+<td class="validation">任意 • 正の数 • ≥ 100.000 VND</td>
+<td>任意</td>
+</tr>
+<tr>
+<td class="center">18</td>
+<td class="mono">available</td>
+<td>稼働状況</td>
+<td class="center">I</td>
+<td class="center">ドロップダウン</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • enum AvailableType</td>
+<td>enum AvailableType</td>
+</tr>
+<tr>
+<td class="center">19</td>
+<td class="mono">working_region</td>
+<td>対応エリア</td>
+<td class="center">I</td>
+<td class="center">複数選択</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • ≥ 1 • enum WorkingRegion</td>
+<td>enum WorkingRegion</td>
+</tr>
+<tr>
+<td class="center">20</td>
+<td class="mono">lang</td>
+<td>言語</td>
+<td class="center">I</td>
+<td class="center">複数選択</td>
+<td class="center">(既存値)</td>
+<td class="validation">必須 • ≥ 1</td>
+<td>必須</td>
+</tr>
+<tr>
+<td class="center">21</td>
+<td class="mono">btn_save</td>
+<td>情報を保存</td>
+<td class="center">I</td>
+<td class="center">ボタン</td>
+<td class="center">-</td>
+<td class="validation">必須フィールドにエラーがある場合は無効</td>
+<td>POST /profile/update/bio (Producer polymorphic) [FR-AU-041]</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+<div id="AU_013_01">
+<h3 class="screen-title">■ AU_013_01 — 設定 (Setting)</h3>
+<h4 class="block-title">■ 基本情報</h4>
+<table>
+<tbody>
+<tr><td class="label">画面コード</td><td>AU_013_01</td></tr>
+<tr><td class="label">画面名</td><td>設定 (Setting)</td></tr>
+<tr><td class="label">画面概要</td><td>各種設定: 言語、通知、パスワード変更、アカウント編集、ログアウト、アカウント削除。</td></tr>
+<tr><td class="label">URL</td><td>/main/setting</td></tr>
+<tr><td class="label">遷移元画面</td><td>/main/(tabs) のProfile Tab内</td></tr>
+<tr><td class="label">遷移先画面</td><td>各設定サブ画面 / AU_001_01 ログイン (ログアウト後)</td></tr>
+</tbody></table>
+<h4 class="block-title">■ 画面構成</h4>
+<div class="mockup-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span class="right"><span class="battery"><span class="battery-fill"></span></span></span></div>
+  <div class="screen-body">
+    <div class="setting-header">
+      <div class="back" data-stt="1"><svg><use href="#i-arrow-left"/></svg></div>
+      <div class="title" data-stt="2">設定</div>
+    </div>
+    <div class="setting-list">
+      <div class="setting-item" data-stt="3">
+        <div class="left"><svg><use href="#i-globe"/></svg>言語</div>
+        <div class="right">ベトナム語 <svg><use href="#i-chevron-right"/></svg></div>
+      </div>
+      <div class="setting-item" data-stt="4">
+        <div class="left"><svg><use href="#i-bell"/></svg>通知</div>
+        <div class="right"><svg><use href="#i-chevron-right"/></svg></div>
+      </div>
+      <div class="setting-item" data-stt="5">
+        <div class="left"><svg><use href="#i-lock"/></svg>パスワード変更</div>
+        <div class="right"><svg><use href="#i-chevron-right"/></svg></div>
+      </div>
+      <div class="setting-item" data-stt="6">
+        <div class="left"><svg><use href="#i-pen"/></svg>アカウント編集</div>
+        <div class="right"><svg><use href="#i-chevron-right"/></svg></div>
+      </div>
+      <div class="setting-item orange" data-stt="7">
+        <div class="left"><svg><use href="#i-logout"/></svg>ログアウト</div>
+      </div>
+      <div class="setting-item red" data-stt="8">
+        <div class="left"><svg><use href="#i-trash"/></svg>アカウント削除</div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<h4 class="block-title">■ 画面項目</h4>
+<table class="item-table">
+<thead><tr><th>No.</th><th>項目コード</th><th>項目名</th><th>I/O</th><th>入力形式</th><th>初期値</th><th>検証ルール (Validation)</th><th>備考</th></tr></thead>
+<tbody>
+<tr>
+<td class="center">1</td>
+<td class="mono">back_btn</td>
+<td>戻るボタン</td>
+<td class="center">I</td>
+<td class="center">ボタン (icon)</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>戻る</td>
+</tr>
+<tr>
+<td class="center">2</td>
+<td class="mono">title</td>
+<td>設定</td>
+<td class="center">O</td>
+<td class="center">-</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>タイトル</td>
+</tr>
+<tr>
+<td class="center">3</td>
+<td class="mono">setting_language</td>
+<td>言語</td>
+<td class="center">I</td>
+<td class="center">リスト項目</td>
+<td class="center">ベトナム語</td>
+<td class="validation">-</td>
+<td>言語選択画面へ遷移</td>
+</tr>
+<tr>
+<td class="center">4</td>
+<td class="mono">setting_notification</td>
+<td>通知</td>
+<td class="center">I</td>
+<td class="center">リスト項目</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>通知設定画面へ遷移</td>
+</tr>
+<tr>
+<td class="center">5</td>
+<td class="mono">setting_change_password</td>
+<td>パスワード変更</td>
+<td class="center">I</td>
+<td class="center">リスト項目</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>PATCH /auth/me (password) [FR-AU-051]</td>
+</tr>
+<tr>
+<td class="center">6</td>
+<td class="mono">setting_edit_account</td>
+<td>アカウント編集</td>
+<td class="center">I</td>
+<td class="center">リスト項目</td>
+<td class="center">-</td>
+<td class="validation">-</td>
+<td>PATCH /auth/me (email, fullName) [FR-AU-051]</td>
+</tr>
+<tr>
+<td class="center">7</td>
+<td class="mono">btn_logout</td>
+<td>ログアウト</td>
+<td class="center">I</td>
+<td class="center">リスト項目 (オレンジ)</td>
+<td class="center">-</td>
+<td class="validation">「本当にログアウトしますか？」ダイアログで確認必須 • AsyncStorageを削除 + Sessionを無効化 [FR-AU-022]</td>
+<td>確認ダイアログ → POST /auth/logout → AsyncStorage削除 → ログイン画面 [FR-AU-022]</td>
+</tr>
+<tr>
+<td class="center">8</td>
+<td class="mono">btn_delete_account</td>
+<td>アカウント削除</td>
+<td class="center">I</td>
+<td class="center">リスト項目 (赤)</td>
+<td class="center">-</td>
+<td class="validation">2段階確認必須: (1)「削除」を入力して確認、(2)「復元不可」ダイアログ • ソフトデリート (User.deleted=true) [FR-AU-052]</td>
+<td>確認ダイアログ → DELETE /auth → ソフトデリート (User.deleted=true) [FR-AU-052]</td>
+</tr>
+</tbody></table>
+</div>
+<hr class="page-break">
+</section>
+<section id="processing">
+<h2 class="sheet-title">処理内容</h2>
+<h3 class="screen-title">■ AU_001_01 — ログイン画面 (Login)</h3>
+<table class="proc-table">
+<thead><tr><th>アクション名</th><th>処理内容</th></tr></thead>
+<tbody>
+<tr>
+<td>初期表示</td>
+<td><span class="proc-name">画面を表示</span><ul><li>ユーザー未ログインの場合のみ表示</li><li>ログイン済みならホームへリダイレクト</li></ul></td>
+</tr>
+<tr>
+<td>ログインボタン押下</td>
+<td><span class="proc-name">データ検証</span><ul><li>EmailまたはUsernameの入力は必須</li><li>パスワードの入力は必須</li></ul></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="proc-name">ログインAPI呼び出し</span><ul><li>POST /auth/email/login</li><li>Payload: { email, username, password, onlyAllowAdmin }</li></ul></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="proc-name">レスポンス処理</span><ul><li>成功: token、refreshTokenをAsyncStorageに保存</li><li>成功: /main/(tabs)へ遷移</li><li>401エラー: Toast &#x27;Emailまたはパスワードが違います&#x27;</li><li>422エラー loginViaProvider: Toast &#x27;このアカウントはGoogle/Facebookで登録されています&#x27;</li><li>422エラー inactiveAccount: Toast &#x27;アカウントが有効化されていません&#x27;</li></ul></td>
+</tr>
+<tr>
+<td>Googleボタン押下</td>
+<td><span class="proc-name">Google OAuth2</span><ul><li>expo-auth-session PKCE flowでcodeを取得</li><li>POST /auth/google/login { code, codeVerifier }</li><li>成功 (role=USER): AU_005_01 SSO Completeへ</li><li>成功 (role≠USER): /main/(tabs)へ</li></ul></td>
+</tr>
+<tr>
+<td>Facebookボタン押下</td>
+<td><span class="proc-name">Facebook Login</span><ul><li>Facebook SDKでaccessTokenを取得</li><li>POST /auth/facebook/login { accessToken }</li><li>処理分岐はGoogleと同じ</li></ul></td>
+</tr>
+<tr>
+<td>パスワードをお忘れですか？押下</td>
+<td><span class="proc-name">画面遷移</span><ul><li>AU_006_01 パスワード忘れへ</li></ul></td>
+</tr>
+<tr>
+<td>今すぐ登録押下</td>
+<td><span class="proc-name">画面遷移</span><ul><li>AU_002_01 登録へ</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_002_01 — 登録ステップ1 (Register Email)</h3>
+<table class="proc-table">
+<thead><tr><th>アクション名</th><th>処理内容</th></tr></thead>
+<tbody>
+<tr>
+<td>続けるボタン押下</td>
+<td><span class="proc-name">データ検証</span><ul><li>Email形式をチェック (RFC 5322)</li></ul></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="proc-name">OTP送信API呼び出し</span><ul><li>POST /auth/email/register { email, password: &#x27;&#x27; }</li><li>成功 204: emailとotpをstateに保存</li><li>422エラー emailAlreadyExists: Toast &#x27;Emailは既に使用されています&#x27;</li></ul></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="proc-name">画面遷移</span><ul><li>AU_003_01 OTPへ (emailをpropsで渡す)</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_003_01 — OTP認証 (OTP Verify)</h3>
+<table class="proc-table">
+<thead><tr><th>アクション名</th><th>処理内容</th></tr></thead>
+<tbody>
+<tr>
+<td>OTP 6桁入力完了</td>
+<td><span class="proc-name">OTPチェック</span><ul><li>POST /auth/email/check-otp { email, otp }</li><li>成功 { valid: true }: AU_004_01へ</li><li>失敗 { valid: false }: OTP枠を赤色に変更</li><li>失敗: Toast &#x27;OTPコードが正しくありません&#x27;</li></ul></td>
+</tr>
+<tr>
+<td>コード再送押下</td>
+<td><span class="proc-name">OTP再送</span><ul><li>カウントダウン = 0 のときのみ有効</li><li>POST /auth/email/registerを再度呼び出し</li><li>BEは既存User(INACTIVE)のotpを上書き</li><li>カウントダウンを60秒にリセット</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_004_01 — 登録完了 (Complete Registration)</h3>
+<table class="proc-table">
+<thead><tr><th>アクション名</th><th>処理内容</th></tr></thead>
+<tbody>
+<tr>
+<td>完了ボタン押下</td>
+<td><span class="proc-name">データ検証</span><ul><li>Usernameは必須 + ユニーク性チェック済み</li><li>password == password_confirm</li><li>roleの選択が必須</li></ul></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="proc-name">登録完了API呼び出し</span><ul><li>POST /auth/email/complete-registration</li><li>Payload: { email, otp, username, role, fullName, password }</li><li>成功: token/refreshTokenをAsyncStorageに保存</li><li>成功 + referralCodeあり: POST /referral/enter-affilate-codeも追加呼び出し [FR-CP-021]</li></ul></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="proc-name">画面遷移</span><ul><li>AU_008_01 成功へ</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_005_01 — SSO登録完了 (SSO Complete)</h3>
+<table class="proc-table">
+<thead><tr><th>アクション名</th><th>処理内容</th></tr></thead>
+<tbody>
+<tr>
+<td>完了ボタン押下</td>
+<td><span class="proc-name">SSO完了API呼び出し</span><ul><li>POST /auth/sso/complete-registration (JwtGuard)</li><li>Payload: { username, role, displayName, phoneNumber?, companyName? }</li><li>成功: User.roleを更新、Profileを作成</li><li>AU_008_01へ</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_006_01 — パスワード忘れ (Forgot Password)</h3>
+<table class="proc-table">
+<thead><tr><th>アクション名</th><th>処理内容</th></tr></thead>
+<tbody>
+<tr>
+<td>続けるボタン押下</td>
+<td><span class="proc-name">リセット要求API</span><ul><li>POST /auth/forgot-password { email }</li><li>常に204を返す (Emailの存在有無を漏らさない [NFR-SEC-04])</li><li>Toast &#x27;パスワードリセットリンクを送信しました。メールをご確認ください&#x27;</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_007_01 — パスワード変更 (Reset Password)</h3>
+<table class="proc-table">
+<thead><tr><th>アクション名</th><th>処理内容</th></tr></thead>
+<tbody>
+<tr>
+<td>続けるボタン押下</td>
+<td><span class="proc-name">パスワードリセットAPI</span><ul><li>POST /auth/reset/password { email, hash, password }</li><li>成功: 全セッション無効化 + AU_001_01へ</li><li>invalidHashエラー: Toast &#x27;リンクの有効期限が切れました&#x27;</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_008_01 — 登録成功 (Register Success)</h3>
+<table class="proc-table">
+<thead><tr><th>アクション名</th><th>処理内容</th></tr></thead>
+<tbody>
+<tr>
+<td>タイマー開始</td>
+<td><span class="proc-name">カウントダウン</span><ul><li>5秒カウントダウンを表示</li></ul></td>
+</tr>
+<tr>
+<td>ホーム押下 / タイマー0到達</td>
+<td><span class="proc-name">画面遷移</span><ul><li>/main/(tabs)へ</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_009_01 — プロフィール閲覧 (Profile View)</h3>
+<table class="proc-table">
+<thead><tr><th>アクション名</th><th>処理内容</th></tr></thead>
+<tbody>
+<tr>
+<td>初期表示</td>
+<td><span class="proc-name">プロフィール情報取得</span><ul><li>GET /auth/meで現在のユーザー情報を取得</li><li>GET /profile/:userIdでプロフィール詳細を取得 [FR-AU-050]</li><li>roleに応じてBio / RecruiterBio / ProducerBioを表示</li></ul></td>
+</tr>
+<tr>
+<td>✏️ 編集押下</td>
+<td><span class="proc-name">画面遷移</span><ul><li>role=TALENT: AU_010_01へ</li><li>role=RECRUITER: AU_011_01へ</li><li>role=PRODUCER: AU_012_01へ</li></ul></td>
+</tr>
+<tr>
+<td>+ 経験を追加押下</td>
+<td><span class="proc-name">経験追加</span><ul><li>AddExperience BottomSheetを開く</li><li>保存: POST /profile/update/experience [FR-AU-042]</li><li>完了後にリストをリフレッシュ</li></ul></td>
+</tr>
+<tr>
+<td>経験を長押し</td>
+<td><span class="proc-name">アクションメニュー</span><ul><li>編集 / 削除を表示</li><li>削除: POST /profile/update/experienceで該当itemを除外して送信</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_010_01 — プロフィール編集 — Talent</h3>
+<table class="proc-table">
+<thead><tr><th>アクション名</th><th>処理内容</th></tr></thead>
+<tbody>
+<tr>
+<td>情報を保存押下</td>
+<td><span class="proc-name">データ検証</span><ul><li>必須フィールドが入力済みかチェック</li><li>Profile.status=PENDINGの場合は無効</li></ul></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="proc-name">Bio保存API</span><ul><li>POST /profile/update/bio</li><li>Payload: { userId, bio: {...fields Talent} }</li><li>成功: Toast &#x27;情報の編集に成功しました&#x27; + 前画面へ戻る [FR-AU-041]</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_011_01 — プロフィール編集 — Recruiter</h3>
+<table class="proc-table">
+<thead><tr><th>アクション名</th><th>処理内容</th></tr></thead>
+<tbody>
+<tr>
+<td>情報を保存押下</td>
+<td><span class="proc-name">Recruiter Bio保存</span><ul><li>POST /profile/update/bio</li><li>Payload: { userId, recruiterBio: {...fields Recruiter} }</li><li>DB: RecruiterBioコレクション</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_012_01 — プロフィール編集 — Producer</h3>
+<table class="proc-table">
+<thead><tr><th>アクション名</th><th>処理内容</th></tr></thead>
+<tbody>
+<tr>
+<td>情報を保存押下</td>
+<td><span class="proc-name">Producer Bio保存</span><ul><li>POST /profile/update/bio</li><li>Payload: { userId, producerBio: {...fields Producer} }</li><li>DB: ProducerBioコレクション</li></ul></td>
+</tr>
+</tbody></table>
+<h3 class="screen-title">■ AU_013_01 — 設定 (Setting)</h3>
+<table class="proc-table">
+<thead><tr><th>アクション名</th><th>処理内容</th></tr></thead>
+<tbody>
+<tr>
+<td>ログアウト押下</td>
+<td><span class="proc-name">確認ダイアログ</span><ul><li>&#x27;本当にログアウトしますか？&#x27;</li></ul></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="proc-name">ログアウトAPI</span><ul><li>OK: POST /auth/logout (JwtGuard)</li><li>AsyncStorage (token, refreshToken, user)を削除</li><li>AU_001_01 ログインへ [FR-AU-022]</li></ul></td>
+</tr>
+<tr>
+<td>アカウント削除押下</td>
+<td><span class="proc-name">確認ダイアログ</span><ul><li>&#x27;この操作は取り消しできません&#x27;</li></ul></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="proc-name">削除API</span><ul><li>OK: DELETE /auth (JwtGuard)</li><li>User.deleted=true (ソフトデリート)</li><li>AsyncStorageを削除 → AU_001_01へ [FR-AU-052]</li></ul></td>
+</tr>
+</tbody></table>
+</section>
+<section id="supp">
+<h2 class="sheet-title">補足資料</h2>
+<h4 class="block-title">■ 非機能要件 (NFR)</h4>
+<table class="nfr-table"><tbody>
+<tr><td>NFR-SEC-01</td><td>パスワードはbcryptjs、salt ≥ 10 roundsでハッシュ化</td></tr>
+<tr><td>NFR-SEC-02</td><td>Refresh tokenはSessionにSHA256(hash)で保存し再利用を防止</td></tr>
+<tr><td>NFR-SEC-03</td><td>OTPは6桁、TTL ≤ 10分 (⚠️ 現時点で未実装)</td></tr>
+<tr><td>NFR-SEC-04</td><td>/forgot-passwordはEmailの存在有無を漏らさず、常に204を返す</td></tr>
+<tr><td>NFR-SEC-05</td><td>Email登録ユーザーのSSOログインを禁止 (アカウント乗っ取り防止)</td></tr>
+<tr><td>NFR-SEC-06</td><td>JWTのsecretはaccessとrefreshで分離</td></tr>
+<tr><td>NFR-SEC-07</td><td>⚠️ Gap: /login, /register, /forgot-passwordにレート制限なし</td></tr>
+<tr><td>NFR-SEC-08</td><td>⚠️ Mobileはtokenを平文でAsyncStorageに保存中 — expo-secure-storeへの移行を推奨</td></tr>
+<tr><td>NFR-SEC-09</td><td>本番環境ではHTTPS必須</td></tr>
+<tr><td>NFR-PERF-01</td><td>POST /auth/email/login p95 ≤ 500ms</td></tr>
+<tr><td>NFR-PERF-02</td><td>POST /auth/refresh p95 ≤ 200ms</td></tr>
+<tr><td>NFR-PERF-03</td><td>GET /profile pagination p95 ≤ 800ms</td></tr>
+<tr><td>NFR-UX-01</td><td>Mobileは401発生時に自動でrefresh tokenをretry</td></tr>
+<tr><td>NFR-UX-02</td><td>アプリのcold start時にAsyncStorageからauth stateをrehydrate</td></tr>
+</tbody></table>
+<h4 class="block-title">■ 既知のGap / 改善提案</h4>
+<table class="gap-table"><tbody>
+<tr><td>GAP-01</td><td>User.email / usernameにDBのunique index未設定 — race conditionのリスクあり</td></tr>
+<tr><td>GAP-02</td><td>User.otpにTTLフィールドなし — 自動失効しない</td></tr>
+<tr><td>GAP-03</td><td>Mobileのtokenが平文AsyncStorage保存 — expo-secure-storeへの移行を推奨</td></tr>
+<tr><td>GAP-04</td><td>ADMINがuserをsoft-deleteした際、Sessionが自動削除されない</td></tr>
+<tr><td>GAP-05</td><td>レートリミッター (@nestjs/throttler) 未導入 — brute forceされやすい</td></tr>
+<tr><td>GAP-06</td><td>Profile.status=PENDING → APPROVEDへの遷移ロジック未実装</td></tr>
+</tbody></table>
+</section>
+<section id="enums">
+<h2 class="sheet-title">一覧 — Enum参照</h2>
+<table class="enum-table">
+<thead><tr><th>Enum名</th><th>値</th><th>意味 / 備考</th></tr></thead>
+<tbody>
+<tr><td>AuthProvider</td><td>EMAIL</td><td>Email + パスワードで認証</td></tr>
+<tr><td>AuthProvider</td><td>GOOGLE</td><td>Google OAuth2 (PKCE + ID Token)</td></tr>
+<tr><td>AuthProvider</td><td>FACEBOOK</td><td>Facebook Access Token</td></tr>
+<tr><td>Role</td><td>TALENT</td><td>俳優 / モデル</td></tr>
+<tr><td>Role</td><td>RECRUITER</td><td>リクルーター</td></tr>
+<tr><td>Role</td><td>PRODUCER</td><td>プロデューサー / エキップ</td></tr>
+<tr><td>Role</td><td>ADMIN</td><td>管理者</td></tr>
+<tr><td>Role</td><td>SUPER_ADMIN</td><td>上位管理者</td></tr>
+<tr><td>Role</td><td>USER</td><td>デフォルト (SSO後ロール未設定)</td></tr>
+<tr><td>AccountStatus</td><td>ACTIVE</td><td>アカウント有効</td></tr>
+<tr><td>AccountStatus</td><td>INACTIVE</td><td>未有効化 (OTP未認証またはadminによりban)</td></tr>
+<tr><td>ProfileStatus</td><td>DRAFT</td><td>ドラフト (作成直後または編集直後)</td></tr>
+<tr><td>ProfileStatus</td><td>APPROVED</td><td>承認済み (admin審査通過後)</td></tr>
+<tr><td>Gender</td><td>MALE</td><td>男性</td></tr>
+<tr><td>Gender</td><td>FEMALE</td><td>女性</td></tr>
+<tr><td>Gender</td><td>OTHER</td><td>その他</td></tr>
+<tr><td>JobPosition</td><td>ACTOR</td><td>俳優</td></tr>
+<tr><td>JobPosition</td><td>PRODUCER</td><td>プロデューサー</td></tr>
+<tr><td>JobPosition</td><td>PRODUCTION</td><td>制作</td></tr>
+<tr><td>JobPosition</td><td>DIRECTOR</td><td>監督</td></tr>
+<tr><td>JobPosition</td><td>PHOTOGRAPHY</td><td>写真撮影</td></tr>
+<tr><td>JobPosition</td><td>CAMERAMAN</td><td>カメラマン</td></tr>
+<tr><td>JobPosition</td><td>RECRUITER</td><td>採用</td></tr>
+<tr><td>ProducerSkill</td><td>PREMIERE</td><td>Adobe Premiere</td></tr>
+<tr><td>ProducerSkill</td><td>DAVINCI</td><td>DaVinci Resolve</td></tr>
+<tr><td>ProducerSkill</td><td>CANON</td><td>Canonカメラ</td></tr>
+<tr><td>ProducerSkill</td><td>SONY_A7S</td><td>Sony A7Sシリーズ</td></tr>
+<tr><td>HairColor</td><td>BLACK/BROWN/BLONDE/RED/GRAY/WHITE</td><td>髪の色</td></tr>
+<tr><td>EyeColor</td><td>BROWN/BLUE/GREEN/HAZEL/GRAY/BLACK</td><td>目の色</td></tr>
+<tr><td>LocationPrivacy</td><td>EXACT / APPROX / HIDDEN</td><td>位置情報のプライバシーレベル</td></tr>
+</tbody></table>
+</section>
+</div>
+</body></html>
